@@ -1,6 +1,7 @@
 param(
     [string]$SkillRoot = 'C:/Users/Admin/.codex/skills',
-    [string]$GraphifyRoot = 'C:/Users/Admin/.codex/tools/graphify'
+    [string]$GraphifyRoot = 'C:/Users/Admin/.codex/tools/graphify',
+    [string]$GlobalRulesPath = 'C:/Users/Admin/.codex/AGENTS.md'
 )
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
@@ -47,10 +48,23 @@ foreach ($name in ($addyNames + $ponytailNames + $mattNames + @('graphify'))) {
         throw "Invalid skill name: $name"
     }
 }
-foreach ($name in ($ponytailNames + $mattNames + @('using-agent-skills'))) {
+foreach ($name in (($ponytailNames | Where-Object { $_ -ne 'ponytail' }) + $mattNames + @('using-agent-skills'))) {
     $policy = Read-Utf8 (Join-Path $SkillRoot "$name/agents/openai.yaml")
     if ($policy -notmatch '(?m)^policy:\s*\r?\n\s+allow_implicit_invocation:\s*false\s*$') {
         throw "Skill must remain explicit-only: $name"
+    }
+}
+$ponytailPolicy = Read-Utf8 (Join-Path $SkillRoot 'ponytail/agents/openai.yaml')
+if ($ponytailPolicy -notmatch '(?m)^policy:\s*\r?\n\s+allow_implicit_invocation:\s*true\s*$') {
+    throw 'Ponytail must allow automatic invocation for coding tasks.'
+}
+$globalRules = Read-Utf8 $GlobalRulesPath
+if ($globalRules -notmatch 'Ponytail Full is the default for coding tasks' -or $globalRules -match 'Ponytail is opt-in') {
+    throw 'Global rules must enable Ponytail Full without the obsolete opt-in rule.'
+}
+foreach ($document in @($rules, $guide)) {
+    if (-not $document.Contains('Ponytail Full') -or -not $document.Contains('stop ponytail')) {
+        throw 'Project documentation must describe the Full default and how to stop it.'
     }
 }
 foreach ($file in @('Scripts/python.exe', 'Scripts/graphify.exe')) {
@@ -58,4 +72,4 @@ foreach ($file in @('Scripts/python.exe', 'Scripts/graphify.exe')) {
         throw "Missing isolated Graphify executable: $file"
     }
 }
-Write-Output 'PASS: Guide, 37 installed skills, Matt file hashes, explicit-only policies, and Graphify executables.'
+Write-Output 'PASS: Guide, 37 skills, Matt hashes, Ponytail Full default, opt-in helpers, and Graphify executables.'
