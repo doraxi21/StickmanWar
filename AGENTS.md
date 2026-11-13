@@ -4,3 +4,12 @@ Trước mỗi lần thực thi công việc trong project, phải đọc và tu
 
 1. Sau khi hoàn thành mỗi thay đổi, bắt buộc phải tạo một Git commit tương ứng để phục vụ việc theo dấu (tracking) và khôi phục mã nguồn (rollback) sau này.
 2. Sau mỗi thay đổi, bắt buộc phải viết mới hoặc cập nhật các bài kiểm thử (tests) liên quan; đồng thời phải đảm bảo toàn bộ các bài kiểm thử và quy trình xác thực (validation) đều vượt qua (passed) trước khi bàn giao cho người dùng.
+
+## Chọn và kết hợp skill
+
+- Áp dụng hướng dẫn trong [Skills.md](Skills.md); chỉ đọc mục liên quan, không nạp toàn bộ các SKILL.md.
+- Addy là bộ chính; chọn một workflow chính theo công việc. Sửa nhỏ không bắt buộc phỏng vấn, spec, kế hoạch hay release.
+- Ponytail và nhóm Matt chỉ dùng khi người dùng yêu cầu; các skill phụ thuộc của Matt được đọc khi luồng được gọi cần chúng. Không tự mở phỏng vấn hoặc khảo sát kiến trúc.
+- Không chạy hai quy trình phỏng vấn, TDD hay review tương đương nối tiếp chỉ vì đã cài cả hai. Giữ validation, xử lý lỗi và kiến trúc hiện có; tests và commit phía trên luôn bắt buộc.
+- Graphify: dùng graph có sẵn khi hữu ích; chỉ dựng/cập nhật khi phân tích cấu trúc hoặc được yêu cầu. Kiểm tra nguồn hiện tại trước khi sửa; không bật watcher nền.
+- Không tự cài OmniRoute, đổi provider/model hay chạy workflow nhiều agent cho việc nhỏ. Khi skill được gọi cần sub-agent, giới hạn theo phạm vi công việc.

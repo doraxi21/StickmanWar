@@ -1,0 +1,92 @@
+{
+  "repository": "https://github.com/mattpocock/skills",
+  "revision": "5863806dd4e15c63174bee4e7515a4256792ecfa",
+  "localAdaptation": "All five skills explicit-only; upstream skill text and references preserved.",
+  "skills": [
+    {
+      "name": "codebase-design",
+      "files": [
+        {
+          "path": "DEEPENING.md",
+          "sha256": "f3dd099ce99289bd213914d8ee3e2429b78309c3957ca4583f7659551b1d53c1"
+        },
+        {
+          "path": "DESIGN-IT-TWICE.md",
+          "sha256": "c222ab5a82e0405672eb9062d62496139a08828e45d07fc5f18e4952c10fac1a"
+        },
+        {
+          "path": "SKILL.md",
+          "sha256": "2c20617f87ec8af6a434859f381b2f061a69b530444e74eb39e78bb016a6d1e2"
+        },
+        {
+          "path": "agents/openai.yaml",
+          "sha256": "0c24ffe790dc0aa8291bc52076db14f8a718b96cc7ab402381a26ee81ce579a9"
+        }
+      ]
+    },
+    {
+      "name": "domain-modeling",
+      "files": [
+        {
+          "path": "ADR-FORMAT.md",
+          "sha256": "944c92aa790e8fbdc9199640b170979abb8a34ba8d0fe18c2a01a63bce140ca0"
+        },
+        {
+          "path": "GLOSSARY-FORMAT.md",
+          "sha256": "21dcc40cdec8e151a829b98ab1517c1867bc444e3665134a98c6983411996801"
+        },
+        {
+          "path": "SKILL.md",
+          "sha256": "7b925d7b1e341a2eeae33ad68a8a8c0ab889a38ddd22a7598e4c240e5a7556a3"
+        },
+        {
+          "path": "agents/openai.yaml",
+          "sha256": "3c8eed94d070a1226e45f0611ca1054c878b2b7a5a4732e534fe444698235cdb"
+        }
+      ]
+    },
+    {
+      "name": "grill-with-docs",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "7de372c13488f1ee96cc11cd8907b56b6809cc93eef776eeddd37de6b6cbe3fe"
+        },
+        {
+          "path": "agents/openai.yaml",
+          "sha256": "94cd0ab161fb468a836349f5ed482ba58ce8e709a05c57ce533d739dbd35cca9"
+        }
+      ]
+    },
+    {
+      "name": "grilling",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "a146842ed93ca43d833550fa9adf02e58cb63c83fea9d4b4522995b82242d4e2"
+        },
+        {
+          "path": "agents/openai.yaml",
+          "sha256": "43ba1da595c9516a716a38542fa6e4e1faad021f4b9861c669c332e3f555a5f4"
+        }
+      ]
+    },
+    {
+      "name": "improve-codebase-architecture",
+      "files": [
+        {
+          "path": "HTML-REPORT.md",
+          "sha256": "581e8bb5a521e46bbda8ca7e19b15948bed882187108092ebb90c62513b77528"
+        },
+        {
+          "path": "SKILL.md",
+          "sha256": "35b03a3db61e0f5aa333ea59b54963e45a3d2ace6649b2ef4f9576603e2582a6"
+        },
+        {
+          "path": "agents/openai.yaml",
+          "sha256": "c8cb20f68ebf0edb4e497bc11ae5fcaa196004e661cd189015b04f4109ced7f1"
+        }
+      ]
+    }
+  ]
+}
