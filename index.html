@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111b20"><title>Stickfront — Chiến trường thử nghiệm</title>
+  <link rel="icon" href="data:,"><link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main class="shell">
+  <header class="header"><a class="brand" href="/" aria-label="Stickfront trang chính"><span class="brand-mark">⚔</span><span>STICK<span class="brand-light">FRONT</span><small>CHIẾN TRƯỜNG NGƯỜI QUE</small></span></a><div class="build"><span></span> FRONTEND DEMO <b>v0.1</b></div></header>
+  <section class="title-row"><div><div class="eyebrow">THAO TRƯỜNG / 01</div><h1>Thung lũng tro tàn</h1><p>Tuyển quân. Giữ phòng tuyến. Phá căn cứ đối phương.</p></div><div class="session"><span class="pill">1 VS 1</span><span>Đối thủ giả lập · Chơi cục bộ</span></div></section>
+  <section class="arena" aria-label="Chiến trường">
+    <div class="scoreboard"><div class="team"><div><span class="team-label">◆ ĐỘI CỦA BẠN</span><span id="blue-hp">1.600 / 1.600</span></div><progress id="blue-health" max="1600" value="1600" aria-label="Máu căn cứ của bạn"></progress></div><div class="match-clock"><span>THỜI GIAN TRẬN</span><strong id="clock">00:00</strong></div><div class="team enemy"><div><span class="team-label">ĐỘI ĐỐI PHƯƠNG ◆</span><span id="red-hp">1.600 / 1.600</span></div><progress id="red-health" max="1600" value="1600" aria-label="Máu căn cứ đối phương"></progress></div></div>
+    <div class="battlefield"><canvas id="battle" width="1200" height="430" role="img" aria-label="Chiến trường người que: căn cứ của bạn bên trái, đối phương bên phải. Dùng các nút bên dưới để tuyển quân và ra lệnh."></canvas><div class="map-tag">THE ASH VALLEY <span>•</span> VÙNG GIAO TRANH</div><div id="overlay" class="overlay" hidden><div><span id="result-label">TẠM DỪNG</span><h2 id="result-title">Chiến trường đang chờ</h2><p id="result-copy">Tiếp tục khi bạn sẵn sàng.</p><button id="resume" class="primary">Tiếp tục trận</button></div></div></div>
+    <div class="battle-toolbar"><span><i class="live-dot"></i><span id="battle-state">Đang mô phỏng</span></span><div><button id="pause" aria-label="Tạm dừng trận">Ⅱ <span>Tạm dừng</span></button><button id="reset">↻ <span>Chơi lại</span></button></div></div>
+  </section>
+  <section class="command-deck" aria-label="Điều khiển quân đội">
+    <div class="economy"><div class="eyebrow">NGÂN KHỐ</div><div class="gold-value"><span>◆</span><strong id="gold">500</strong></div><span id="income">+16 vàng / giây</span><div class="population"><span>Quân số</span><strong id="population">3 / 24</strong></div><div class="population-track"><i id="population-bar"></i></div></div>
+    <div class="recruitment"><div class="section-heading"><h2>Tuyển quân</h2><span>PHÍM 1 – 4</span></div><div id="unit-cards" class="unit-cards"></div></div>
+    <div class="orders"><div class="section-heading"><h2>Mệnh lệnh</h2><span>Q / W / E</span></div><div class="order-buttons"><button data-order="defend" aria-pressed="true"><span>♜</span>Phòng thủ<kbd>Q</kbd></button><button data-order="hold" aria-pressed="false"><span>⚑</span>Giữ vị trí<kbd>W</kbd></button><button data-order="attack" aria-pressed="false"><span>⚔</span>Tấn công<kbd>E</kbd></button></div></div>
+  </section>
+  <footer class="footer"><p id="notice" role="status">Sẵn sàng. Tuyển thêm quân rồi chọn Tấn công để xuất trận.</p><button id="help">? Hướng dẫn</button></footer>
+  <div class="demo-note"><span>THỬ NGHIỆM LỐI CHƠI</span> Dữ liệu giả lập trên máy · Chưa có online, 2v2 hoặc luật tính điểm hết giờ.</div>
+</main>
+<dialog id="guide"><div class="eyebrow">SỔ TAY CHỈ HUY</div><h2>Một đội quân. Một mục tiêu.</h2><p>Phá căn cứ đối phương để thắng. Bạn bắt đầu với 500 vàng, hai thợ mỏ và một kiếm sĩ.</p><ol><li><b>Phát triển:</b> thợ mỏ tạo 8 vàng mỗi giây. Quân mới xuất hiện ngay trong demo.</li><li><b>Tuyển quân:</b> kiếm sĩ đánh gần, lính khiên nhiều máu, cung thủ đánh xa. Tối đa 24 quân.</li><li><b>Ra lệnh:</b> Phòng thủ rút về căn cứ; Giữ vị trí dừng tiến quân; Tấn công tiến về phía địch. Quân tự đánh kẻ địch trong tầm.</li></ol><p>Phím 1–4 tuyển quân · Q/W/E ra lệnh · Space tạm dừng. Trận tự tạm dừng khi mở hướng dẫn hoặc chuyển tab.</p><form method="dialog"><button class="primary">Đã hiểu</button></form></dialog>
+<script type="module" src="/src/app.mjs"></script>
+</body></html>
