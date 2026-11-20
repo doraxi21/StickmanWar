@@ -14,3 +14,4 @@ Use `npm start`, then open http://127.0.0.1:4173. This checklist covers UI behav
 - Check browser console for warnings/errors.
 
 Observed 2026-11-15 in the in-app browser: recruitment, income, Attack, Hold, pause/resume, Help, Restart passed; desktop/mobile screenshots inspected; no horizontal overflow at 320/768/1024/1440; console warnings/errors empty. End-of-match outcomes and ranged combat covered by Node tests. Real-device performance and online multiplayer are not validated by this checklist.
+When reviewing a milestone, record the observed outcome in [PROGRESS.md](../PROGRESS.md).
