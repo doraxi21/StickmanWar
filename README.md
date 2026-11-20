@@ -1,10 +1,10 @@
 # Stickfront — frontend gameplay demo
 
-Demo 1v1 cục bộ bằng HTML/CSS, Canvas 2D và JavaScript thuần, không cần cài thư viện. Đây là mô phỏng để đánh giá vòng lặp gameplay, chưa phải multiplayer.
+Demo 1v1 cục bộ bằng HTML/CSS, Canvas 2D và JavaScript thuần, với lõi luật chơi TypeScript. Đây là mô phỏng để đánh giá vòng lặp gameplay, chưa phải multiplayer.
 
 ## Chạy thử
 
-Cần Node.js 22 trở lên. Trong thư mục project chạy `npm start`, sau đó mở http://127.0.0.1:4173. Dừng server bằng Ctrl+C.
+Cần Node.js 22 trở lên. Trong thư mục project chạy `npm install` để cài TypeScript, sau đó chạy `npm start`, sau đó mở http://127.0.0.1:4173. Dừng server bằng Ctrl+C.
 
 - Tuyển quân bằng nút hoặc phím 1–4. Mỗi bên bắt đầu với 500 vàng, hai thợ mỏ và một kiếm sĩ.
 - Thợ mỏ tạo 8 vàng/giây. Giới hạn 24 đơn vị mỗi bên. Tuyển quân tức thì.

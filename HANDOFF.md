@@ -1,6 +1,6 @@
 # Stickfront · Bàn giao triển khai web game 1v1
 
-**Bắt đầu từ mốc 1 — tách luật chơi sang TypeScript và giữ trận với bot chơi được.** Mục tiêu cuối là hai người trên hai máy vào cùng phòng qua Internet, mỗi người điều khiển quân riêng và cùng thấy kết quả khi một căn cứ bị phá.
+**Đọc [PROGRESS.md](PROGRESS.md) để xác định mốc tiếp theo.** Mục tiêu cuối là hai người trên hai máy vào cùng phòng qua Internet, mỗi người điều khiển quân riêng và cùng thấy kết quả khi một căn cứ bị phá.
 
 ## Điểm xuất phát ngày 20/11/2026
 
@@ -8,7 +8,7 @@ Bản demo làm mốc là commit `7047171` trên nhánh `main`. Khi tiếp nhậ
 
 | Đọc file | Điều cần biết trước khi sửa |
 |---|---|
-| [Luật chơi](src/game.mjs) | Chứa trạng thái trận, tuyển quân, mệnh lệnh, bước mô phỏng và quyết định tuyển quân của bot. Đây là điểm bắt đầu của mốc 1. |
+| [Luật chơi](packages/game/game.ts) | Chứa trạng thái trận, tuyển quân, mệnh lệnh, bước mô phỏng . Bot cục bộ nằm trong `src/game.mjs`. |
 | [Điều khiển trình duyệt](src/app.mjs) | Nối nút bấm và phím tắt với mô phỏng. Hiện trình duyệt tự chạy trận và tự tạm dừng khi chuyển tab. |
 | [Hình ảnh](src/draw.mjs) | Canvas vẽ chiến trường, SVG vẽ biểu tượng quân. Assets tạm đủ dùng trong cả ba mốc. |
 | [Server demo](server.mjs) | Phục vụ file web qua HTTP. Hiện hai tab mở hai trận với bot độc lập. |
@@ -41,4 +41,4 @@ Sau mỗi thay đổi, cập nhật test liên quan và tạo commit theo quy t�
 
 **Câu mở đầu cho chat mới**
 
-> Đọc AGENTS.md và HANDOFF.md trong project Stickfront, đối chiếu với repo hiện tại rồi triển khai mốc 1. Giữ demo với bot chơi được, cập nhật test, chạy validation và commit trước khi bàn giao.
+> Đọc AGENTS.md và HANDOFF.md trong project Stickfront, đối chiếu với repo hiện tại rồi triển khai mốc tiếp theo trong PROGRESS.md. Giữ demo với bot chơi được, cập nhật test, chạy validation và commit trước khi bàn giao.

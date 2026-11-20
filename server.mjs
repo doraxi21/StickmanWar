@@ -2,6 +2,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 const files = new Map([
   ['/', ['index.html', 'text/html; charset=utf-8']],
+  ['/dist/game.js', ['dist/game.js', 'text/javascript; charset=utf-8']],
   ['/style.css', ['style.css', 'text/css; charset=utf-8']],
   ...['game', 'app', 'draw'].map(name => [`/src/${name}.mjs`, [`src/${name}.mjs`, 'text/javascript; charset=utf-8']])
 ]);
@@ -16,4 +17,4 @@ const server = createServer(async (req, res) => {
   } catch { res.writeHead(500); res.end('Unable to load demo file'); }
 });
 server.on('error', error => { console.error(`Cannot start preview: ${error.message}`); process.exitCode = 1; });
-server.listen(4173, '127.0.0.1', () => console.log('Stickfront demo: http://127.0.0.1:4173'));
+server.listen(Number(process.env.STICKFRONT_PORT ?? 4173), '127.0.0.1', () => console.log('Stickfront demo: http://127.0.0.1:' + server.address().port));

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createGame, recruit, setOrder, step, TYPES } from '../src/game.mjs';
+import { createGame, recruit, setOrder, step, TYPES } from '../dist/game.js';
 
 test('recruitment spends gold exactly once and rejects invalid or unaffordable units', () => {
   const g = createGame();
@@ -83,12 +83,19 @@ test('archers attack at range without moving into melee', () => {
   assert.ok(enemy.hp < TYPES.sword.hp);
   assert.equal(archer.x, 500);
 });
+test('shared match advances without recruiting an opponent', () => {
+  const game = createGame();
+  for (let i = 0; i < 7; i++) step(game, 1);
+  assert.equal(game.units.filter(unit => unit.side === 1).length, 3);
+});
+
+import * as local from '../src/game.mjs';
 test('bot recruits on schedule and can destroy an undefended base', () => {
-  const g = createGame();
-  for (let i = 0; i < 7; i++) step(g, 1);
+  const g = local.createGame();
+  for (let i = 0; i < 7; i++) local.step(g, 1);
   assert.ok(g.units.filter(u => u.side === 1).length > 3);
   g.units = g.units.filter(u => u.side === 1 && u.type !== 'miner');
   g.units[0].x = 110; g.units[0].cooldown = 0; g.base[0] = 1;
-  step(g, 0.1);
+  local.step(g, 0.1);
   assert.equal(g.winner, 1); assert.equal(g.base[0], 0);
 });
