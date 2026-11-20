@@ -1,5 +1,7 @@
 # Browser validation — frontend demo
 
+Handoff entry check: from [HANDOFF.md](../HANDOFF.md), follow the README launch instructions and confirm the initial local match has two miners and one sword unit per side before exercising the controls below.
+
 Use `npm start`, then open http://127.0.0.1:4173. This checklist covers UI behavior beyond the Node simulation tests.
 
 - Recruit a miner and a sword unit: population increases by two, income changes from +16 to +24, spending is shown in status messages.
