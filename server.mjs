@@ -2,6 +2,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 const files = new Map([
   ['/', ['index.html', 'text/html; charset=utf-8']],
+  ['/dist/level1.js', ['dist/level1.js', 'text/javascript; charset=utf-8']],
   ['/dist/game.js', ['dist/game.js', 'text/javascript; charset=utf-8']],
   ['/style.css', ['style.css', 'text/css; charset=utf-8']],
   ...['game', 'app', 'draw'].map(name => [`/src/${name}.mjs`, [`src/${name}.mjs`, 'text/javascript; charset=utf-8']])

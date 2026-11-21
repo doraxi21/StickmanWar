@@ -9,4 +9,4 @@
 | 2. Online 1v1 cùng máy | Chưa bắt đầu | Hai tab vào cùng phòng và thấy cùng kết quả. |
 | 3. Online qua Internet | Chưa bắt đầu | Hai máy hoàn thành trận và kết nối lại đúng phòng. |
 
-Bước tiếp theo là **Offline màn 1 — Kiếm sĩ**. Đã đặc tả, chưa triển khai. Làm vòng chơi gồm ba thợ, bốn mỏ mỗi phe, lệnh toàn quân/nhóm, hộ tống và AI Công/Thủ/Rút. Đọc [gameplay](docs/GAMEPLAY.md) và [đơn vị](docs/UNITS.md). Hai mốc Online tiếp tục sau nhánh Offline.
+**Offline màn 1 — Kiếm sĩ:** Đã có demo chơi được, 3 thợ và 4 mỏ mỗi phe, lệnh tổng/nhóm, hộ tống, thưởng tượng và AI gom quân rồi công/rút. Kiểm thử luật bằng Node và vòng chơi tăng tốc trên Chrome. Tiếp theo: chơi thử cân bằng màn 1 trước khi sang màn Cung thủ. Hai mốc Online để sau nhánh Offline.

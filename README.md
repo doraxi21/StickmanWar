@@ -6,19 +6,10 @@ Demo 1v1 cục bộ bằng HTML/CSS, Canvas 2D và JavaScript thuần, với lõ
 
 Cần Node.js 22 trở lên. Trong thư mục project chạy `npm install` để cài TypeScript, sau đó chạy `npm start`, sau đó mở http://127.0.0.1:4173. Dừng server bằng Ctrl+C.
 
-- Tuyển quân bằng nút hoặc phím 1–4. Mỗi bên bắt đầu với 500 vàng, hai thợ mỏ và một kiếm sĩ.
-- Thợ mỏ tạo 8 vàng/giây. Giới hạn 24 đơn vị mỗi bên. Tuyển quân tức thì.
-- Q: phòng thủ/rút quân. W: giữ vị trí. E: tấn công. Quân tự đánh trong tầm.
-- Space: tạm dừng. Chơi lại khôi phục trạng thái ban đầu.
-- Phá căn cứ 1.600 máu để thắng. Đồng hồ chỉ đo thời lượng, không giới hạn trận.
-- Đối thủ giả lập tuyển một quân mỗi 6 giây khi đủ vàng và luôn tấn công.
-- Chuyển tab hoặc mở hướng dẫn tự tạm dừng.
-
-## Phạm vi và hình ảnh
-
-Assets tạm được vẽ bằng Canvas/SVG trong `src/draw.mjs`, không tải tài nguyên bên ngoài. Tham chiếu bố cục từ hình concept đã trao đổi: hai căn cứ đối diện, chiến trường ngang, bảng tuyển quân bên dưới; dùng bảng màu xanh xám và vàng đất. Giao diện co giãn cho màn hình nhỏ, ưu tiên desktop. Sau khi duyệt gameplay có thể làm assets riêng trong chat khác mà không phải chờ chúng để thử demo.
-
-Chưa có online, 2v2, thính, điểm chiếm giữ, luật hết giờ, âm thanh hay lưu tiến trình. Lá cờ giữa bản đồ chỉ là trang trí. Combat một chiều đơn giản, quân có thể chồng lên nhau; thông số chưa cân bằng. Dữ liệu trong trình duyệt có thể sửa, không dùng mô phỏng này làm máy chủ tin cậy cho online.
+- Màn 1 bắt đầu với 500 vàng, 3 thợ, 4 mỏ và 1 kiếm sĩ mỗi bên. Phím 2 tuyển kiếm sĩ. Q thủ, W rút, E công; Space tạm dừng.
+- Chọn từng đơn vị trên bản đồ hoặc bằng các nút có số, rồi chọn lệnh riêng và vị trí. Gửi một thợ cùng hai kiếm sĩ ở gần tới một mỏ địch còn trống. Esc hủy chọn điểm.
+- Khi địch vào vùng nhà, thợ tự rút. Chỉ định lại mỏ để ép đào trong nguy hiểm. Toàn quân Rút hủy ép đào. Tượng có 1.600 máu; ba vạch thưởng ở 75%, 50%, 25%.
+- Thông số kinh tế và nhịp tấn công của bot dùng để chơi thử. Xem [tiến trình](PROGRESS.md) và [đặc tả](docs/GAMEPLAY.md).
 
 ## Kiểm tra
 

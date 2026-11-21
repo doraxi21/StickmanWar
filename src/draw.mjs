@@ -1,3 +1,4 @@
+import {MINES} from '../dist/level1.js';
 import { TYPES } from './game.mjs';
 const colors = ['#65bfc6', '#d4795c'];
 function path(c, points, fill) {
@@ -61,7 +62,7 @@ function soldier(c, u, t, reduced) {
   c.restore();
   if (u.hp < TYPES[u.type].hp) { c.fillStyle = '#263737'; c.fillRect(u.x - 13, y - 61, 26, 3); c.fillStyle = colors[u.side]; c.fillRect(u.x - 13, y - 61, 26 * Math.max(0, u.hp / TYPES[u.type].hp), 3); }
 }
-export function draw(c, g, reduced = false) {
+export function draw(c, g, reduced = false, selection = new Set()) {
   c.clearRect(0, 0, 1200, 430);
   c.fillStyle = '#bfccbd'; c.fillRect(0, 0, 1200, 430);
   circle(c, 865, 79, 37, '#e8deae'); circle(c, 865, 79, 49, '#e8deae30');
@@ -74,12 +75,13 @@ export function draw(c, g, reduced = false) {
   path(c, [[0, 363], [190, 369], [410, 360], [632, 371], [829, 364], [1200, 369], [1200, 430], [0, 430]], '#6c7059');
   path(c, [[0, 385], [120, 399], [310, 383], [470, 404], [740, 382], [1000, 400], [1200, 384], [1200, 430], [0, 430]], '#535e50');
   for (let i = 0; i < 55; i++) { const x = i * 23; line(c, [[x, 348], [x + 3, 342], [x + 6, 349]], '#607a55', 1.5); }
-  castle(c, 0); castle(c, 1); gold(c, 173); gold(c, 978);
+  castle(c, 0); castle(c, 1); for(const x of MINES){c.save();c.translate(x,332);c.scale(.55,.65);c.translate(0,-332);gold(c,-20);c.restore();}
   line(c, [[600, 298], [600, 248]], '#667568', 2);
   path(c, [[601, 249], [627, 256], [601, 266]], '#dbd8b6');
   c.font = '9px Segoe UI'; c.textAlign = 'center'; c.fillStyle = '#e6e6cd';
   c.fillText('CĂN CỨ CỦA BẠN', 80, 402); c.fillText('CĂN CỨ ĐỐI PHƯƠNG', 1120, 402);
   for (const u of [...g.units].sort((a, b) => a.id % 3 - b.id % 3)) soldier(c, u, g.time, reduced);
+  for(const u of g.units)if(selection.has(u.id)){c.strokeStyle='#fff4a0';c.beginPath();c.ellipse(u.x,342+(u.id%3)*7,16,4,0,0,7);c.stroke();}
   for (const e of g.effects) line(c, [[e.from, 308], [e.to, 310]], e.ranged ? '#f2e5b8' : '#f6d889', e.ranged ? 1.5 : 3);
 }
 export function unitIcon(type) {
