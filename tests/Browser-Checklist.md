@@ -17,6 +17,7 @@ Observed 2026-11-15 in the in-app browser: recruitment, income, Attack, Hold, pa
 When reviewing a milestone, record the observed outcome in [PROGRESS.md](../PROGRESS.md).
 ## Offline màn 1 — ca nghiệm thu sau khi triển khai
 
-- Cho địch vào vùng thủ còn lính bảo vệ: thợ chưa trúng đòn tiếp tục đào. Để thợ trúng đòn: thợ tự rút. Thử lại khi người bảo vệ cuối cùng chết hoặc rời vùng: thợ tự rút dù chưa trúng đòn.
+- Khi toàn quân Công, giao một nhóm lính lệnh Thủ: nhóm tiếp tục Công. Đổi toàn quân sang Thủ rồi giao riêng lệnh Công: nhóm vẫn Thủ. Cả hai lệnh tổng đều để thợ đào khi vùng nhà an toàn.
+- Cho địch vào vùng thủ khi còn lính bảo vệ và thợ chưa trúng đòn: thợ tự rút ngay. Thử lại khi không còn lính gác: cùng kết quả. Chỉ định một thợ đào tiếp trong nguy hiểm: chỉ thợ đó trở lại mỏ.
 - Chọn thợ vừa tự rút và ép đào: thợ quay lại mỏ. Bật Toàn quân Rút rồi chỉ định lại mỏ: thợ vẫn rút và không tự chạy lệnh cũ khi gỡ cờ.
 - Sau khi thợ AI rút, đưa viện quân về khi vẫn còn địch trong vùng thủ: thợ chưa ra. Cho địch cuối cùng rời vùng khi lệnh tổng cho phép: thợ ra mỏ.

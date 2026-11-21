@@ -4,16 +4,16 @@
 
 ## Chỉ huy và ưu tiên lệnh
 
-Lệnh toàn quân Công/Thủ áp dụng cho lính chiến, thay nhiệm vụ riêng khi phát lệnh. Thợ tiếp tục nhiệm vụ đào. Lệnh riêng cho phép chọn một hoặc nhiều đơn vị, chọn Công hoặc Thủ rồi bấm điểm trên bản đồ. Hiện con trỏ tương ứng với kiếm, khiên hoặc cuốc. Rút có sẵn đích là khu an toàn. Hủy chọn điểm bằng Esc hoặc chuột phải.
+**Cả ba lệnh toàn quân (Công, Thủ, Rút) có cùng mức ưu tiên cao nhất trong phạm vi áp dụng.** Mỗi lúc chỉ có một lệnh tổng hiệu lực. Lệnh tổng mới thay lệnh tổng cũ và hủy nhiệm vụ riêng xung đột. Trong lúc lệnh tổng còn hiệu lực, chỉ định cá nhân hoặc nhóm phải phù hợp với lệnh đó: có thể chỉ điểm tiến công khi đang Công, nhưng không thể ra lệnh riêng đứng thủ trái với toàn quân Công. Lệnh riêng bị từ chối không được xếp hàng.
 
-**Toàn quân Rút là cờ duy trì, có ưu tiên cao nhất cho mọi đơn vị.** Khi cờ còn bật, cả thợ đang bị ép đào cũng phải rút. Lệnh riêng mới không được hủy cờ hoặc xếp hàng để tự chạy sau. Chuyển lệnh tổng sang Công hoặc Thủ thì gỡ cờ Rút. Cách xử lý Công/Thủ này cho phép tiếp tục giao việc riêng sau khi đã ra lệnh tổng.
+Công và Thủ điều khiển lính chiến; thợ tiếp tục theo quy tắc khai thác và tự bảo vệ bên dưới. Rút áp dụng cho cả lính và thợ, xóa chỉ định ép đào và đưa toàn bộ về khu an toàn. Với lệnh riêng, chọn đơn vị hoặc nhóm, chọn Công/Thủ rồi bấm vị trí. Con trỏ đổi thành kiếm, khiên hoặc cuốc; Esc hoặc chuột phải hủy chọn điểm.
 
 ### Thợ quyết định theo thứ tự từ trên xuống
 
 1. Toàn quân Rút đang bật: bỏ nhiệm vụ và rút. Xóa cờ ép đào.
 2. Người chơi chủ động chỉ định đào tiếp trong nguy hiểm: thợ tiếp tục đào dù bị đánh, cho đến khi có lệnh rút có hiệu lực hoặc đợt nguy hiểm kết thúc.
 3. Thợ bị đánh trong vùng thủ: tự rút, kể cả khi còn lính bảo vệ. Thợ đang bị đánh ở mỏ địch cũng tự rút theo luật hộ tống.
-4. Với nguy cơ xâm nhập vùng thủ nhà: khi còn lính bảo vệ tại chỗ và thợ chưa bị đánh, thợ tiếp tục đào. Nếu có địch và lính bảo vệ đã chết hết hoặc rời khu vực, thợ tự rút. Khi vùng thủ yên, thợ ở nhà có thể đào bình thường dù không có lính gác.
+4. Với nguy cơ xâm nhập vùng thủ nhà: ngay khi có địch vào vùng thủ, thợ tự rút về khu an toàn, kể cả khi còn lính mình bảo vệ và thợ chưa trúng đòn. Chỉ thợ được người chơi chỉ định đào tiếp trong đợt nguy hiểm này mới ở lại. Khi vùng thủ yên, thợ ở nhà có thể đào bình thường dù không có lính gác.
 5. Thợ của AI Offline đã rút thì đợi **vùng thủ nhà AI hết địch** mới tự ra mỏ, kể cả khi viện quân xuất hiện hoặc thợ đã ngừng mất máu. Toàn quân Rút còn bật thì vẫn ở lại khu an toàn.
 
 ## Bản đồ, hộ tống và kinh tế
