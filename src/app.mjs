@@ -41,6 +41,18 @@ document.addEventListener('keydown', event => {
   if (['q', 'w', 'e'].includes(key)) { event.preventDefault(); command({ q: 'defend', w: 'retreat', e: 'attack' }[key]); }
   if (key === ' ' && event.target.tagName !== 'BUTTON') { event.preventDefault(); togglePause(); }
 });
+let multi = false;
+function selectUnit(id, additive){
+  cancelPoint();
+  if(!additive)selection.clear();
+  if(additive && selection.has(id))selection.delete(id);
+  else selection.add(id);
+  render();
+}
+$('multi').onclick=()=>{
+  multi=!multi;
+  $('multi').setAttribute('aria-pressed',String(multi));
+};
 let previousRoster = '';
 function render() {
   const own = game.units.filter(u => u.side === 0);
@@ -53,14 +65,22 @@ function render() {
       const button=document.createElement('button');
       button.textContent=TYPES[unit.type].name+' '+unit.id;
       button.dataset.unit=unit.id;
-      button.onclick=()=>{
-        if(selection.has(unit.id))selection.delete(unit.id);else selection.add(unit.id);
-        render();
-      };
+      button.onclick=e=>selectUnit(unit.id,multi||e.shiftKey);
       $('roster').append(button);
     }
   }
   for(const b of $('roster').children)b.setAttribute('aria-pressed',String(selection.has(Number(b.dataset.unit))));
+  const selected=own.filter(u=>selection.has(u.id));
+  const workers=selected.filter(u=>u.type==='miner');
+  const names=selected.map(u=>TYPES[u.type].name+' '+u.id).join(', ');
+  const hint=game.orders[0]==='retreat'?'Toàn quân đang rút.':workers.length?'Bấm mỏ ở chân bãi vàng.':'Bấm đất để chỉ điểm theo lệnh toàn quân.';
+  const summary=names?'Đang chọn: '+names+' · '+hint:'Bấm vào quân hoặc nút tên để chọn.';
+  if($('selection-info').textContent!==summary)$('selection-info').textContent=summary;
+  for(const b of document.querySelectorAll('[data-point]')){
+    const action=b.dataset.point;
+    b.disabled=game.paused || game.winner!==null || game.orders[0]==='retreat' ||
+      (action==='mine'?workers.length!==1:action!==game.orders[0] || selected.length===workers.length);
+  }
   $('gold').textContent = format(game.gold[0]);
   $('income').textContent = `+${own.filter(u => u.working).length * 8} vàng / giây`;
   $('population').textContent = `${own.length} / 24`;
@@ -100,12 +120,20 @@ $('battle').onclick=e=>{
     notice(assign(game,[...selection],pending,target));
     cancelPoint();
   }else{
-    const unit=game.units.filter(u=>u.side===0 && Math.abs(320-y)<55)
-      .sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0];
-    if(unit && Math.abs(unit.x-x)<22){
-      if(selection.has(unit.id))selection.delete(unit.id);else selection.add(unit.id);
-    }else selection.clear();
-    notice('Đang chọn '+selection.size+' đơn vị.');
+    const additive=multi||e.shiftKey;
+    const mine=MINES.findIndex(m=>Math.abs(m-x)<25 && Math.abs(y-330)<20);
+    const hasWorker=game.units.some(u=>selection.has(u.id)&&u.type==='miner');
+    const unit=game.units.filter(u=>u.side===0 && Math.abs(x-u.x)<=18 && Math.abs(y-(310+u.id%3*7))<=27)
+      .sort((a,b)=>Math.hypot(x-a.x,y-310-a.id%3*7)-Math.hypot(x-b.x,y-310-b.id%3*7))[0];
+    if(unit && (additive || !hasWorker || mine<0 || y<325)){
+      selectUnit(unit.id,additive);
+    }else if(hasWorker && mine>=0){
+      notice(assign(game,[...selection],'mine',mine));
+    }else if(selection.size && !hasWorker){
+      notice(assign(game,[...selection],game.orders[0],x));
+    }else{
+      notice('Chọn đơn vị bằng nút tên hoặc bấm lên người que.');
+    }
   }
   render();
 };

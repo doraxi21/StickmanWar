@@ -21,3 +21,4 @@ When reviewing a milestone, record the observed outcome in [PROGRESS.md](../PROG
 - Cho địch vào vùng thủ khi còn lính bảo vệ và thợ chưa trúng đòn: thợ tự rút ngay. Thử lại khi không còn lính gác: cùng kết quả. Chỉ định một thợ đào tiếp trong nguy hiểm: chỉ thợ đó trở lại mỏ.
 - Chọn thợ vừa tự rút và ép đào: thợ quay lại mỏ. Bật Toàn quân Rút rồi chỉ định lại mỏ: thợ vẫn rút và không tự chạy lệnh cũ khi gỡ cờ.
 - Sau khi thợ AI rút, đưa viện quân về khi vẫn còn địch trong vùng thủ: thợ chưa ra. Cho địch cuối cùng rời vùng khi lệnh tổng cho phép: thợ ra mỏ.
+- Chọn thợ bằng tên rồi bấm mỏ nhà trống: hiện “Đã giao mỏ cho thợ”. Chọn riêng kiếm sĩ: tên thợ rời danh sách chọn. Bấm đất: hiện “Đã giao vị trí cho nhóm”. Shift hoặc Chọn nhóm để thêm thợ và kiếm sĩ vào cùng nhóm.
