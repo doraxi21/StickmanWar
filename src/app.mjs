@@ -1,7 +1,7 @@
 import { createLevel as createGame, buySword, command as issueOrder, advanceLevel as step, assign, MINES, TYPES, ORDERS } from '../dist/level1.js';
+import { draw, unitIcon } from './draw.mjs';
 const selection = new Set();
 let pending = null;
-import { draw, unitIcon } from './draw.mjs';
 let game = createGame();
 const $ = id => document.getElementById(id);
 const ctx = $('battle').getContext('2d');

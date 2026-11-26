@@ -1,5 +1,4 @@
-import {MINES} from '../dist/level1.js';
-import { TYPES } from './game.mjs';
+import { MINES, TYPES } from '../dist/level1.js';
 const colors = ['#65bfc6', '#d4795c'];
 function path(c, points, fill) {
   c.beginPath(); points.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); c.fillStyle = fill; c.fill();

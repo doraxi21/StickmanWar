@@ -1,24 +1,22 @@
-# Browser validation — frontend demo
+# Kiểm thử trình duyệt — Stickfront Demo (Màn 1)
 
-Handoff entry check: from [HANDOFF.md](../HANDOFF.md), follow the README launch instructions and confirm the initial local match has two miners and one sword unit per side before exercising the controls below.
+Chạy `npm start` từ gốc repo rồi mở `http://127.0.0.1:4173`. Checklist này kiểm tra các hành vi giao diện và điều khiển ngoài phạm vi test Node.
 
-Use `npm start`, then open http://127.0.0.1:4173. This checklist covers UI behavior beyond the Node simulation tests.
+## Giao diện, phím tắt và vòng đời trận
 
-- Recruit a miner and a sword unit: population increases by two, income changes from +16 to +24, spending is shown in status messages.
-- Select Attack, Hold, Defend: selected state and status message match each order.
-- Pause: clock stops, recruitment and orders disable. Resume restores controls.
-- Open Help: modal receives focus and simulation pauses. Close returns to the prior pause state.
-- Restart: bases return to 1600 health, population to 3, initial order to Defend, clock restarts.
-- Keyboard: 1–4 recruit, Q/W/E issue orders even after clicking a button. Tab/Enter activate native buttons. Space on a focused button retains normal button activation.
-- Inspect desktop at 1440px and layouts at 1024, 768, 320px; no horizontal document overflow.
-- Check browser console for warnings/errors.
+- Trạng thái khởi đầu: mỗi bên có 3 thợ mỏ, 4 mỏ và 1 kiếm sĩ; quân số `4 / 24`, vàng `500`, thu nhập `+24 vàng / giây`, máu tượng hai bên `1.600 / 1.600`, lệnh toàn quân mặc định là `Phòng thủ`.
+- Tuyển kiếm sĩ bằng nút hoặc phím `2`: quân số tăng từ `4 / 24` lên `5 / 24`, trừ `150` vàng và hiện thông báo trạng thái. Nút tuyển bị khóa khi thiếu vàng, đủ 24 quân hoặc đang tạm dừng.
+- Lệnh toàn quân & phím tắt: `Q` Phòng thủ, `W` Rút lui, `E` Tấn công cập nhật trạng thái nút (`aria-pressed`) và thanh trạng thái; các phím tắt vẫn hoạt động sau khi đã bấm vào nút khác. `Space` bật/tắt Tạm dừng; `Esc` hoặc chuột phải hủy chế độ chọn điểm.
+- Tạm dừng & Hướng dẫn: bấm `Tạm dừng` làm đồng hồ ngừng chạy và khóa nút tuyển quân/lệnh; bấm `Tiếp tục` khôi phục bình thường. Mở `? Hướng dẫn` tự tạm dừng trận và chuyển focus vào hộp thoại; đóng hộp thoại khôi phục lại trạng thái tạm dừng trước đó.
+- Chơi lại: bấm `Chơi lại` đưa máu hai căn cứ về `1.600 / 1.600`, quân số về `4 / 24`, vàng `500`, lệnh về `Phòng thủ` và đồng hồ về `00:00`.
+- Bố cục & console: kiểm tra ở độ rộng `1440px`, `1024px`, `768px` và `320px` không có tràn ngang; console trình duyệt không có lỗi hay cảnh báo.
 
-Observed 2026-11-15 in the in-app browser: recruitment, income, Attack, Hold, pause/resume, Help, Restart passed; desktop/mobile screenshots inspected; no horizontal overflow at 320/768/1024/1440; console warnings/errors empty. End-of-match outcomes and ranged combat covered by Node tests. Real-device performance and online multiplayer are not validated by this checklist.
-When reviewing a milestone, record the observed outcome in [PROGRESS.md](../PROGRESS.md).
-## Offline màn 1 — ca nghiệm thu sau khi triển khai
+## Ca nghiệm thu Offline Màn 1
 
-- Khi toàn quân Công, giao một nhóm lính lệnh Thủ: nhóm tiếp tục Công. Đổi toàn quân sang Thủ rồi giao riêng lệnh Công: nhóm vẫn Thủ. Cả hai lệnh tổng đều để thợ đào khi vùng nhà an toàn.
-- Cho địch vào vùng thủ khi còn lính bảo vệ và thợ chưa trúng đòn: thợ tự rút ngay. Thử lại khi không còn lính gác: cùng kết quả. Chỉ định một thợ đào tiếp trong nguy hiểm: chỉ thợ đó trở lại mỏ.
-- Chọn thợ vừa tự rút và ép đào: thợ quay lại mỏ. Bật Toàn quân Rút rồi chỉ định lại mỏ: thợ vẫn rút và không tự chạy lệnh cũ khi gỡ cờ.
-- Sau khi thợ AI rút, đưa viện quân về khi vẫn còn địch trong vùng thủ: thợ chưa ra. Cho địch cuối cùng rời vùng khi lệnh tổng cho phép: thợ ra mỏ.
-- Chọn thợ bằng tên rồi bấm mỏ nhà trống: hiện “Đã giao mỏ cho thợ”. Chọn riêng kiếm sĩ: tên thợ rời danh sách chọn. Bấm đất: hiện “Đã giao vị trí cho nhóm”. Shift hoặc Chọn nhóm để thêm thợ và kiếm sĩ vào cùng nhóm.
+- Khi toàn quân `Tấn công`, giao một nhóm lính lệnh `Thủ tại điểm`: lệnh bị từ chối vì xung đột, nhóm tiếp tục `Tấn công`. Đổi toàn quân sang `Phòng thủ` rồi giao riêng `Công tại điểm`: bị từ chối, nhóm vẫn `Phòng thủ`. Cả hai lệnh tổng đều cho phép thợ đào khi vùng nhà an toàn.
+- Cho địch vào vùng thủ khi còn lính bảo vệ và thợ chưa trúng đòn: thợ tự rút ngay. Thử lại khi không còn lính gác: cùng kết quả. Chỉ định lại mỏ cho một thợ đang rút: chỉ thợ đó trở lại mỏ để ép đào trong nguy hiểm.
+- Bật toàn quân `Rút lui` rồi chỉ định lại mỏ cho thợ: thợ vẫn rút về khu an toàn, cờ ép đào bị xóa và thợ không tự chạy lệnh cũ khi đổi sang lệnh tổng khác.
+- Sau khi thợ AI rút vì có địch trong vùng thủ nhà AI, đưa viện quân AI về khi vẫn còn địch trong vùng thủ: thợ AI chưa ra mỏ. Khi địch cuối cùng rời vùng thủ và lệnh tổng cho phép: thợ AI tự quay lại mỏ.
+- Bấm nút tên thợ trên thanh `#roster` rồi bấm mỏ nhà trống: hiện `Đã giao mỏ cho thợ.`. Chọn riêng kiếm sĩ: bỏ chọn thợ khỏi danh sách; bấm vị trí trên đất khi đang `Phòng thủ` hoặc `Tấn công`: hiện `Đã giao vị trí cho nhóm.`. Giữ `Shift` hoặc bật `Chọn nhóm` để chọn cùng lúc 1 thợ và 2 kiếm sĩ ở gần rồi bấm mỏ địch còn trống để kiểm tra hộ tống.
+
+Khi nghiệm thu xong một mốc mới, ghi kết quả quan sát vào [PROGRESS.md](../PROGRESS.md).
