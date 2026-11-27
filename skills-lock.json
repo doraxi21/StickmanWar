@@ -1,0 +1,47 @@
+{
+  "version": 2,
+  "skills": {
+    "beanfx": {
+      "source": "baenv/beanfx",
+      "commit": "b5b98c6255dcc04c361815e1b6b5070bd44500e5",
+      "sourceType": "github",
+      "skillPath": "plugins/beanfx/skills/beanfx/SKILL.md",
+      "computedHash": "8ff7cdae02da1079f102f58766aab8839fc9eb7f6b9c456463ad718bf73a7508"
+    },
+    "codeart2d": {
+      "source": "0x0funky/agent-sprite-forge",
+      "commit": "25203d03900b46b444bdd72a75768c33d1895ad6",
+      "sourceType": "github",
+      "skillPath": "skills/codeart2d/SKILL.md",
+      "computedHash": "ec9cbb6096a02dc837b9e4fc5997711f657ce3ea04682c8822c2a69abcb3f994"
+    },
+    "generate2dmap": {
+      "source": "0x0funky/agent-sprite-forge",
+      "commit": "25203d03900b46b444bdd72a75768c33d1895ad6",
+      "sourceType": "github",
+      "skillPath": "skills/generate2dmap/SKILL.md",
+      "computedHash": "b01d65bc5bf262b98a70e89643ae2a1740f4a1b183394a5d059e0a60f10284b7"
+    },
+    "generate2dmedia": {
+      "source": "0x0funky/agent-sprite-forge",
+      "commit": "25203d03900b46b444bdd72a75768c33d1895ad6",
+      "sourceType": "github",
+      "skillPath": "skills/generate2dmedia/SKILL.md",
+      "computedHash": "949b1d08713bd4dc3b1220575650bddd2c8ebb70c512dfcebdfad0f260d44579"
+    },
+    "generate2dsprite": {
+      "source": "0x0funky/agent-sprite-forge",
+      "commit": "25203d03900b46b444bdd72a75768c33d1895ad6",
+      "sourceType": "github",
+      "skillPath": "skills/generate2dsprite/SKILL.md",
+      "computedHash": "1deeacbf3b5005435def577054eda5af42645a762f7ee45ee579a0e9326b2ef7"
+    },
+    "video2dsprite": {
+      "source": "0x0funky/agent-sprite-forge",
+      "commit": "25203d03900b46b444bdd72a75768c33d1895ad6",
+      "sourceType": "github",
+      "skillPath": "skills/video2dsprite/SKILL.md",
+      "computedHash": "f88b7dde26f306d3ad3ee3af2ff13ea97c29bba5aafcca52f168c43ba3206976"
+    }
+  }
+}

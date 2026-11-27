@@ -1,0 +1,159 @@
+{
+  "schema": "generate2dsprite.master.v1",
+  "tool": {
+    "name": "master_still",
+    "version": "0.6.0"
+  },
+  "created": "2026-11-27T13:47:38.817Z",
+  "name": "mage",
+  "subject": "a simple black stickman mage with a pointed brown wizard hat, small pale-gray chin beard, and tall golden ring-topped staff, full body",
+  "identity_recap": "simple black stickman mage with a pointed brown wizard hat, small pale-gray chin beard, and tall golden ring-topped staff, full body (Simple black 2D stickman mage facing right, wearing a pointed brown wizard hat with a small pale-gray chin beard, holding a tall vertical golden ring-topped staff, clean smooth 2D vector stickman lines)",
+  "facing": "right",
+  "view": "side view (profile to three-quarter)",
+  "finish": "hd",
+  "class": "hero",
+  "framing": {
+    "canvas": [
+      1024,
+      1024
+    ],
+    "subject_height_px": 788,
+    "top_margin_px": 138,
+    "lead_px": 0,
+    "preset": "hero",
+    "subject_bbox": [
+      324,
+      138,
+      700,
+      926
+    ],
+    "anchor": [
+      495.5,
+      926.0
+    ],
+    "opaque_area_px": 102612,
+    "width_limited": false
+  },
+  "key": "#00FF00",
+  "files": {
+    "master": {
+      "path": "master.png",
+      "sha256": "56de0d99269c5f4df731460452a28539ebc28aaf37350d494bfbf906b6caf11c",
+      "bytes": 159672,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "cutout": {
+      "path": "master_rgba.png",
+      "sha256": "7009fdabe7e16861eab22199f2882f656d331996ca1cec7e46faecbeec96f0ee",
+      "bytes": 197490,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "source": {
+      "path": "source.jpg",
+      "sha256": "a7dd52cd4676be4863130a8ad40b00eddd83a22070fbfecfe93e5b5e1db8bcfb",
+      "bytes": 315464,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "spec": {
+      "path": "spec.json",
+      "sha256": "628ead25250d4cc97931681874a75406a43aa21fea3200ce45708c9e36b9267b",
+      "bytes": 1091
+    },
+    "prompt": null
+  },
+  "references": [],
+  "transform": {
+    "mapping": "master = scale * source + offset (continuous pixel coordinates: pixel i spans [i, i + 1))",
+    "source_size": [
+      1024,
+      1024
+    ],
+    "source_subject_bbox": [
+      346,
+      171,
+      664,
+      840
+    ],
+    "crop_box": [
+      340,
+      165,
+      670,
+      846
+    ],
+    "crop_margin_px": 6,
+    "scale": 1.1778774289985052,
+    "offset": [
+      -82.82810164424518,
+      -63.4170403587444
+    ],
+    "canvas": [
+      1024,
+      1024
+    ],
+    "resampler": "lanczos",
+    "premultiplied": true,
+    "alpha_floor_px": 3953,
+    "subject_parts": 1,
+    "ignored_parts": 0,
+    "ignored_px": 0,
+    "source_touches": [],
+    "key_rgb": [
+      0,
+      255,
+      0
+    ]
+  },
+  "route": "host_image",
+  "provenance": {
+    "command": "external",
+    "run": null,
+    "take": null,
+    "source_name": "mage_polished_raw_final_1795787227161.jpg",
+    "source_sha256": "a7dd52cd4676be4863130a8ad40b00eddd83a22070fbfecfe93e5b5e1db8bcfb",
+    "media": null,
+    "media_cli_source": null,
+    "edit": null
+  },
+  "matte": {
+    "requested": "soft",
+    "key_estimate": {
+      "key": [
+        26.0,
+        235.0,
+        22.0
+      ],
+      "source": "border_median",
+      "valid": true,
+      "ring_share": 1.0,
+      "coverage": 0.9258899688720703,
+      "distance_from_declared": 39.5
+    },
+    "quality": "soft",
+    "interior_despill": true,
+    "qa": {
+      "opaque_key_px": 0,
+      "outer_ring_spill_fraction": 0.0,
+      "semitransparent_fraction": 0.1566010028179449,
+      "enclosed_key_pockets": 0,
+      "key_hued_px": 0,
+      "visible_px": 75587
+    },
+    "key_choice": {
+      "status": "ok",
+      "overlap_share": 0.0,
+      "rule": "reject a key when more than 0.5% of subject pixels have key dominance >= 40; first acceptable candidate wins"
+    }
+  },
+  "warnings": [
+    "the subject is upscaled x1.18 (669 px source height): detail will be soft; ask the route for a larger figure"
+  ]
+}
