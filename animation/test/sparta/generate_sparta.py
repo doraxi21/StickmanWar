@@ -16,7 +16,7 @@ CREST_RED = (128, 66, 56, 255)
 SHIELD_RED = (138, 16, 16, 255)
 SHIELD_GRAY = (128, 130, 134, 255)
 SHIELD_CENTER = (92, 94, 98, 255)
-SPEAR_SHAFT = (178, 16, 16, 255)
+SPEAR_SHAFT = (110, 68, 28, 255)
 SPEAR_TIP = (158, 162, 168, 255)
 SPEAR_INNER = (225, 228, 232, 255)
 SWORD_DARK = (28, 30, 36, 255)
@@ -48,32 +48,32 @@ def draw_foot(draw, ankle, dir_x=1.0, dir_y=0.0, length=10.0, width=7.0):
 def draw_spear(draw, cx, cy, angle):
     dx, dy = math.sin(angle), -math.cos(angle)
     px, py = -dy, dx
-    bot = (cx - dx * 62 * SS, cy - dy * 62 * SS)
-    tip_base = (cx + dx * 58 * SS, cy + dy * 58 * SS)
-    tip_mid = (cx + dx * 66 * SS, cy + dy * 66 * SS)
-    tip_end = (cx + dx * 80 * SS, cy + dy * 80 * SS)
-    draw_limb(draw, bot, tip_base, 4.2, SPEAR_SHAFT)
+    bot = (cx - dx * 78 * SS, cy - dy * 78 * SS)
+    tip_base = (cx + dx * 74 * SS, cy + dy * 74 * SS)
+    tip_mid = (cx + dx * 84 * SS, cy + dy * 84 * SS)
+    tip_end = (cx + dx * 102 * SS, cy + dy * 102 * SS)
+    draw_limb(draw, bot, tip_base, 5.0, SPEAR_SHAFT)
     # Collar rings
-    for off in (54, 57):
-        c1 = (cx + dx * off * SS + px * 4.5 * SS, cy + dy * off * SS + py * 4.5 * SS)
-        c2 = (cx + dx * off * SS - px * 4.5 * SS, cy + dy * off * SS - py * 4.5 * SS)
-        draw_limb(draw, c1, c2, 2.2, HELM_GRAY)
+    for off in (70, 73):
+        c1 = (cx + dx * off * SS + px * 5.5 * SS, cy + dy * off * SS + py * 5.5 * SS)
+        c2 = (cx + dx * off * SS - px * 5.5 * SS, cy + dy * off * SS - py * 5.5 * SS)
+        draw_limb(draw, c1, c2, 2.6, HELM_GRAY)
     # Silver diamond spearhead
     draw.polygon(
         [
             pt(*tip_base),
-            pt(tip_mid[0] + px * 7.5 * SS, tip_mid[1] + py * 7.5 * SS),
+            pt(tip_mid[0] + px * 9 * SS, tip_mid[1] + py * 9 * SS),
             pt(*tip_end),
-            pt(tip_mid[0] - px * 7.5 * SS, tip_mid[1] - py * 7.5 * SS),
+            pt(tip_mid[0] - px * 9 * SS, tip_mid[1] - py * 9 * SS),
         ],
         fill=SPEAR_TIP,
     )
     draw.polygon(
         [
-            pt(cx + dx * 61 * SS, cy + dy * 61 * SS),
-            pt(tip_mid[0] + px * 3.5 * SS, tip_mid[1] + py * 3.5 * SS),
-            pt(cx + dx * 74 * SS, cy + dy * 74 * SS),
-            pt(tip_mid[0] - px * 3.5 * SS, tip_mid[1] - py * 3.5 * SS),
+            pt(cx + dx * 77 * SS, cy + dy * 77 * SS),
+            pt(tip_mid[0] + px * 4.5 * SS, tip_mid[1] + py * 4.5 * SS),
+            pt(cx + dx * 96 * SS, cy + dy * 96 * SS),
+            pt(tip_mid[0] - px * 4.5 * SS, tip_mid[1] - py * 4.5 * SS),
         ],
         fill=SPEAR_INNER,
     )
