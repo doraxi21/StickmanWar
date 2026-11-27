@@ -11,12 +11,14 @@ GROUND_X = 185
 GROUND_Y = 327
 
 BLACK = (16, 16, 20, 255)
-HELM_GRAY = (158, 164, 172, 255)
-HELM_DARK = (104, 110, 118, 255)
-CREST_RED = (168, 32, 28, 255)
-SHIELD_RED = (148, 24, 24, 255)
-SHIELD_GRAY = (132, 136, 142, 255)
-SPEAR_TIP = (224, 186, 56, 255)
+HELM_GRAY = (165, 168, 172, 255)
+CREST_RED = (128, 66, 56, 255)
+SHIELD_RED = (138, 16, 16, 255)
+SHIELD_GRAY = (128, 130, 134, 255)
+SHIELD_CENTER = (92, 94, 98, 255)
+SPEAR_SHAFT = (178, 16, 16, 255)
+SPEAR_TIP = (158, 162, 168, 255)
+SPEAR_INNER = (225, 228, 232, 255)
 SWORD_DARK = (28, 30, 36, 255)
 WHITE = (245, 245, 248, 255)
 
@@ -47,16 +49,33 @@ def draw_spear(draw, cx, cy, angle):
     dx, dy = math.sin(angle), -math.cos(angle)
     px, py = -dy, dx
     bot = (cx - dx * 68 * SS, cy - dy * 68 * SS)
-    tip_base = (cx + dx * 68 * SS, cy + dy * 68 * SS)
-    tip_end = (cx + dx * 88 * SS, cy + dy * 88 * SS)
-    draw_limb(draw, bot, tip_base, 4.5, BLACK)
+    tip_base = (cx + dx * 64 * SS, cy + dy * 64 * SS)
+    tip_mid = (cx + dx * 72 * SS, cy + dy * 72 * SS)
+    tip_end = (cx + dx * 90 * SS, cy + dy * 90 * SS)
+    draw_limb(draw, bot, tip_base, 4.2, SPEAR_SHAFT)
+    # Collar rings
+    for off in (61, 64):
+        c1 = (cx + dx * off * SS + px * 4 * SS, cy + dy * off * SS + py * 4 * SS)
+        c2 = (cx + dx * off * SS - px * 4 * SS, cy + dy * off * SS - py * 4 * SS)
+        draw_limb(draw, c1, c2, 2.0, HELM_GRAY)
+    # Silver diamond spearhead
     draw.polygon(
         [
-            pt(tip_base[0] + px * 6 * SS, tip_base[1] + py * 6 * SS),
-            pt(tip_base[0] - px * 6 * SS, tip_base[1] - py * 6 * SS),
+            pt(*tip_base),
+            pt(tip_mid[0] + px * 6.5 * SS, tip_mid[1] + py * 6.5 * SS),
             pt(*tip_end),
+            pt(tip_mid[0] - px * 6.5 * SS, tip_mid[1] - py * 6.5 * SS),
         ],
         fill=SPEAR_TIP,
+    )
+    draw.polygon(
+        [
+            pt(cx + dx * 67 * SS, cy + dy * 67 * SS),
+            pt(tip_mid[0] + px * 3.0 * SS, tip_mid[1] + py * 3.0 * SS),
+            pt(cx + dx * 83 * SS, cy + dy * 83 * SS),
+            pt(tip_mid[0] - px * 3.0 * SS, tip_mid[1] - py * 3.0 * SS),
+        ],
+        fill=SPEAR_INNER,
     )
 
 
@@ -118,32 +137,47 @@ def draw_sparta(
         draw_limb(d, (sh_x, sh_y), elbow, 8.0)
         draw_limb(d, elbow, (wx, wy), 7.6)
 
-    # Head & Spartan helmet
+    # Head & Corinthian Spartan helmet (with black outline, nose guard & neck flare)
     ang = torso_angle
-    head_r = 20.0 * SS
     hcx = sh_x + math.sin(ang) * 23 * SS
     hcy = sh_y - math.cos(ang) * 23 * SS
-    d.ellipse([hcx - head_r, hcy - head_r, hcx + head_r, hcy + head_r], fill=HELM_GRAY)
 
-    # Red crest
+    # Red-brown crest
     crest = [
-        (hcx - 22 * SS, hcy - 12 * SS),
-        (hcx - 12 * SS, hcy - 34 * SS),
-        (hcx + 12 * SS, hcy - 36 * SS),
-        (hcx + 26 * SS, hcy - 18 * SS),
-        (hcx + 10 * SS, hcy - 16 * SS),
+        (hcx - 24 * SS, hcy + 8 * SS),
+        (hcx - 26 * SS, hcy - 14 * SS),
+        (hcx - 14 * SS, hcy - 34 * SS),
+        (hcx + 10 * SS, hcy - 34 * SS),
+        (hcx + 26 * SS, hcy - 16 * SS),
+        (hcx + 12 * SS, hcy - 16 * SS),
+        (hcx - 12 * SS, hcy - 14 * SS),
+        (hcx - 18 * SS, hcy - 2 * SS),
     ]
-    d.polygon([pt(*rot(x, y, hcx, hcy, ang)) for x, y in crest], fill=CREST_RED)
+    d.polygon([pt(*rot(x, y, hcx, hcy, ang)) for x, y in crest], fill=CREST_RED, outline=BLACK, width=int(2.2 * SS))
+
+    # Helmet body (Corinthian profile)
+    helm = [
+        (hcx - 22 * SS, hcy + 18 * SS),
+        (hcx - 16 * SS, hcy - 10 * SS),
+        (hcx - 4 * SS, hcy - 19 * SS),
+        (hcx + 12 * SS, hcy - 15 * SS),
+        (hcx + 22 * SS, hcy + 10 * SS),
+        (hcx + 22 * SS, hcy + 20 * SS),
+        (hcx + 4 * SS, hcy + 10 * SS),
+        (hcx - 10 * SS, hcy + 12 * SS),
+    ]
+    d.polygon([pt(*rot(x, y, hcx, hcy, ang)) for x, y in helm], fill=HELM_GRAY, outline=BLACK, width=int(2.2 * SS))
 
     # Helmet visor & eye
     visor = [
-        (hcx + 2 * SS, hcy - 4 * SS),
-        (hcx + 19 * SS, hcy - 2 * SS),
-        (hcx + 16 * SS, hcy + 4 * SS),
-        (hcx + 4 * SS, hcy + 3 * SS),
+        (hcx + 2 * SS, hcy - 6 * SS),
+        (hcx + 15 * SS, hcy - 4 * SS),
+        (hcx + 19 * SS, hcy + 6 * SS),
+        (hcx + 14 * SS, hcy + 1 * SS),
+        (hcx + 4 * SS, hcy + 0 * SS),
     ]
     d.polygon([pt(*rot(x, y, hcx, hcy, ang)) for x, y in visor], fill=BLACK)
-    eye = rot(hcx + 11 * SS, hcy - 1 * SS, hcx, hcy, ang)
+    eye = rot(hcx + 9 * SS, hcy - 3 * SS, hcx, hcy, ang)
     d.ellipse([eye[0] - 3 * SS, eye[1] - 2 * SS, eye[0] + 3 * SS, eye[1] + 2 * SS], fill=WHITE)
 
     # Hoplon Shield (front layer; changes view/aspect when blocking)
@@ -152,7 +186,10 @@ def draw_sparta(
     srx, sry = shield_rx * SS, shield_ry * SS
     d.ellipse([scx - srx, scy - sry, scx + srx, scy + sry], fill=SHIELD_RED)
     d.ellipse([scx - srx * 0.8, scy - sry * 0.8, scx + srx * 0.8, scy + sry * 0.8], fill=SHIELD_GRAY)
-    d.ellipse([scx - srx * 0.35, scy - sry * 0.35, scx + srx * 0.35, scy + sry * 0.35], outline=SHIELD_RED, width=int(2.5 * SS))
+    for sa in (0.4, 2.0, 3.5, 5.1):
+        d.line([pt(scx, scy), pt(scx + math.cos(sa) * srx * 0.8, scy + math.sin(sa) * sry * 0.8)], fill=SHIELD_RED, width=int(2.0 * SS))
+    d.ellipse([scx - srx * 0.36, scy - sry * 0.36, scx + srx * 0.36, scy + sry * 0.36], fill=SHIELD_CENTER, outline=SHIELD_RED, width=int(2.4 * SS))
+    d.ellipse([scx - srx * 0.08, scy - sry * 0.08, scx + srx * 0.08, scy + sry * 0.08], fill=BLACK)
 
     return img.resize((CELL, CELL), Image.Resampling.LANCZOS)
 
