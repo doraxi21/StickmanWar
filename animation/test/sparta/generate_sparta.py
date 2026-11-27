@@ -247,17 +247,19 @@ def main():
         for i in range(6)
     ], 120)
 
-    # 2. run (spear leveled horizontally)
+    # 2. run (nghiêng người lao tới, tay sau cầm giáo ngang sau lưng, khiên trước ngực)
     save_anim("run", [
         draw_sparta(
-            (GROUND_X, 250 - abs(math.sin(i / 8.0 * math.tau)) * 6.0),
-            torso_angle=0.28,
-            l_leg=(GROUND_X - math.sin(i / 8.0 * math.tau) * 26, GROUND_Y - max(0, -math.cos(i / 8.0 * math.tau)) * 12),
-            r_leg=(GROUND_X + math.sin(i / 8.0 * math.tau) * 26, GROUND_Y - max(0, math.cos(i / 8.0 * math.tau)) * 12),
-            weapon_angle=1.42,
-            weapon_offset=(16, 10),
-            shield_offset=(18, 16),
+            (GROUND_X, 254 - abs(math.sin(i / 8.0 * math.tau)) * 7.0),
+            torso_angle=0.24,
+            torso_bend=0.12,
+            l_leg=(GROUND_X - math.sin(i / 8.0 * math.tau) * 28, GROUND_Y - max(0, -math.cos(i / 8.0 * math.tau)) * 16),
+            r_leg=(GROUND_X + math.sin(i / 8.0 * math.tau) * 28, GROUND_Y - max(0, math.cos(i / 8.0 * math.tau)) * 16),
+            weapon_angle=1.48,
+            weapon_offset=(-20, 12),
+            shield_offset=(26, 20),
             shield_rx=16,
+            shield_ry=30,
         )
         for i in range(8)
     ], 75)
