@@ -314,18 +314,18 @@ def main():
         for i in range(6)
     ], 70)
 
-    # 8. block (cúi sâu + vừa chặn vừa đi rón rén 8 frames; frame 0 dùng làm block đứng yên)
+    # 8. block (tay sau cầm giáo ngang sau lưng, tay trước ôm khiên phía trước, chân khuỵu tấn 8 frames)
     save_anim("block", [
         draw_sparta(
-            (GROUND_X - 4, 272 - abs(math.sin(i / 8.0 * math.tau)) * 2.5),
-            torso_angle=0.28,
-            l_leg=(GROUND_X - 6 - math.sin(i / 8.0 * math.tau) * 14, GROUND_Y - max(0, -math.cos(i / 8.0 * math.tau)) * 5),
-            r_leg=(GROUND_X + 8 + math.sin(i / 8.0 * math.tau) * 14, GROUND_Y - max(0, math.cos(i / 8.0 * math.tau)) * 5),
-            weapon_angle=1.52,
-            weapon_offset=(14, 14),
-            shield_offset=(24, 18),
+            (GROUND_X - 4, 270 - abs(math.sin(i / 8.0 * math.tau)) * 2.5),
+            torso_angle=0.18,
+            l_leg=(GROUND_X - 24 - math.sin(i / 8.0 * math.tau) * 12, GROUND_Y - max(0, -math.cos(i / 8.0 * math.tau)) * 4),
+            r_leg=(GROUND_X + 20 + math.sin(i / 8.0 * math.tau) * 12, GROUND_Y - max(0, math.cos(i / 8.0 * math.tau)) * 4),
+            weapon_angle=math.pi / 2,
+            weapon_offset=(-22, 14),
+            shield_offset=(28, 16),
             shield_rx=14,
-            shield_ry=38,
+            shield_ry=36,
         )
         for i in range(8)
     ], 105)
