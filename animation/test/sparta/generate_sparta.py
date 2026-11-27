@@ -101,6 +101,8 @@ def draw_sparta(
     torso_bend=0.0,
     l_leg=(GROUND_X - 14, GROUND_Y),
     r_leg=(GROUND_X + 14, GROUND_Y),
+    l_knee=None,
+    r_knee=None,
     weapon="spear",
     weapon_angle=0.0,
     weapon_offset=(46, 40),
@@ -118,9 +120,9 @@ def draw_sparta(
     sh_x = wx_mid + math.sin(upper_ang) * 30 * SS
     sh_y = wy_mid - math.cos(upper_ang) * 30 * SS
 
-    # Back & front legs
-    for leg in (l_leg, r_leg):
-        k = ((hip[0] + leg[0]) * 0.5 + 5, (hip[1] + leg[1]) * 0.5 - 2)
+    # Back & front legs (with explicit knee support for dynamic running)
+    for leg, knee in ((l_leg, l_knee), (r_leg, r_knee)):
+        k = knee if knee else ((hip[0] + leg[0]) * 0.5 + 5, (hip[1] + leg[1]) * 0.5 - 2)
         draw_limb(d, (hx, hy), (k[0] * SS, k[1] * SS), 10.0)
         draw_limb(d, (k[0] * SS, k[1] * SS), (leg[0] * SS, leg[1] * SS), 9.0)
         draw_foot(d, leg, 1.0, 9.5)
@@ -247,22 +249,34 @@ def main():
         for i in range(6)
     ], 120)
 
-    # 2. run (nghiêng người lao tới, tay sau cầm giáo ngang sau lưng, khiên trước ngực)
-    save_anim("run", [
-        draw_sparta(
-            (GROUND_X, 254 - abs(math.sin(i / 8.0 * math.tau)) * 7.0),
-            torso_angle=0.24,
-            torso_bend=0.12,
-            l_leg=(GROUND_X - math.sin(i / 8.0 * math.tau) * 28, GROUND_Y - max(0, -math.cos(i / 8.0 * math.tau)) * 16),
-            r_leg=(GROUND_X + math.sin(i / 8.0 * math.tau) * 28, GROUND_Y - max(0, math.cos(i / 8.0 * math.tau)) * 16),
-            weapon_angle=1.48,
-            weapon_offset=(-20, 12),
-            shield_offset=(26, 20),
-            shield_rx=16,
-            shield_ry=30,
+    # 2. run (sải chân chạy mạnh với gối gập sau 90 độ, tay sau vươn cầm giáo ngang)
+    run_frames = []
+    for i in range(8):
+        ph = (i / 8.0) * math.tau
+        s = math.sin(ph)
+        c = math.cos(ph)
+        hip_y = 256 - abs(s) * 8.0
+        l_foot = (GROUND_X - s * 34, GROUND_Y - max(0.0, -c) * 28)
+        r_foot = (GROUND_X + s * 34, GROUND_Y - max(0.0, c) * 28)
+        l_kn = (GROUND_X - s * 16 + 10, hip_y + 34 - max(0.0, -c) * 14)
+        r_kn = (GROUND_X + s * 16 + 10, hip_y + 34 - max(0.0, c) * 14)
+        run_frames.append(
+            draw_sparta(
+                (GROUND_X, hip_y),
+                torso_angle=0.28,
+                torso_bend=0.10,
+                l_leg=l_foot,
+                r_leg=r_foot,
+                l_knee=l_kn,
+                r_knee=r_kn,
+                weapon_angle=1.48,
+                weapon_offset=(-28, 12),
+                shield_offset=(26, 20),
+                shield_rx=16,
+                shield_ry=30,
+            )
         )
-        for i in range(8)
-    ], 75)
+    save_anim("run", run_frames, 75)
 
     # 3. jab (chọc)
     save_anim("jab", [
