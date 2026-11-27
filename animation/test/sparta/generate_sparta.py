@@ -98,6 +98,7 @@ def draw_sword(draw, hx, hy, angle):
 def draw_sparta(
     hip,
     torso_angle=0.04,
+    torso_bend=0.0,
     l_leg=(GROUND_X - 14, GROUND_Y),
     r_leg=(GROUND_X + 14, GROUND_Y),
     weapon="spear",
@@ -111,8 +112,11 @@ def draw_sparta(
     d = ImageDraw.Draw(img)
 
     hx, hy = hip[0] * SS, hip[1] * SS
-    sh_x = hx + math.sin(torso_angle) * 56 * SS
-    sh_y = hy - math.cos(torso_angle) * 56 * SS
+    wx_mid = hx + math.sin(torso_angle) * 26 * SS
+    wy_mid = hy - math.cos(torso_angle) * 26 * SS
+    upper_ang = torso_angle + torso_bend
+    sh_x = wx_mid + math.sin(upper_ang) * 30 * SS
+    sh_y = wy_mid - math.cos(upper_ang) * 30 * SS
 
     # Back & front legs
     for leg in (l_leg, r_leg):
@@ -121,8 +125,9 @@ def draw_sparta(
         draw_limb(d, (k[0] * SS, k[1] * SS), (leg[0] * SS, leg[1] * SS), 9.0)
         draw_foot(d, leg, 1.0, 9.5)
 
-    # Torso
-    draw_limb(d, (hx, hy), (sh_x, sh_y), 11.5)
+    # 2-segment Torso (hip -> waist -> shoulder for natural crouch/hunch bend)
+    draw_limb(d, (hx, hy), (wx_mid, wy_mid), 11.5)
+    draw_limb(d, (wx_mid, wy_mid), (sh_x, sh_y), 11.5)
 
     # Weapon & weapon arm
     wx = sh_x + weapon_offset[0] * SS
@@ -314,11 +319,12 @@ def main():
         for i in range(6)
     ], 70)
 
-    # 8. block (tay sau cầm giáo ngang sau lưng, tay trước ôm khiên phía trước, chân khuỵu tấn 8 frames)
+    # 8. block (cúi gù 2 đốt thân + tay sau cầm giáo ngang sau lưng, tay trước ôm khiên)
     save_anim("block", [
         draw_sparta(
-            (GROUND_X - 4, 270 - abs(math.sin(i / 8.0 * math.tau)) * 2.5),
-            torso_angle=0.18,
+            (GROUND_X - 4, 272 - abs(math.sin(i / 8.0 * math.tau)) * 2.5),
+            torso_angle=0.06,
+            torso_bend=0.34,
             l_leg=(GROUND_X - 24 - math.sin(i / 8.0 * math.tau) * 12, GROUND_Y - max(0, -math.cos(i / 8.0 * math.tau)) * 4),
             r_leg=(GROUND_X + 20 + math.sin(i / 8.0 * math.tau) * 12, GROUND_Y - max(0, math.cos(i / 8.0 * math.tau)) * 4),
             weapon_angle=math.pi / 2,
