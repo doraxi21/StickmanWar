@@ -346,24 +346,24 @@ def main():
         for hx, hy, ta, tb, ll, rl, wt, wa, wo, so, srx, sry in throw_poses
     ], 75)
 
-    # 5. draw_spear (8 frames: hạ trọng tâm nhẹ, rút giáo từ dưới lên dựng thẳng)
+    # 5. draw_spear (8 frames: hạ thấp người, rút giáo từ trên vai xuống dựng thẳng)
     draw_spear_poses = [
-        (0, "none", 0.4, (14, 32)),
-        (1, "spear", 0.65, (18, 52)),
-        (2, "spear", 0.50, (24, 46)),
-        (3, "spear", 0.35, (32, 42)),
-        (4, "spear", 0.20, (38, 40)),
-        (5, "spear", 0.08, (44, 40)),
-        (6, "spear", 0.02, (46, 40)),
+        (0, "none", -0.6, (-8, -18)),
+        (1, "spear", -0.55, (-4, -24)),
+        (2, "spear", -0.35, (10, -16)),
+        (3, "spear", -0.20, (24, -4)),
+        (4, "spear", -0.08, (34, 14)),
+        (5, "spear", 0.00, (42, 28)),
+        (6, "spear", 0.00, (46, 38)),
         (7, "spear", 0.00, (46, 40)),
     ]
     save_anim("draw_spear", [
         draw_sparta(
-            (GROUND_X - 2, 262),
-            torso_angle=0.06,
-            torso_bend=0.10,
-            l_leg=(GROUND_X - 18, GROUND_Y),
-            r_leg=(GROUND_X + 18, GROUND_Y),
+            (GROUND_X - 4, 274),
+            torso_angle=0.08,
+            torso_bend=0.22,
+            l_leg=(GROUND_X - 22, GROUND_Y),
+            r_leg=(GROUND_X + 20, GROUND_Y),
             weapon=wt,
             weapon_angle=wa,
             weapon_offset=wo,
@@ -372,24 +372,24 @@ def main():
         for _, wt, wa, wo in draw_spear_poses
     ], 105)
 
-    # 6. draw_sword (8 frames: hạ trọng tâm, rút kiếm từ trên vai/lưng xuống thế sẵn sàng)
+    # 6. draw_sword (8 frames: hạ thấp người, rút kiếm từ dưới hông lên thế sẵn sàng)
     draw_sword_poses = [
-        (0, "none", -0.8, (-10, -18)),
-        (1, "sword", -0.75, (-8, -24)),
-        (2, "sword", -0.45, (4, -22)),
-        (3, "sword", -0.10, (16, -14)),
-        (4, "sword", 0.25, (26, -2)),
-        (5, "sword", 0.55, (32, 6)),
-        (6, "sword", 0.72, (34, 10)),
+        (0, "none", 1.8, (6, 34)),
+        (1, "sword", 1.75, (10, 36)),
+        (2, "sword", 1.50, (18, 30)),
+        (3, "sword", 1.25, (26, 22)),
+        (4, "sword", 1.00, (32, 16)),
+        (5, "sword", 0.85, (34, 12)),
+        (6, "sword", 0.78, (34, 10)),
         (7, "sword", 0.75, (34, 10)),
     ]
     save_anim("draw_sword", [
         draw_sparta(
-            (GROUND_X - 2, 266),
+            (GROUND_X - 4, 274),
             torso_angle=0.08,
-            torso_bend=0.14,
-            l_leg=(GROUND_X - 20, GROUND_Y),
-            r_leg=(GROUND_X + 18, GROUND_Y),
+            torso_bend=0.22,
+            l_leg=(GROUND_X - 22, GROUND_Y),
+            r_leg=(GROUND_X + 20, GROUND_Y),
             weapon=wt,
             weapon_angle=wa,
             weapon_offset=wo,
