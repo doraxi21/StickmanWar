@@ -319,19 +319,19 @@ def main():
         for i in range(6)
     ], 70)
 
-    # 8. block (hạ thấp trọng tâm còn 2/3 chiều cao, thân gập sâu và đầu cúi lao về trước)
+    # 8. block (hạ trọng tâm vừa phải, đầu nhô rõ trên mép khiên, chân tấn tự nhiên)
     save_anim("block", [
         draw_sparta(
-            (GROUND_X - 8, 290 - abs(math.sin(i / 8.0 * math.tau)) * 2.0),
-            torso_angle=0.25,
-            torso_bend=0.55,
-            l_leg=(GROUND_X - 30 - math.sin(i / 8.0 * math.tau) * 12, GROUND_Y - max(0, -math.cos(i / 8.0 * math.tau)) * 4),
-            r_leg=(GROUND_X + 26 + math.sin(i / 8.0 * math.tau) * 12, GROUND_Y - max(0, math.cos(i / 8.0 * math.tau)) * 4),
+            (GROUND_X - 6, 278 - abs(math.sin(i / 8.0 * math.tau)) * 2.0),
+            torso_angle=0.16,
+            torso_bend=0.32,
+            l_leg=(GROUND_X - 24 - math.sin(i / 8.0 * math.tau) * 10, GROUND_Y - max(0, -math.cos(i / 8.0 * math.tau)) * 4),
+            r_leg=(GROUND_X + 20 + math.sin(i / 8.0 * math.tau) * 10, GROUND_Y - max(0, math.cos(i / 8.0 * math.tau)) * 4),
             weapon_angle=math.pi / 2,
-            weapon_offset=(-24, 10),
-            shield_offset=(26, 10),
-            shield_rx=14,
-            shield_ry=36,
+            weapon_offset=(-20, 14),
+            shield_offset=(28, 22),
+            shield_rx=13,
+            shield_ry=32,
         )
         for i in range(8)
     ], 105)
