@@ -434,24 +434,87 @@ def main():
         for _, wt, wa, wo in draw_sword_poses
     ], 105)
 
-    # 7. slash (7 frames: giữ cố định kích thước khiên chống co bóp, kiếm to rõ)
-    slash_poses = [
-        (GROUND_X - 2, 250, -0.06, 0.0, (GROUND_X - 18, GROUND_Y), (GROUND_X + 14, GROUND_Y), -0.35, (14, -18), (12, 20)),
-        (GROUND_X - 4, 249, -0.14, 0.0, (GROUND_X - 20, GROUND_Y), (GROUND_X + 12, GROUND_Y - 6), -0.75, (-4, -26), (14, 18)),
-        (GROUND_X, 252, 0.14, 0.06, (GROUND_X - 22, GROUND_Y), (GROUND_X + 20, GROUND_Y - 4), 0.35, (32, -10), (4, 18)),
-        (GROUND_X + 6, 255, 0.28, 0.10, (GROUND_X - 24, GROUND_Y), (GROUND_X + 26, GROUND_Y), 1.35, (44, 12), (-4, 18)),
-        (GROUND_X + 6, 256, 0.30, 0.10, (GROUND_X - 24, GROUND_Y), (GROUND_X + 26, GROUND_Y), 2.10, (38, 28), (-6, 18)),
-        (GROUND_X + 2, 253, 0.18, 0.04, (GROUND_X - 20, GROUND_Y), (GROUND_X + 20, GROUND_Y), 1.75, (32, 22), (2, 20)),
-        (GROUND_X, 250, 0.06, 0.0, (GROUND_X - 16, GROUND_Y), (GROUND_X + 16, GROUND_Y), 0.85, (28, 12), (8, 20)),
+    # 7. slash_down (7 frames: chém thẳng dọc xuống — giơ kiếm cao → bổ thẳng xuống → thu)
+    # weapon_angle: 0=tip up, pi=tip down, pi/2=tip right
+    slash_down_poses = [
+        # (hx, hy, torso_a, bend, l_leg, r_leg, w_ang, w_off, sh_off)
+        # 0: đứng tấn, kiếm ở thế tay thấp chuẩn bị giơ
+        (GROUND_X, 252, 0.08, 0.0,
+         (GROUND_X - 20, GROUND_Y), (GROUND_X + 18, GROUND_Y),
+         0.80, (28, 10), (10, 20)),
+        # 1: giơ kiếm lên, thân hơi ngả ra sau
+        (GROUND_X - 2, 250, -0.10, 0.0,
+         (GROUND_X - 22, GROUND_Y), (GROUND_X + 16, GROUND_Y),
+         0.10, (20, -18), (14, 20)),
+        # 2: kiếm thẳng đứng lên cao (wind-up đỉnh)
+        (GROUND_X - 4, 248, -0.20, 0.0,
+         (GROUND_X - 24, GROUND_Y), (GROUND_X + 14, GROUND_Y),
+         -0.20, (10, -32), (16, 18)),
+        # 3: bắt đầu bổ xuống, thân đổ tới
+        (GROUND_X, 252, 0.20, 0.08,
+         (GROUND_X - 20, GROUND_Y), (GROUND_X + 20, GROUND_Y),
+         0.80, (28, -14), (8, 18)),
+        # 4: đỉnh lực — kiếm nằm chéo xuống tới
+        (GROUND_X + 4, 255, 0.36, 0.14,
+         (GROUND_X - 22, GROUND_Y), (GROUND_X + 24, GROUND_Y),
+         1.80, (40, 20), (-2, 18)),
+        # 5: kiếm bổ thẳng xuống (impact)
+        (GROUND_X + 6, 258, 0.40, 0.16,
+         (GROUND_X - 24, GROUND_Y), (GROUND_X + 26, GROUND_Y),
+         2.60, (36, 36), (-4, 16)),
+        # 6: thu về, thân đứng lại
+        (GROUND_X + 2, 252, 0.14, 0.04,
+         (GROUND_X - 18, GROUND_Y), (GROUND_X + 18, GROUND_Y),
+         1.60, (30, 24), (6, 20)),
     ]
-    save_anim("slash", [
+    save_anim("slash_down", [
         draw_sparta(
             (hx, hy), torso_angle=ta, torso_bend=tb, l_leg=ll, r_leg=rl,
             weapon="sword", weapon_angle=wa, weapon_offset=wo,
             shield_offset=so, shield_rx=18, shield_ry=32,
         )
-        for hx, hy, ta, tb, ll, rl, wa, wo, so in slash_poses
-    ], 70)
+        for hx, hy, ta, tb, ll, rl, wa, wo, so in slash_down_poses
+    ], 65)
+
+    # 7b. slash_side (7 frames: chém ngang — kéo kiếm ra sau → vung ngang → follow-through)
+    slash_side_poses = [
+        # 0: thế đứng, kiếm phía trước thấp
+        (GROUND_X, 252, 0.08, 0.0,
+         (GROUND_X - 18, GROUND_Y), (GROUND_X + 16, GROUND_Y),
+         0.85, (28, 12), (10, 20)),
+        # 1: kéo kiếm về sau (wind-up), thân xoay ngược
+        (GROUND_X - 4, 250, -0.08, 0.0,
+         (GROUND_X - 20, GROUND_Y), (GROUND_X + 14, GROUND_Y),
+         -0.40, (-4, -20), (14, 18)),
+        # 2: bắt đầu vung ngang, kiếm chéo lên-trái
+        (GROUND_X - 2, 251, 0.06, 0.04,
+         (GROUND_X - 22, GROUND_Y), (GROUND_X + 18, GROUND_Y),
+         0.00, (14, -24), (12, 18)),
+        # 3: giữa cung vung — kiếm nằm ngang (impact zone)
+        (GROUND_X + 4, 253, 0.26, 0.10,
+         (GROUND_X - 24, GROUND_Y), (GROUND_X + 24, GROUND_Y),
+         1.50, (46, -4), (0, 18)),
+        # 4: follow-through — kiếm qua khỏi ngang, chéo xuống
+        (GROUND_X + 6, 255, 0.34, 0.12,
+         (GROUND_X - 24, GROUND_Y), (GROUND_X + 26, GROUND_Y),
+         2.20, (40, 20), (-4, 18)),
+        # 5: hãm đà, kiếm chéo xuống-phải
+        (GROUND_X + 4, 253, 0.22, 0.06,
+         (GROUND_X - 20, GROUND_Y), (GROUND_X + 22, GROUND_Y),
+         1.85, (34, 26), (2, 20)),
+        # 6: thu về
+        (GROUND_X, 250, 0.08, 0.0,
+         (GROUND_X - 16, GROUND_Y), (GROUND_X + 18, GROUND_Y),
+         1.00, (28, 14), (8, 20)),
+    ]
+    save_anim("slash_side", [
+        draw_sparta(
+            (hx, hy), torso_angle=ta, torso_bend=tb, l_leg=ll, r_leg=rl,
+            weapon="sword", weapon_angle=wa, weapon_offset=wo,
+            shield_offset=so, shield_rx=18, shield_ry=32,
+        )
+        for hx, hy, ta, tb, ll, rl, wa, wo, so in slash_side_poses
+    ], 65)
 
     # 8. block (hạ trọng tâm vừa phải, đầu nhô rõ trên mép khiên, chân tấn tự nhiên)
     save_anim("block", [
