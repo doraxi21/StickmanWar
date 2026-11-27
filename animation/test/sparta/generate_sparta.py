@@ -1,0 +1,313 @@
+"""Procedural 2D side-view Stickman Sparta animation & spear item generator (400x400)."""
+
+import math
+import os
+from PIL import Image, ImageDraw
+
+CELL = 400
+SS = 2
+W, H = CELL * SS, CELL * SS
+GROUND_X = 185
+GROUND_Y = 327
+
+BLACK = (16, 16, 20, 255)
+HELM_GRAY = (158, 164, 172, 255)
+HELM_DARK = (104, 110, 118, 255)
+CREST_RED = (168, 32, 28, 255)
+SHIELD_RED = (148, 24, 24, 255)
+SHIELD_GRAY = (132, 136, 142, 255)
+SPEAR_TIP = (224, 186, 56, 255)
+SWORD_DARK = (28, 30, 36, 255)
+WHITE = (245, 245, 248, 255)
+
+
+def rot(px, py, cx, cy, angle):
+    ca, sa = math.cos(angle), math.sin(angle)
+    dx, dy = px - cx, py - cy
+    return (cx + dx * ca - dy * sa, cy + dx * sa + dy * ca)
+
+
+def pt(x, y):
+    return (int(round(x)), int(round(y)))
+
+
+def draw_limb(draw, p1, p2, width, color=BLACK):
+    draw.line([pt(*p1), pt(*p2)], fill=color, width=int(width * SS))
+    r = (width * SS) / 2
+    for p in (p1, p2):
+        draw.ellipse([p[0] - r, p[1] - r, p[0] + r, p[1] + r], fill=color)
+
+
+def draw_foot(draw, ankle, dir_x=1.0, width=9.0):
+    ax, ay = ankle[0] * SS, ankle[1] * SS
+    draw_limb(draw, (ax, ay), (ax + dir_x * 14 * SS, ay), width)
+
+
+def draw_spear(draw, cx, cy, angle):
+    dx, dy = math.sin(angle), -math.cos(angle)
+    px, py = -dy, dx
+    bot = (cx - dx * 68 * SS, cy - dy * 68 * SS)
+    tip_base = (cx + dx * 68 * SS, cy + dy * 68 * SS)
+    tip_end = (cx + dx * 88 * SS, cy + dy * 88 * SS)
+    draw_limb(draw, bot, tip_base, 4.5, BLACK)
+    draw.polygon(
+        [
+            pt(tip_base[0] + px * 6 * SS, tip_base[1] + py * 6 * SS),
+            pt(tip_base[0] - px * 6 * SS, tip_base[1] - py * 6 * SS),
+            pt(*tip_end),
+        ],
+        fill=SPEAR_TIP,
+    )
+
+
+def draw_sword(draw, hx, hy, angle):
+    dx, dy = math.sin(angle), -math.cos(angle)
+    px, py = -dy, dx
+    guard1 = (hx + px * 7 * SS, hy + py * 7 * SS)
+    guard2 = (hx - px * 7 * SS, hy - py * 7 * SS)
+    draw_limb(draw, guard1, guard2, 3.0, BLACK)
+    blade = [
+        pt(hx + px * 3.5 * SS, hy + py * 3.5 * SS),
+        pt(hx - px * 3.5 * SS, hy - py * 3.5 * SS),
+        pt(hx + dx * 38 * SS - px * 4.5 * SS, hy + dy * 38 * SS - py * 4.5 * SS),
+        pt(hx + dx * 48 * SS, hy + dy * 48 * SS),
+        pt(hx + dx * 26 * SS + px * 5.0 * SS, hy + dy * 26 * SS + py * 5.0 * SS),
+    ]
+    draw.polygon(blade, fill=SWORD_DARK)
+
+
+def draw_sparta(
+    hip,
+    torso_angle=0.12,
+    l_leg=(GROUND_X - 18, GROUND_Y),
+    r_leg=(GROUND_X + 16, GROUND_Y),
+    weapon="spear",
+    weapon_angle=0.05,
+    weapon_offset=(28, 6),
+    shield_offset=(14, 16),
+    shield_rx=20,
+    shield_ry=34,
+):
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+
+    hx, hy = hip[0] * SS, hip[1] * SS
+    sh_x = hx + math.sin(torso_angle) * 56 * SS
+    sh_y = hy - math.cos(torso_angle) * 56 * SS
+
+    # Back & front legs
+    for leg in (l_leg, r_leg):
+        k = ((hip[0] + leg[0]) * 0.5 + 5, (hip[1] + leg[1]) * 0.5 - 2)
+        draw_limb(d, (hx, hy), (k[0] * SS, k[1] * SS), 10.0)
+        draw_limb(d, (k[0] * SS, k[1] * SS), (leg[0] * SS, leg[1] * SS), 9.0)
+        draw_foot(d, leg, 1.0, 9.5)
+
+    # Torso
+    draw_limb(d, (hx, hy), (sh_x, sh_y), 11.5)
+
+    # Weapon & weapon arm
+    wx = sh_x + weapon_offset[0] * SS
+    wy = sh_y + weapon_offset[1] * SS
+    if weapon == "spear":
+        draw_spear(d, wx, wy, weapon_angle)
+    elif weapon == "sword":
+        draw_sword(d, wx, wy, weapon_angle)
+
+    if weapon != "none":
+        elbow = ((sh_x + wx) * 0.5 - 6 * SS, (sh_y + wy) * 0.5 + 8 * SS)
+        draw_limb(d, (sh_x, sh_y), elbow, 8.0)
+        draw_limb(d, elbow, (wx, wy), 7.6)
+
+    # Head & Spartan helmet
+    ang = torso_angle
+    head_r = 20.0 * SS
+    hcx = sh_x + math.sin(ang) * 23 * SS
+    hcy = sh_y - math.cos(ang) * 23 * SS
+    d.ellipse([hcx - head_r, hcy - head_r, hcx + head_r, hcy + head_r], fill=HELM_GRAY)
+
+    # Red crest
+    crest = [
+        (hcx - 22 * SS, hcy - 12 * SS),
+        (hcx - 12 * SS, hcy - 34 * SS),
+        (hcx + 12 * SS, hcy - 36 * SS),
+        (hcx + 26 * SS, hcy - 18 * SS),
+        (hcx + 10 * SS, hcy - 16 * SS),
+    ]
+    d.polygon([pt(*rot(x, y, hcx, hcy, ang)) for x, y in crest], fill=CREST_RED)
+
+    # Helmet visor & eye
+    visor = [
+        (hcx + 2 * SS, hcy - 4 * SS),
+        (hcx + 19 * SS, hcy - 2 * SS),
+        (hcx + 16 * SS, hcy + 4 * SS),
+        (hcx + 4 * SS, hcy + 3 * SS),
+    ]
+    d.polygon([pt(*rot(x, y, hcx, hcy, ang)) for x, y in visor], fill=BLACK)
+    eye = rot(hcx + 11 * SS, hcy - 1 * SS, hcx, hcy, ang)
+    d.ellipse([eye[0] - 3 * SS, eye[1] - 2 * SS, eye[0] + 3 * SS, eye[1] + 2 * SS], fill=WHITE)
+
+    # Hoplon Shield (front layer; changes view/aspect when blocking)
+    scx = sh_x + shield_offset[0] * SS
+    scy = sh_y + shield_offset[1] * SS
+    srx, sry = shield_rx * SS, shield_ry * SS
+    d.ellipse([scx - srx, scy - sry, scx + srx, scy + sry], fill=SHIELD_RED)
+    d.ellipse([scx - srx * 0.8, scy - sry * 0.8, scx + srx * 0.8, scy + sry * 0.8], fill=SHIELD_GRAY)
+    d.ellipse([scx - srx * 0.35, scy - sry * 0.35, scx + srx * 0.35, scy + sry * 0.35], outline=SHIELD_RED, width=int(2.5 * SS))
+
+    return img.resize((CELL, CELL), Image.Resampling.LANCZOS)
+
+
+def to_clean_gif_frame(rgba_img):
+    alpha = rgba_img.getchannel("A")
+    mask = alpha.point(lambda a: 255 if a < 128 else 0, mode="1")
+    rgb = rgba_img.convert("RGB").quantize(colors=255, method=Image.Quantize.MEDIANCUT)
+    rgb.paste(255, mask=mask)
+    rgb.info["transparency"] = 255
+    return rgb
+
+
+def save_anim(name, frames, duration_ms=85):
+    out_dir = os.path.join("animation", "test", "sparta", name)
+    os.makedirs(out_dir, exist_ok=True)
+    for f in os.listdir(out_dir):
+        os.remove(os.path.join(out_dir, f))
+    for i, fr in enumerate(frames):
+        fr.save(os.path.join(out_dir, f"{name}_{i:02d}.png"))
+    sheet = Image.new("RGBA", (CELL * len(frames), CELL), (0, 0, 0, 0))
+    for i, fr in enumerate(frames):
+        sheet.paste(fr, (i * CELL, 0))
+    sheet.save(os.path.join(out_dir, f"{name}_sheet.png"))
+    gif_frames = [to_clean_gif_frame(fr) for fr in frames]
+    gif_frames[0].save(
+        os.path.join(out_dir, f"{name}.gif"),
+        save_all=True,
+        append_images=gif_frames[1:],
+        duration=duration_ms,
+        loop=0,
+        disposal=2,
+        transparency=255,
+    )
+
+
+def save_spear_item():
+    out_dir = os.path.join("animation", "test", "sparta", "items")
+    os.makedirs(out_dir, exist_ok=True)
+    img = Image.new("RGBA", (256 * SS, 64 * SS), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    draw_spear(d, 128 * SS, 32 * SS, math.pi / 2)
+    img.resize((256, 64), Image.Resampling.LANCZOS).save(os.path.join(out_dir, "spear.png"))
+
+
+def main():
+    # 1. idle
+    save_anim("idle", [
+        draw_sparta((GROUND_X, 250 - math.sin(i / 6.0 * math.tau) * 2.0))
+        for i in range(6)
+    ], 120)
+
+    # 2. run (spear leveled horizontally)
+    save_anim("run", [
+        draw_sparta(
+            (GROUND_X, 250 - abs(math.sin(i / 8.0 * math.tau)) * 6.0),
+            torso_angle=0.28,
+            l_leg=(GROUND_X - math.sin(i / 8.0 * math.tau) * 26, GROUND_Y - max(0, -math.cos(i / 8.0 * math.tau)) * 12),
+            r_leg=(GROUND_X + math.sin(i / 8.0 * math.tau) * 26, GROUND_Y - max(0, math.cos(i / 8.0 * math.tau)) * 12),
+            weapon_angle=1.42,
+            weapon_offset=(16, 10),
+            shield_offset=(18, 16),
+            shield_rx=16,
+        )
+        for i in range(8)
+    ], 75)
+
+    # 3. jab (chọc)
+    save_anim("jab", [
+        draw_sparta(
+            (GROUND_X, 250),
+            torso_angle=0.14 + 0.16 * math.sin(min(1.0, i / 5.0) * math.pi),
+            weapon_angle=1.52,
+            weapon_offset=(10 + 36 * math.sin(min(1.0, i / 5.0) * math.pi), 8),
+        )
+        for i in range(6)
+    ], 70)
+
+    # 4. throw (ném giáo - releases spear at frame 4)
+    save_anim("throw", [
+        draw_sparta(
+            (GROUND_X, 250),
+            torso_angle=-0.15 + 0.45 * (i / 6.0),
+            weapon="spear" if i < 4 else "none",
+            weapon_angle=0.6 + 0.9 * (i / 3.0) if i < 4 else 1.5,
+            weapon_offset=(-10 + 40 * (i / 3.0), -18) if i < 4 else (30, -10),
+        )
+        for i in range(7)
+    ], 80)
+
+    # 5. draw_spear (rút giáo)
+    save_anim("draw_spear", [
+        draw_sparta(
+            (GROUND_X, 250),
+            weapon="none" if i < 2 else "spear",
+            weapon_angle=-0.4 + 0.45 * ((i - 2) / 3.0) if i >= 2 else 0.0,
+            weapon_offset=(10 + 18 * ((i - 2) / 3.0), -10 + 16 * ((i - 2) / 3.0)) if i >= 2 else (10, -10),
+        )
+        for i in range(6)
+    ], 85)
+
+    # 6. draw_sword (rút kiếm)
+    save_anim("draw_sword", [
+        draw_sparta(
+            (GROUND_X, 250),
+            weapon="none" if i < 2 else "sword",
+            weapon_angle=-0.5 + 0.9 * ((i - 2) / 3.0) if i >= 2 else 0.0,
+            weapon_offset=(8 + 18 * ((i - 2) / 3.0), 16 - 10 * ((i - 2) / 3.0)) if i >= 2 else (8, 16),
+        )
+        for i in range(6)
+    ], 85)
+
+    # 7. slash (chém)
+    save_anim("slash", [
+        draw_sparta(
+            (GROUND_X, 250),
+            torso_angle=0.12 + 0.18 * math.sin(i / 5.0 * math.pi),
+            weapon="sword",
+            weapon_angle=-0.4 + 2.2 * (i / 5.0),
+            weapon_offset=(24 + 10 * math.sin(i / 5.0 * math.pi), 4 + 12 * (i / 5.0)),
+        )
+        for i in range(6)
+    ], 70)
+
+    # 8. block (đỡ khiên: kéo khiên ra trước & đổi góc nhìn dẹt)
+    save_anim("block", [
+        draw_sparta(
+            (GROUND_X - 4, 258),
+            torso_angle=0.05,
+            weapon_angle=0.15,
+            weapon_offset=(10, 12),
+            shield_offset=(28, 12),
+            shield_rx=10,
+            shield_ry=38,
+        )
+        for _ in range(4)
+    ], 100)
+
+    # 9. die (ngã gục)
+    save_anim("die", [
+        draw_sparta(
+            (GROUND_X - 16 * (1 - (1 - i / 7.0) ** 2), 250 + 62 * (1 - (1 - i / 7.0) ** 2)),
+            torso_angle=0.12 - 1.55 * (1 - (1 - i / 7.0) ** 2),
+            l_leg=(GROUND_X - 12 + 42 * (1 - (1 - i / 7.0) ** 2), GROUND_Y),
+            r_leg=(GROUND_X + 12 + 32 * (1 - (1 - i / 7.0) ** 2), GROUND_Y),
+            weapon="none" if i > 3 else "spear",
+            weapon_angle=0.05 + 1.4 * (i / 3.0) if i <= 3 else 1.5,
+            shield_offset=(14 - 18 * (1 - (1 - i / 7.0) ** 2), 16 + 24 * (1 - (1 - i / 7.0) ** 2)),
+        )
+        for i in range(8)
+    ], 95)
+
+    save_spear_item()
+    print("Generated all 9 Sparta animations + spear.png item cleanly.")
+
+
+if __name__ == "__main__":
+    main()
