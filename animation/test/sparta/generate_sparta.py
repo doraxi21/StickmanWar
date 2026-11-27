@@ -106,6 +106,7 @@ def draw_sparta(
     weapon="spear",
     weapon_angle=0.0,
     weapon_offset=(46, 40),
+    show_arm=True,
     shield_offset=(-6, 22),
     shield_rx=24,
     shield_ry=32,
@@ -140,7 +141,7 @@ def draw_sparta(
     elif weapon == "sword":
         draw_sword(d, wx, wy, weapon_angle)
 
-    if weapon != "none":
+    if weapon != "none" or show_arm:
         if weapon_offset[0] < 0:
             elbow = (sh_x + weapon_offset[0] * 0.95 * SS, sh_y - 2 * SS)
         else:
@@ -305,42 +306,26 @@ def main():
         for i in range(6)
     ], 70)
 
-    # 4. throw (5-7 frames: giơ giáo ngang vai/đầu -> lao người phóng giáo, khiên vung ra sau giữ thăng bằng)
-    throw_frames = []
-    for i in range(7):
-        if i <= 2:
-            k = i / 2.0
-            throw_frames.append(
-                draw_sparta(
-                    (GROUND_X, 250 - 6 * k),
-                    torso_angle=-0.10 + 0.15 * k,
-                    l_leg=(GROUND_X - 24, GROUND_Y - 14 * (1 - k)),
-                    r_leg=(GROUND_X + 12, GROUND_Y),
-                    weapon="spear",
-                    weapon_angle=1.25 + 0.32 * k,
-                    weapon_offset=(-12 + 18 * k, -28 - 4 * k),
-                    shield_offset=(16, 18),
-                    shield_rx=14,
-                    shield_ry=32,
-                )
-            )
-        else:
-            k = (i - 3) / 3.0
-            throw_frames.append(
-                draw_sparta(
-                    (GROUND_X + 6 * k, 254),
-                    torso_angle=0.35,
-                    torso_bend=0.12,
-                    l_leg=(GROUND_X - 28, GROUND_Y - 10),
-                    r_leg=(GROUND_X + 24, GROUND_Y - 18 * (1 - k)),
-                    weapon="none",
-                    weapon_offset=(42, 6),
-                    shield_offset=(-18, 14),
-                    shield_rx=26,
-                    shield_ry=12,
-                )
-            )
-    save_anim("throw", throw_frames, 85)
+    # 4. throw (8 frames mượt: nhấc giáo -> kéo đà sau -> phóng giáo -> tay vươn theo đà -> thu về)
+    throw_poses = [
+        # (hip_x, hip_y, torso_a, bend, l_leg, r_leg, w_type, w_ang, w_off, sh_off, sh_rx, sh_ry)
+        (GROUND_X, 252, 0.02, 0.0, (GROUND_X - 16, GROUND_Y), (GROUND_X + 14, GROUND_Y), "spear", 0.55, (28, -10), (10, 20), 18, 32),
+        (GROUND_X - 2, 250, -0.08, 0.0, (GROUND_X - 20, GROUND_Y), (GROUND_X + 10, GROUND_Y - 10), "spear", 1.15, (0, -24), (16, 18), 16, 32),
+        (GROUND_X - 4, 248, -0.14, 0.0, (GROUND_X - 22, GROUND_Y), (GROUND_X + 8, GROUND_Y - 14), "spear", 1.40, (-18, -26), (18, 18), 14, 32),
+        (GROUND_X, 250, 0.12, 0.06, (GROUND_X - 24, GROUND_Y - 4), (GROUND_X + 20, GROUND_Y - 6), "spear", 1.52, (16, -20), (4, 18), 18, 28),
+        (GROUND_X + 6, 254, 0.30, 0.10, (GROUND_X - 28, GROUND_Y - 8), (GROUND_X + 24, GROUND_Y), "none", 1.55, (44, -8), (-16, 16), 24, 14),
+        (GROUND_X + 8, 256, 0.34, 0.12, (GROUND_X - 30, GROUND_Y - 10), (GROUND_X + 26, GROUND_Y), "none", 1.55, (48, 2), (-18, 14), 26, 12),
+        (GROUND_X + 4, 254, 0.22, 0.06, (GROUND_X - 22, GROUND_Y), (GROUND_X + 20, GROUND_Y), "none", 1.55, (36, 8), (-8, 18), 22, 22),
+        (GROUND_X, 252, 0.08, 0.0, (GROUND_X - 16, GROUND_Y), (GROUND_X + 14, GROUND_Y), "none", 1.55, (24, 14), (4, 20), 20, 30),
+    ]
+    save_anim("throw", [
+        draw_sparta(
+            (hx, hy), torso_angle=ta, torso_bend=tb, l_leg=ll, r_leg=rl,
+            weapon=wt, weapon_angle=wa, weapon_offset=wo, show_arm=True,
+            shield_offset=so, shield_rx=srx, shield_ry=sry,
+        )
+        for hx, hy, ta, tb, ll, rl, wt, wa, wo, so, srx, sry in throw_poses
+    ], 75)
 
     # 5. draw_spear (rút giáo)
     save_anim("draw_spear", [
