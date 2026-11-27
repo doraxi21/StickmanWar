@@ -305,24 +305,57 @@ def main():
         )
     save_anim("run", run_frames, 75)
 
-    # 3. jab (hạ trọng tâm, thân 2 khúc gập tới, chân trước khuỵu vuông góc, chân sau duỗi trụ)
-    jab_offsets = [-24, -30, 6, 30, 12, -16]
+    # 3. jab (giáo nằm ngang, thân chồm mạnh, chân trước khuỵu sâu, chân sau duỗi trụ)
+    # Tham khảo: giáo hoàn toàn ngang (angle=pi/2), tay vươn thẳng ra phải
+    # weapon_angle = pi/2 → tip sang phải (horizontal)
+    # Poses: [windup_back, mid_pull, start_thrust, full_thrust_reach, hold, recover]
+    jab_poses = [
+        # (hip_x, hip_y, torso_a, bend, l_leg, r_leg, l_knee, r_knee, w_ang, w_off, sh_off, sh_rx, sh_ry)
+        # 0: chuẩn bị - giáo kéo về sau, thân thẳng
+        (GROUND_X - 6, 276, 0.10, 0.18,
+         (GROUND_X - 32, GROUND_Y), (GROUND_X + 20, GROUND_Y),
+         (GROUND_X - 14, 302), (GROUND_X + 20, 298),
+         math.pi / 2, (-34, 12), (22, 18), 15, 33),
+        # 1: kéo đà - giáo thụt về sau hơn
+        (GROUND_X - 8, 277, 0.06, 0.12,
+         (GROUND_X - 34, GROUND_Y), (GROUND_X + 22, GROUND_Y),
+         (GROUND_X - 16, 302), (GROUND_X + 22, 298),
+         math.pi / 2, (-40, 10), (22, 16), 15, 33),
+        # 2: đâm tới - thân chồm mạnh, giáo bắt đầu vươn ra
+        (GROUND_X, 274, 0.28, 0.32,
+         (GROUND_X - 30, GROUND_Y), (GROUND_X + 26, GROUND_Y),
+         (GROUND_X - 10, 300), (GROUND_X + 20, 296),
+         math.pi / 2, (10, 10), (22, 18), 15, 33),
+        # 3: đỉnh đâm - giáo vươn ra xa nhất, thân chồm hết
+        (GROUND_X + 4, 272, 0.36, 0.40,
+         (GROUND_X - 28, GROUND_Y), (GROUND_X + 30, GROUND_Y),
+         (GROUND_X - 8, 299), (GROUND_X + 22, 294),
+         math.pi / 2, (38, 8), (20, 18), 15, 33),
+        # 4: giữ - hold thrust
+        (GROUND_X + 4, 272, 0.34, 0.38,
+         (GROUND_X - 28, GROUND_Y), (GROUND_X + 28, GROUND_Y),
+         (GROUND_X - 8, 299), (GROUND_X + 22, 295),
+         math.pi / 2, (36, 9), (20, 18), 15, 33),
+        # 5: thu về - giáo rút lại
+        (GROUND_X - 2, 275, 0.14, 0.20,
+         (GROUND_X - 30, GROUND_Y), (GROUND_X + 22, GROUND_Y),
+         (GROUND_X - 12, 301), (GROUND_X + 20, 297),
+         math.pi / 2, (-10, 12), (22, 18), 15, 33),
+    ]
     save_anim("jab", [
         draw_sparta(
-            (GROUND_X - 4 + (6 if i in (2, 3) else 0), 274),
-            torso_angle=0.08,
-            torso_bend=0.30 + (0.10 if i in (2, 3) else 0.0),
-            l_leg=(GROUND_X - 36, GROUND_Y),
-            r_leg=(GROUND_X + 24 + (6 if i in (2, 3) else 0), GROUND_Y),
-            l_knee=(GROUND_X - 16, 300),
-            r_knee=(GROUND_X + 24 + (6 if i in (2, 3) else 0), 294),
-            weapon_angle=math.pi / 2,
-            weapon_offset=(jab_offsets[i], 14),
-            shield_offset=(26, 18),
-            shield_rx=14,
-            shield_ry=34,
+            (hx, hy),
+            torso_angle=ta, torso_bend=tb,
+            l_leg=ll, r_leg=rl,
+            l_knee=lk, r_knee=rk,
+            weapon="spear",
+            weapon_angle=wa,
+            weapon_offset=wo,
+            shield_offset=so,
+            shield_rx=srx,
+            shield_ry=sry,
         )
-        for i in range(6)
+        for hx, hy, ta, tb, ll, rl, lk, rk, wa, wo, so, srx, sry in jab_poses
     ], 70)
 
     # 4. throw (8 frames mượt: nhấc giáo -> kéo đà sau -> phóng giáo -> tay vươn theo đà -> thu về)
