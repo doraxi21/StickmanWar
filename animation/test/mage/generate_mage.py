@@ -1,4 +1,4 @@
-"""Procedural 2D side-view Stickman Mage animation generator (400x400 matching sword reference)."""
+"""Procedural 2D side-view Stickman Mage animation generator (400x400, matching user sketches)."""
 
 import math
 import os
@@ -44,15 +44,16 @@ def draw_foot(draw, ankle, dir_x=1.0, width=9.0):
 
 def draw_mage(
     hip,
-    torso_angle=0.22,
-    l_leg=(GROUND_X - 20, GROUND_Y),
+    torso_angle=0.06,
+    l_leg=(GROUND_X - 18, GROUND_Y),
     r_leg=(GROUND_X + 16, GROUND_Y),
     l_knee=None,
     r_knee=None,
-    staff_angle=0.05,
-    staff_offset=(48, 8),
+    staff_angle=0.04,
+    staff_offset=(54, 14),
     head_tilt=0.0,
     orb_glow=0.0,
+    hip_hand=True,
 ):
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
@@ -61,14 +62,20 @@ def draw_mage(
     sh_x = hx + math.sin(torso_angle) * 56 * SS
     sh_y = hy - math.cos(torso_angle) * 56 * SS
 
+    # Back arm resting on hip (chống nạnh)
+    if hip_hand:
+        elbow_back = (sh_x - 24 * SS, sh_y + 26 * SS)
+        draw_limb(d, (sh_x, sh_y), elbow_back, 8.0)
+        draw_limb(d, elbow_back, (hx - 2 * SS, hy - 4 * SS), 7.6)
+
     # Back leg + foot
-    lk = l_knee if l_knee else ((hip[0] + l_leg[0]) * 0.5 + 6, (hip[1] + l_leg[1]) * 0.5 - 3)
+    lk = l_knee if l_knee else ((hip[0] + l_leg[0]) * 0.5 + 4, (hip[1] + l_leg[1]) * 0.5 - 2)
     draw_limb(d, (hx, hy), (lk[0] * SS, lk[1] * SS), 10.0)
     draw_limb(d, (lk[0] * SS, lk[1] * SS), (l_leg[0] * SS, l_leg[1] * SS), 9.0)
     draw_foot(d, l_leg, 1.0, 9.5)
 
     # Front leg + foot
-    rk = r_knee if r_knee else ((hip[0] + r_leg[0]) * 0.5 + 6, (hip[1] + r_leg[1]) * 0.5 - 3)
+    rk = r_knee if r_knee else ((hip[0] + r_leg[0]) * 0.5 + 4, (hip[1] + r_leg[1]) * 0.5 - 2)
     draw_limb(d, (hx, hy), (rk[0] * SS, rk[1] * SS), 10.0)
     draw_limb(d, (rk[0] * SS, rk[1] * SS), (r_leg[0] * SS, r_leg[1] * SS), 9.0)
     draw_foot(d, r_leg, 1.0, 9.5)
@@ -132,17 +139,11 @@ def draw_mage(
         gr = (8.0 + 8.0 * orb_glow) * SS
         d.ellipse([top[0] - gr, top[1] - gr, top[0] + gr, top[1] + gr], fill=GOLD_GLOW)
 
-    # Two clearly separated arms gripping the staff
-    grip_hi = (st_cx + dx * 34 * SS, st_cy + dy * 34 * SS)
-    grip_lo = (st_cx - dx * 8 * SS, st_cy - dy * 8 * SS)
-
-    elbow_hi = (sh_x + 22 * SS, sh_y - 10 * SS)
-    draw_limb(d, (sh_x, sh_y), elbow_hi, 8.2)
-    draw_limb(d, elbow_hi, grip_hi, 7.6)
-
-    elbow_lo = (sh_x + 12 * SS, sh_y + 28 * SS)
-    draw_limb(d, (sh_x, sh_y), elbow_lo, 8.2)
-    draw_limb(d, elbow_lo, grip_lo, 7.6)
+    # Front arm reaching forward to grip the staff cleanly
+    grip_pt = (st_cx + dx * 6 * SS, st_cy + dy * 6 * SS)
+    elbow_front = (sh_x + 24 * SS, sh_y + 18 * SS)
+    draw_limb(d, (sh_x, sh_y), elbow_front, 8.2)
+    draw_limb(d, elbow_front, grip_pt, 7.8)
 
     return img.resize((CELL, CELL), Image.Resampling.LANCZOS)
 
@@ -184,7 +185,25 @@ def save_anim(name, frames, duration_ms=90):
 
 
 def main():
-    # 1. WALK (8 frames, smooth cycle)
+    # 0. IDLE (6 frames, subtle breathing, hand on hip + staff in front)
+    idle_frames = []
+    for i in range(6):
+        ph = (i / 6.0) * math.tau
+        bob = math.sin(ph) * 2.0
+        idle_frames.append(
+            draw_mage(
+                hip=(GROUND_X, 250 - bob),
+                torso_angle=0.05,
+                l_leg=(GROUND_X - 14, GROUND_Y),
+                r_leg=(GROUND_X + 16, GROUND_Y),
+                staff_angle=0.03,
+                staff_offset=(54, 14 + bob * 0.5),
+                orb_glow=0.15 + 0.1 * math.sin(ph),
+            )
+        )
+    save_anim("idle", idle_frames, 120)
+
+    # 1. WALK (8 frames, hand on hip + staff held forward)
     walk_frames = []
     for i in range(8):
         ph = (i / 8.0) * math.tau
@@ -193,16 +212,16 @@ def main():
         walk_frames.append(
             draw_mage(
                 hip=(GROUND_X, 250 - bob),
-                torso_angle=0.22,
+                torso_angle=0.08,
                 l_leg=(GROUND_X - s, GROUND_Y - max(0, -math.cos(ph)) * 10),
                 r_leg=(GROUND_X + s, GROUND_Y - max(0, math.cos(ph)) * 10),
-                staff_angle=0.05 + math.sin(ph) * 0.05,
-                staff_offset=(46, 8 + math.sin(ph) * 3),
+                staff_angle=0.06 + math.sin(ph) * 0.04,
+                staff_offset=(54, 14 + math.sin(ph) * 3),
             )
         )
     save_anim("walk", walk_frames, 85)
 
-    # 2. FLY (8 frames, hovering mid-air)
+    # 2. FLY (8 frames, hovering with tucked back leg & angled staff per sketch 2)
     fly_frames = []
     for i in range(8):
         ph = (i / 8.0) * math.tau
@@ -210,13 +229,13 @@ def main():
         fly_frames.append(
             draw_mage(
                 hip=(GROUND_X, 224 + bob),
-                torso_angle=0.30,
-                l_leg=(GROUND_X - 26, 284 + bob),
-                r_leg=(GROUND_X - 6, 288 + bob),
-                l_knee=(GROUND_X - 10, 258 + bob),
-                r_knee=(GROUND_X + 8, 260 + bob),
-                staff_angle=0.28 + math.sin(ph) * 0.05,
-                staff_offset=(48, 8),
+                torso_angle=0.14,
+                l_leg=(GROUND_X - 36, 274 + bob),
+                r_leg=(GROUND_X - 18, 294 + bob),
+                l_knee=(GROUND_X + 14, 256 + bob),
+                r_knee=(GROUND_X - 2, 266 + bob),
+                staff_angle=0.32 + math.sin(ph) * 0.04,
+                staff_offset=(56, 12),
                 orb_glow=0.35 + 0.25 * math.sin(ph),
             )
         )
@@ -230,11 +249,11 @@ def main():
         cast_s.append(
             draw_mage(
                 hip=(GROUND_X - 4, 250),
-                torso_angle=0.18 + 0.22 * thrust,
-                l_leg=(GROUND_X - 22, GROUND_Y),
-                r_leg=(GROUND_X + 22, GROUND_Y),
+                torso_angle=0.08 + 0.16 * thrust,
+                l_leg=(GROUND_X - 20, GROUND_Y),
+                r_leg=(GROUND_X + 20, GROUND_Y),
                 staff_angle=0.05 + 1.35 * thrust,
-                staff_offset=(46 + 18 * thrust, 6 - 10 * thrust),
+                staff_offset=(54 + 16 * thrust, 12 - 8 * thrust),
                 orb_glow=thrust,
             )
         )
@@ -246,19 +265,19 @@ def main():
         if i < 5:
             k = i / 4.0
             ang = -0.32 * k
-            off = (42 - 8 * k, -6 - 26 * k)
+            off = (48 - 8 * k, 4 - 26 * k)
             glow = k
         else:
             k = (i - 5) / 4.0
             ang = -0.32 + 0.90 * k
-            off = (34 + 22 * k, -32 + 44 * k)
+            off = (40 + 22 * k, -22 + 44 * k)
             glow = 1.0 - 0.7 * k
         cast_a.append(
             draw_mage(
                 hip=(GROUND_X - 4, 250 - (8 * (1 - abs(i - 4.5) / 4.5))),
-                torso_angle=0.20,
-                l_leg=(GROUND_X - 22, GROUND_Y),
-                r_leg=(GROUND_X + 22, GROUND_Y),
+                torso_angle=0.10,
+                l_leg=(GROUND_X - 20, GROUND_Y),
+                r_leg=(GROUND_X + 20, GROUND_Y),
                 staff_angle=ang,
                 staff_offset=off,
                 orb_glow=max(0.0, glow),
@@ -274,15 +293,16 @@ def main():
         die_frames.append(
             draw_mage(
                 hip=(GROUND_X - 16 * e, 250 + 62 * e),
-                torso_angle=0.22 - 1.65 * e,
+                torso_angle=0.10 - 1.55 * e,
                 l_leg=(GROUND_X - 12 + 42 * e, GROUND_Y),
                 r_leg=(GROUND_X + 12 + 32 * e, GROUND_Y),
                 staff_angle=0.05 + 1.45 * e,
-                staff_offset=(46 - 22 * e, 8 + 28 * e),
+                staff_offset=(54 - 24 * e, 14 + 28 * e),
+                hip_hand=(e < 0.5),
             )
         )
     save_anim("die", die_frames, 95)
-    print("Generated all 5 Mage animations (400x400, separated arms, straight cast_single).")
+    print("Generated all 6 Mage animations (idle, walk, fly, cast_single, cast_aoe, die).")
 
 
 if __name__ == "__main__":
