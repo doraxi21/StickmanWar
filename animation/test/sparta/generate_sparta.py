@@ -142,8 +142,8 @@ def draw_sparta(
         draw_limb(d, (sh_x, sh_y), elbow, 8.0)
         draw_limb(d, elbow, (wx, wy), 7.6)
 
-    # Head & Corinthian Spartan helmet (with black outline, nose guard & neck flare)
-    ang = torso_angle
+    # Head & Corinthian Spartan helmet (follows upper torso angle)
+    ang = upper_ang
     hcx = sh_x + math.sin(ang) * 23 * SS
     hcy = sh_y - math.cos(ang) * 23 * SS
 
@@ -319,17 +319,17 @@ def main():
         for i in range(6)
     ], 70)
 
-    # 8. block (cúi gù 2 đốt thân + tay sau cầm giáo ngang sau lưng, tay trước ôm khiên)
+    # 8. block (hạ thấp trọng tâm còn 2/3 chiều cao, thân gập sâu và đầu cúi lao về trước)
     save_anim("block", [
         draw_sparta(
-            (GROUND_X - 4, 272 - abs(math.sin(i / 8.0 * math.tau)) * 2.5),
-            torso_angle=0.06,
-            torso_bend=0.34,
-            l_leg=(GROUND_X - 24 - math.sin(i / 8.0 * math.tau) * 12, GROUND_Y - max(0, -math.cos(i / 8.0 * math.tau)) * 4),
-            r_leg=(GROUND_X + 20 + math.sin(i / 8.0 * math.tau) * 12, GROUND_Y - max(0, math.cos(i / 8.0 * math.tau)) * 4),
+            (GROUND_X - 8, 290 - abs(math.sin(i / 8.0 * math.tau)) * 2.0),
+            torso_angle=0.25,
+            torso_bend=0.55,
+            l_leg=(GROUND_X - 30 - math.sin(i / 8.0 * math.tau) * 12, GROUND_Y - max(0, -math.cos(i / 8.0 * math.tau)) * 4),
+            r_leg=(GROUND_X + 26 + math.sin(i / 8.0 * math.tau) * 12, GROUND_Y - max(0, math.cos(i / 8.0 * math.tau)) * 4),
             weapon_angle=math.pi / 2,
-            weapon_offset=(-22, 14),
-            shield_offset=(28, 16),
+            weapon_offset=(-24, 10),
+            shield_offset=(26, 10),
             shield_rx=14,
             shield_ry=36,
         )
