@@ -314,21 +314,21 @@ def main():
         for i in range(6)
     ], 70)
 
-    # 8. block (đỡ khiên: kéo khiên ra trước che thân, giáo kẹp ngang chĩa về trước)
+    # 8. block (cúi sâu + vừa chặn vừa đi rón rén 8 frames; frame 0 dùng làm block đứng yên)
     save_anim("block", [
         draw_sparta(
-            (GROUND_X - 4, 258 - math.sin(i / 4.0 * math.tau) * 1.5),
-            torso_angle=0.14,
-            l_leg=(GROUND_X - 24, GROUND_Y),
-            r_leg=(GROUND_X + 16, GROUND_Y),
-            weapon_angle=1.50,
-            weapon_offset=(18, 12),
-            shield_offset=(22, 16),
+            (GROUND_X - 4, 272 - abs(math.sin(i / 8.0 * math.tau)) * 2.5),
+            torso_angle=0.28,
+            l_leg=(GROUND_X - 6 - math.sin(i / 8.0 * math.tau) * 14, GROUND_Y - max(0, -math.cos(i / 8.0 * math.tau)) * 5),
+            r_leg=(GROUND_X + 8 + math.sin(i / 8.0 * math.tau) * 14, GROUND_Y - max(0, math.cos(i / 8.0 * math.tau)) * 5),
+            weapon_angle=1.52,
+            weapon_offset=(14, 14),
+            shield_offset=(24, 18),
             shield_rx=14,
             shield_ry=38,
         )
-        for i in range(4)
-    ], 100)
+        for i in range(8)
+    ], 105)
 
     # 9. die (ngã gục)
     save_anim("die", [
