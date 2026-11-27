@@ -305,18 +305,20 @@ def main():
         )
     save_anim("run", run_frames, 75)
 
-    # 3. jab (chọc: khiên che trước ngực, tay sau kéo giáo lùi rồi đâm thẳng tới trước)
-    jab_offsets = [-22, -28, 8, 30, 14, -14]
+    # 3. jab (hạ trọng tâm, thân 2 khúc gập tới, chân trước khuỵu vuông góc, chân sau duỗi trụ)
+    jab_offsets = [-24, -30, 6, 30, 12, -16]
     save_anim("jab", [
         draw_sparta(
-            (GROUND_X - 2 + (4 if i in (2, 3) else 0), 262),
-            torso_angle=0.18 + (0.08 if i in (2, 3) else 0.0),
-            torso_bend=0.14,
-            l_leg=(GROUND_X - 24, GROUND_Y),
-            r_leg=(GROUND_X + 20, GROUND_Y),
-            weapon_angle=1.54,
-            weapon_offset=(jab_offsets[i], 12),
-            shield_offset=(22, 18),
+            (GROUND_X - 4 + (6 if i in (2, 3) else 0), 274),
+            torso_angle=0.08,
+            torso_bend=0.30 + (0.10 if i in (2, 3) else 0.0),
+            l_leg=(GROUND_X - 36, GROUND_Y),
+            r_leg=(GROUND_X + 24 + (6 if i in (2, 3) else 0), GROUND_Y),
+            l_knee=(GROUND_X - 16, 300),
+            r_knee=(GROUND_X + 24 + (6 if i in (2, 3) else 0), 294),
+            weapon_angle=math.pi / 2,
+            weapon_offset=(jab_offsets[i], 14),
+            shield_offset=(26, 18),
             shield_rx=14,
             shield_ry=34,
         )
