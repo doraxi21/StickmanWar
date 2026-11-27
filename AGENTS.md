@@ -1,5 +1,7 @@
 # Quy tắc bắt buộc khi thực thi
 
+Quy định trong tệp `AGENTS.md` này áp dụng bắt buộc cho **toàn bộ dữ liệu, mã nguồn, tài liệu và tài nguyên (assets/animation) trong `D:\Stickman war`**.
+
 Trước mỗi lần thực thi công việc trong project, phải đọc và tuân thủ các quy tắc sau:
 
 1. Sau khi hoàn thành mỗi thay đổi, bắt buộc phải tạo một Git commit tương ứng để phục vụ việc theo dấu (tracking) và khôi phục mã nguồn (rollback) sau này.
