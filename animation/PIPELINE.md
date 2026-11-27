@@ -1,6 +1,6 @@
 # Quy trình sản xuất Animation & VFX cho Stickman War
 
-Tài liệu này quy định quy trình chuẩn hóa việc tạo **Nhân vật (Character Animation)** bằng `generate2dsprite` và **Hiệu ứng (VFX)** bằng `beanfx` trong thư mục `animation/`.
+Tài liệu này quy định quy trình chuẩn hóa việc tạo **Nhân vật (Character Animation)** bằng **Code / Rig** và **Hiệu ứng (VFX)** bằng **`beanfx`** trong thư mục `animation/`.
 
 ---
 
@@ -10,23 +10,22 @@ Tài liệu này quy định quy trình chuẩn hóa việc tạo **Nhân vật 
 * **Hướng mặc định:** Nhân vật và hiệu ứng định hướng **quay sang phải** (`facing right`). Game sẽ tự lật ngang (`flipX`) khi quay trái.
 * **Định dạng đầu ra:**
   * Nền trong suốt (`transparent PNG`).
-  * Sprite sheet kèm metadata (JSON) và bản xem trước (`GIF` / `strips`) để kiểm tra nhanh.
+  * Sprite sheet kèm metadata (JSON) và bản xem trước (`GIF` / `contact.png`) để kiểm tra nhanh.
 
 ---
 
-## 2. Quy trình tạo Nhân vật (`generate2dsprite`)
+## 2. Quy trình tạo Nhân vật (Code / Rig)
 
 Áp dụng chung cho mọi unit trong game (ví dụ các nhóm hành động cơ bản: `idle`, `move`, `attack`, `skill`, `hit`, `die`).
 
-1. **Tạo ảnh chuẩn (Reference Still):**
-   * Dùng `generate2dsprite` tạo 1 dáng đứng chuẩn (`idle` / `reference`) ở góc nhìn ngang, giữ đúng tỷ lệ và phong cách của `Stickman war`.
-   * Duyệt ảnh chuẩn trước khi sinh chuyển động.
-2. **Sinh chuỗi hành động (Action Expansion):**
-   * Từ ảnh chuẩn đã duyệt, dùng `generate2dsprite` sinh từng nhóm hành động cần thiết (`move`, `attack`, `skill`, `die`...).
-   * Khóa prompt với từ khóa: `2D side-view, facing right, consistent character design, transparent background`.
-3. **Hậu kỳ & Đóng gói:**
-   * Tách nền trong suốt, căn chỉnh điểm neo (`anchor`: chân nhân vật chạm đáy giữa khung hình).
-   * Xuất thành sprite sheet + các frame PNG rời vào `animation/test/<unit>/<action>/`.
+1. **Thiết kế & Khung xương (Rig / Anchor):**
+   * Giữ phong cách stickman đặc trưng của `Stickman war` (nét vẽ mượt, tỷ lệ đồng nhất giữa các unit).
+   * Khóa điểm neo (`anchor`: chân nhân vật chạm đáy giữa khung hình) để chuyển động không bị giật tâm.
+2. **Diễn hoạt bằng Code:**
+   * Viết hàm diễn hoạt theo chu kỳ thời gian (`sin`/`cos` hoặc keyframe nội suy) cho từng nhóm hành động (`move`, `attack`, `skill`, `die`...).
+   * Đảm bảo vòng lặp (`loop`) khép kín mượt mà ở frame đầu và frame cuối.
+3. **Đóng gói:**
+   * Xuất thành các frame PNG nền trong suốt + sprite sheet + `.gif` xem trước vào `animation/test/<unit>/<action>/`.
 
 ---
 
