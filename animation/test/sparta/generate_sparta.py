@@ -140,7 +140,10 @@ def draw_sparta(
         draw_sword(d, wx, wy, weapon_angle)
 
     if weapon != "none":
-        elbow = ((sh_x + wx) * 0.5 - 6 * SS, (sh_y + wy) * 0.5 + 8 * SS)
+        if weapon_offset[0] < 0:
+            elbow = (sh_x + weapon_offset[0] * 0.95 * SS, sh_y - 2 * SS)
+        else:
+            elbow = ((sh_x + wx) * 0.5 - 6 * SS, (sh_y + wy) * 0.5 + 8 * SS)
         draw_limb(d, (sh_x, sh_y), elbow, 8.0)
         draw_limb(d, elbow, (wx, wy), 7.6)
 
@@ -249,28 +252,32 @@ def main():
         for i in range(6)
     ], 120)
 
-    # 2. run (sải chân chạy mạnh với gối gập sau 90 độ, tay sau vươn cầm giáo ngang)
+    # 2. run (chân sau gập 90 độ ra sau, chân trước đạp tới, tay sau gập vuông góc cầm giáo)
     run_frames = []
     for i in range(8):
         ph = (i / 8.0) * math.tau
         s = math.sin(ph)
         c = math.cos(ph)
-        hip_y = 256 - abs(s) * 8.0
-        l_foot = (GROUND_X - s * 34, GROUND_Y - max(0.0, -c) * 28)
-        r_foot = (GROUND_X + s * 34, GROUND_Y - max(0.0, c) * 28)
-        l_kn = (GROUND_X - s * 16 + 10, hip_y + 34 - max(0.0, -c) * 14)
-        r_kn = (GROUND_X + s * 16 + 10, hip_y + 34 - max(0.0, c) * 14)
+        hip_y = 258 - abs(s) * 8.0
+        # Leg 1
+        back1 = max(0.0, -s)
+        l_kn = (GROUND_X + s * 26 + 4, hip_y + 34)
+        l_foot = (GROUND_X + s * 30 - back1 * 24, GROUND_Y - back1 * 36)
+        # Leg 2
+        back2 = max(0.0, s)
+        r_kn = (GROUND_X - s * 26 + 4, hip_y + 34)
+        r_foot = (GROUND_X - s * 30 - back2 * 24, GROUND_Y - back2 * 36)
         run_frames.append(
             draw_sparta(
                 (GROUND_X, hip_y),
-                torso_angle=0.28,
-                torso_bend=0.10,
+                torso_angle=0.30,
+                torso_bend=0.08,
                 l_leg=l_foot,
                 r_leg=r_foot,
                 l_knee=l_kn,
                 r_knee=r_kn,
                 weapon_angle=1.48,
-                weapon_offset=(-28, 12),
+                weapon_offset=(-32, 20),
                 shield_offset=(26, 20),
                 shield_rx=16,
                 shield_ry=30,
