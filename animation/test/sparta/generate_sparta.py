@@ -102,7 +102,7 @@ def draw_sparta(
     r_leg=(GROUND_X + 14, GROUND_Y),
     weapon="spear",
     weapon_angle=0.0,
-    weapon_offset=(46, 20),
+    weapon_offset=(46, 40),
     shield_offset=(-6, 22),
     shield_rx=24,
     shield_ry=32,
