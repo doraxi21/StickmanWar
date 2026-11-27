@@ -82,15 +82,25 @@ def draw_spear(draw, cx, cy, angle):
 def draw_sword(draw, hx, hy, angle):
     dx, dy = math.sin(angle), -math.cos(angle)
     px, py = -dy, dx
+    # Crossguard + curved knuckle-bow guard (Kopis style)
     guard1 = (hx + px * 7 * SS, hy + py * 7 * SS)
-    guard2 = (hx - px * 7 * SS, hy - py * 7 * SS)
+    guard2 = (hx - px * 8 * SS, hy - py * 8 * SS)
     draw_limb(draw, guard1, guard2, 3.0, BLACK)
+    pommel = (hx - dx * 12 * SS, hy - dy * 12 * SS)
+    draw_limb(draw, (hx, hy), pommel, 3.2, BLACK)
+    bow_mid = (hx - dx * 6 * SS - px * 9 * SS, hy - dy * 6 * SS - py * 9 * SS)
+    bow_end = (pommel[0] - px * 7 * SS, pommel[1] - py * 7 * SS)
+    draw_limb(draw, guard2, bow_mid, 2.4, BLACK)
+    draw_limb(draw, bow_mid, bow_end, 2.4, BLACK)
+    draw_limb(draw, bow_end, pommel, 2.4, BLACK)
+    # Curved Kopis blade (widens near tip then tapers to sharp point)
     blade = [
         pt(hx + px * 3.5 * SS, hy + py * 3.5 * SS),
         pt(hx - px * 3.5 * SS, hy - py * 3.5 * SS),
-        pt(hx + dx * 38 * SS - px * 4.5 * SS, hy + dy * 38 * SS - py * 4.5 * SS),
-        pt(hx + dx * 48 * SS, hy + dy * 48 * SS),
-        pt(hx + dx * 26 * SS + px * 5.0 * SS, hy + dy * 26 * SS + py * 5.0 * SS),
+        pt(hx + dx * 26 * SS - px * 4.0 * SS, hy + dy * 26 * SS - py * 4.0 * SS),
+        pt(hx + dx * 42 * SS - px * 7.5 * SS, hy + dy * 42 * SS - py * 7.5 * SS),
+        pt(hx + dx * 56 * SS, hy + dy * 56 * SS),
+        pt(hx + dx * 32 * SS + px * 5.0 * SS, hy + dy * 32 * SS + py * 5.0 * SS),
     ]
     draw.polygon(blade, fill=SWORD_DARK)
 
@@ -349,16 +359,23 @@ def main():
         for i in range(6)
     ], 85)
 
-    # 7. slash (chém)
+    # 7. slash (7 frames: lấy đà ngả sau -> bổ chém mạnh, khiên vung mở góc -> thu thế)
+    slash_poses = [
+        (GROUND_X - 2, 250, -0.06, 0.0, (GROUND_X - 18, GROUND_Y), (GROUND_X + 14, GROUND_Y), -0.35, (14, -18), (12, 20), 18, 32),
+        (GROUND_X - 4, 249, -0.14, 0.0, (GROUND_X - 20, GROUND_Y), (GROUND_X + 12, GROUND_Y - 6), -0.75, (-4, -26), (16, 18), 16, 32),
+        (GROUND_X, 252, 0.14, 0.06, (GROUND_X - 22, GROUND_Y), (GROUND_X + 20, GROUND_Y - 4), 0.35, (32, -10), (0, 18), 20, 28),
+        (GROUND_X + 6, 255, 0.28, 0.10, (GROUND_X - 24, GROUND_Y), (GROUND_X + 26, GROUND_Y), 1.35, (44, 12), (-12, 16), 24, 20),
+        (GROUND_X + 6, 256, 0.30, 0.10, (GROUND_X - 24, GROUND_Y), (GROUND_X + 26, GROUND_Y), 2.10, (38, 28), (-14, 16), 24, 18),
+        (GROUND_X + 2, 253, 0.18, 0.04, (GROUND_X - 20, GROUND_Y), (GROUND_X + 20, GROUND_Y), 1.75, (32, 22), (-4, 20), 22, 26),
+        (GROUND_X, 250, 0.06, 0.0, (GROUND_X - 16, GROUND_Y), (GROUND_X + 16, GROUND_Y), 0.85, (28, 12), (6, 22), 20, 30),
+    ]
     save_anim("slash", [
         draw_sparta(
-            (GROUND_X, 250),
-            torso_angle=0.12 + 0.18 * math.sin(i / 5.0 * math.pi),
-            weapon="sword",
-            weapon_angle=-0.4 + 2.2 * (i / 5.0),
-            weapon_offset=(24 + 10 * math.sin(i / 5.0 * math.pi), 4 + 12 * (i / 5.0)),
+            (hx, hy), torso_angle=ta, torso_bend=tb, l_leg=ll, r_leg=rl,
+            weapon="sword", weapon_angle=wa, weapon_offset=wo,
+            shield_offset=so, shield_rx=srx, shield_ry=sry,
         )
-        for i in range(6)
+        for hx, hy, ta, tb, ll, rl, wa, wo, so, srx, sry in slash_poses
     ], 70)
 
     # 8. block (hạ trọng tâm vừa phải, đầu nhô rõ trên mép khiên, chân tấn tự nhiên)
