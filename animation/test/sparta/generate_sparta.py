@@ -346,27 +346,60 @@ def main():
         for hx, hy, ta, tb, ll, rl, wt, wa, wo, so, srx, sry in throw_poses
     ], 75)
 
-    # 5. draw_spear (rút giáo)
+    # 5. draw_spear (8 frames: hạ trọng tâm nhẹ, rút giáo từ dưới lên dựng thẳng)
+    draw_spear_poses = [
+        (0, "none", 0.4, (14, 32)),
+        (1, "spear", 0.65, (18, 52)),
+        (2, "spear", 0.50, (24, 46)),
+        (3, "spear", 0.35, (32, 42)),
+        (4, "spear", 0.20, (38, 40)),
+        (5, "spear", 0.08, (44, 40)),
+        (6, "spear", 0.02, (46, 40)),
+        (7, "spear", 0.00, (46, 40)),
+    ]
     save_anim("draw_spear", [
         draw_sparta(
-            (GROUND_X, 250),
-            weapon="none" if i < 2 else "spear",
-            weapon_angle=-0.4 + 0.45 * ((i - 2) / 3.0) if i >= 2 else 0.0,
-            weapon_offset=(10 + 18 * ((i - 2) / 3.0), -10 + 16 * ((i - 2) / 3.0)) if i >= 2 else (10, -10),
+            (GROUND_X - 2, 262),
+            torso_angle=0.06,
+            torso_bend=0.10,
+            l_leg=(GROUND_X - 18, GROUND_Y),
+            r_leg=(GROUND_X + 18, GROUND_Y),
+            weapon=wt,
+            weapon_angle=wa,
+            weapon_offset=wo,
+            show_arm=True,
         )
-        for i in range(6)
-    ], 85)
+        for _, wt, wa, wo in draw_spear_poses
+    ], 105)
 
-    # 6. draw_sword (rút kiếm)
+    # 6. draw_sword (8 frames: hạ trọng tâm, rút kiếm từ trên vai/lưng xuống thế sẵn sàng)
+    draw_sword_poses = [
+        (0, "none", -0.8, (-10, -18)),
+        (1, "sword", -0.75, (-8, -24)),
+        (2, "sword", -0.45, (4, -22)),
+        (3, "sword", -0.10, (16, -14)),
+        (4, "sword", 0.25, (26, -2)),
+        (5, "sword", 0.55, (32, 6)),
+        (6, "sword", 0.72, (34, 10)),
+        (7, "sword", 0.75, (34, 10)),
+    ]
     save_anim("draw_sword", [
         draw_sparta(
-            (GROUND_X, 250),
-            weapon="none" if i < 2 else "sword",
-            weapon_angle=-0.5 + 0.9 * ((i - 2) / 3.0) if i >= 2 else 0.0,
-            weapon_offset=(8 + 18 * ((i - 2) / 3.0), 16 - 10 * ((i - 2) / 3.0)) if i >= 2 else (8, 16),
+            (GROUND_X - 2, 266),
+            torso_angle=0.08,
+            torso_bend=0.14,
+            l_leg=(GROUND_X - 20, GROUND_Y),
+            r_leg=(GROUND_X + 18, GROUND_Y),
+            weapon=wt,
+            weapon_angle=wa,
+            weapon_offset=wo,
+            show_arm=True,
+            shield_offset=(8, 20),
+            shield_rx=18,
+            shield_ry=32,
         )
-        for i in range(6)
-    ], 85)
+        for _, wt, wa, wo in draw_sword_poses
+    ], 105)
 
     # 7. slash (7 frames: giữ cố định kích thước khiên chống co bóp, kiếm to rõ)
     slash_poses = [
