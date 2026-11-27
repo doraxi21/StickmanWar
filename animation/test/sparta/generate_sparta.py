@@ -40,9 +40,9 @@ def draw_limb(draw, p1, p2, width, color=BLACK):
         draw.ellipse([p[0] - r, p[1] - r, p[0] + r, p[1] + r], fill=color)
 
 
-def draw_foot(draw, ankle, dir_x=1.0, dir_y=0.0, width=7.0):
+def draw_foot(draw, ankle, dir_x=1.0, dir_y=0.0, length=10.0, width=7.0):
     ax, ay = ankle[0] * SS, ankle[1] * SS
-    draw_limb(draw, (ax, ay), (ax + dir_x * 10 * SS, ay + dir_y * 8 * SS), width)
+    draw_limb(draw, (ax, ay), (ax + dir_x * length * SS, ay + dir_y * (length * 0.8) * SS), width)
 
 
 def draw_spear(draw, cx, cy, angle):
@@ -126,7 +126,7 @@ def draw_sparta(
         draw_limb(d, (hx, hy), (k[0] * SS, k[1] * SS), 10.0)
         draw_limb(d, (k[0] * SS, k[1] * SS), (leg[0] * SS, leg[1] * SS), 8.5)
         lifted = leg[1] < GROUND_Y - 4
-        draw_foot(d, leg, -0.65 if lifted else 1.0, 0.75 if lifted else 0.0, 7.0)
+        draw_foot(d, leg, -0.65 if lifted else 1.0, 0.75 if lifted else 0.0, 13.0 if lifted else 10.0, 8.0 if lifted else 7.0)
 
     # 2-segment Torso (hip -> waist -> shoulder for natural crouch/hunch bend)
     draw_limb(d, (hx, hy), (wx_mid, wy_mid), 11.5)
