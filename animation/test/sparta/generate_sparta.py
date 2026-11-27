@@ -48,13 +48,13 @@ def draw_foot(draw, ankle, dir_x=1.0, dir_y=0.0, length=10.0, width=7.0):
 def draw_spear(draw, cx, cy, angle):
     dx, dy = math.sin(angle), -math.cos(angle)
     px, py = -dy, dx
-    bot = (cx - dx * 92 * SS, cy - dy * 92 * SS)
-    tip_base = (cx + dx * 86 * SS, cy + dy * 86 * SS)
-    tip_mid = (cx + dx * 96 * SS, cy + dy * 96 * SS)
-    tip_end = (cx + dx * 116 * SS, cy + dy * 116 * SS)
+    bot = (cx - dx * 62 * SS, cy - dy * 62 * SS)
+    tip_base = (cx + dx * 58 * SS, cy + dy * 58 * SS)
+    tip_mid = (cx + dx * 66 * SS, cy + dy * 66 * SS)
+    tip_end = (cx + dx * 80 * SS, cy + dy * 80 * SS)
     draw_limb(draw, bot, tip_base, 4.2, SPEAR_SHAFT)
     # Collar rings
-    for off in (82, 85):
+    for off in (54, 57):
         c1 = (cx + dx * off * SS + px * 4.5 * SS, cy + dy * off * SS + py * 4.5 * SS)
         c2 = (cx + dx * off * SS - px * 4.5 * SS, cy + dy * off * SS - py * 4.5 * SS)
         draw_limb(draw, c1, c2, 2.2, HELM_GRAY)
@@ -70,9 +70,9 @@ def draw_spear(draw, cx, cy, angle):
     )
     draw.polygon(
         [
-            pt(cx + dx * 90 * SS, cy + dy * 90 * SS),
+            pt(cx + dx * 61 * SS, cy + dy * 61 * SS),
             pt(tip_mid[0] + px * 3.5 * SS, tip_mid[1] + py * 3.5 * SS),
-            pt(cx + dx * 108 * SS, cy + dy * 108 * SS),
+            pt(cx + dx * 74 * SS, cy + dy * 74 * SS),
             pt(tip_mid[0] - px * 3.5 * SS, tip_mid[1] - py * 3.5 * SS),
         ],
         fill=SPEAR_INNER,
