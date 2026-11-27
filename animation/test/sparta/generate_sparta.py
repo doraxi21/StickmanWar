@@ -126,7 +126,7 @@ def draw_sparta(
         draw_limb(d, (hx, hy), (k[0] * SS, k[1] * SS), 10.0)
         draw_limb(d, (k[0] * SS, k[1] * SS), (leg[0] * SS, leg[1] * SS), 8.5)
         lifted = leg[1] < GROUND_Y - 4
-        draw_foot(d, leg, 0.55 if lifted else 1.0, 0.85 if lifted else 0.0, 7.0)
+        draw_foot(d, leg, -0.65 if lifted else 1.0, 0.75 if lifted else 0.0, 7.0)
 
     # 2-segment Torso (hip -> waist -> shoulder for natural crouch/hunch bend)
     draw_limb(d, (hx, hy), (wx_mid, wy_mid), 11.5)
@@ -266,7 +266,7 @@ def main():
         else:
             b = -s
             l_kn = (GROUND_X - 18 * b, hip_y + 34)
-            l_foot = (GROUND_X - 42 * b, GROUND_Y - 34 * b)
+            l_foot = (GROUND_X - 56 * b, GROUND_Y - 34 * b)
         # Leg 2 (opposite phase)
         s2 = -s
         if s2 >= 0:
@@ -275,7 +275,7 @@ def main():
         else:
             b = -s2
             r_kn = (GROUND_X - 18 * b, hip_y + 34)
-            r_foot = (GROUND_X - 42 * b, GROUND_Y - 34 * b)
+            r_foot = (GROUND_X - 56 * b, GROUND_Y - 34 * b)
         run_frames.append(
             draw_sparta(
                 (GROUND_X, hip_y),
