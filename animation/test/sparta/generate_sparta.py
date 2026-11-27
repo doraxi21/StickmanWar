@@ -305,17 +305,42 @@ def main():
         for i in range(6)
     ], 70)
 
-    # 4. throw (ném giáo - releases spear at frame 4)
-    save_anim("throw", [
-        draw_sparta(
-            (GROUND_X, 250),
-            torso_angle=-0.15 + 0.45 * (i / 6.0),
-            weapon="spear" if i < 4 else "none",
-            weapon_angle=0.6 + 0.9 * (i / 3.0) if i < 4 else 1.5,
-            weapon_offset=(-10 + 40 * (i / 3.0), -18) if i < 4 else (30, -10),
-        )
-        for i in range(7)
-    ], 80)
+    # 4. throw (5-7 frames: giơ giáo ngang vai/đầu -> lao người phóng giáo, khiên vung ra sau giữ thăng bằng)
+    throw_frames = []
+    for i in range(7):
+        if i <= 2:
+            k = i / 2.0
+            throw_frames.append(
+                draw_sparta(
+                    (GROUND_X, 250 - 6 * k),
+                    torso_angle=-0.10 + 0.15 * k,
+                    l_leg=(GROUND_X - 24, GROUND_Y - 14 * (1 - k)),
+                    r_leg=(GROUND_X + 12, GROUND_Y),
+                    weapon="spear",
+                    weapon_angle=1.25 + 0.32 * k,
+                    weapon_offset=(-12 + 18 * k, -28 - 4 * k),
+                    shield_offset=(16, 18),
+                    shield_rx=14,
+                    shield_ry=32,
+                )
+            )
+        else:
+            k = (i - 3) / 3.0
+            throw_frames.append(
+                draw_sparta(
+                    (GROUND_X + 6 * k, 254),
+                    torso_angle=0.35,
+                    torso_bend=0.12,
+                    l_leg=(GROUND_X - 28, GROUND_Y - 10),
+                    r_leg=(GROUND_X + 24, GROUND_Y - 18 * (1 - k)),
+                    weapon="none",
+                    weapon_offset=(42, 6),
+                    shield_offset=(-18, 14),
+                    shield_rx=26,
+                    shield_ry=12,
+                )
+            )
+    save_anim("throw", throw_frames, 85)
 
     # 5. draw_spear (rút giáo)
     save_anim("draw_spear", [
