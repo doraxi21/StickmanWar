@@ -252,21 +252,29 @@ def main():
         for i in range(6)
     ], 120)
 
-    # 2. run (chân sau gập 90 độ ra sau, chân trước đạp tới, tay sau gập vuông góc cầm giáo)
+    # 2. run (chân sau gập ngang ra sau không gãy khớp, chân trước đạp tới)
     run_frames = []
     for i in range(8):
         ph = (i / 8.0) * math.tau
         s = math.sin(ph)
-        c = math.cos(ph)
         hip_y = 258 - abs(s) * 8.0
         # Leg 1
-        back1 = max(0.0, -s)
-        l_kn = (GROUND_X + s * 26 + 4, hip_y + 34)
-        l_foot = (GROUND_X + s * 30 - back1 * 24, GROUND_Y - back1 * 36)
-        # Leg 2
-        back2 = max(0.0, s)
-        r_kn = (GROUND_X - s * 26 + 4, hip_y + 34)
-        r_foot = (GROUND_X - s * 30 - back2 * 24, GROUND_Y - back2 * 36)
+        if s >= 0:
+            l_kn = (GROUND_X + 24 * s, hip_y + 32)
+            l_foot = (GROUND_X + 28 * s, GROUND_Y)
+        else:
+            b = -s
+            l_kn = (GROUND_X - 18 * b, hip_y + 34)
+            l_foot = (GROUND_X - 42 * b, GROUND_Y - 34 * b)
+        # Leg 2 (opposite phase)
+        s2 = -s
+        if s2 >= 0:
+            r_kn = (GROUND_X + 24 * s2, hip_y + 32)
+            r_foot = (GROUND_X + 28 * s2, GROUND_Y)
+        else:
+            b = -s2
+            r_kn = (GROUND_X - 18 * b, hip_y + 34)
+            r_foot = (GROUND_X - 42 * b, GROUND_Y - 34 * b)
         run_frames.append(
             draw_sparta(
                 (GROUND_X, hip_y),
