@@ -43,24 +43,24 @@ impl Effect for Fx {
 
 fn draw_slash(cv: &mut Canvas, f: usize, seed: u64) -> Result<(), String> {
     let ramp = [hex(SHADOW), hex(MID), hex(LIGHT), hex(HOT)];
-    let cx = W as f64 * 0.42;
-    let cy = H as f64 * 0.52;
-    let r_outer = 44.0;
+    let cx = W as f64 * 0.36;
+    let cy = H as f64 * 0.50;
+    let r_outer = 48.0;
 
     // Frame progression:
-    // 0..1: sweep in from top
-    // 2: peak bright crescent
+    // 0..1: sweep in from top-left
+    // 2: peak bright crescent (long thin top tail, wide belly at lower-right, sharp hooked bottom tip)
     // 3..6: tail retracts and splits into wispy streaks
     // 7: tiny final wisp (<= 5% of peak)
     let (a_start, a_end, max_thick, is_peak, split_amt) = match f {
-        0 => (-1.50, -0.45, 10.0, false, 0.0),
-        1 => (-1.50,  0.25, 16.0, false, 0.0),
-        2 => (-1.45,  0.80, 19.0, true,  0.15),
-        3 => (-1.20,  0.90, 16.0, false, 0.35),
-        4 => (-0.75,  0.92, 12.0, false, 0.55),
-        5 => (-0.25,  0.92,  8.5, false, 0.70),
-        6 => ( 0.25,  0.92,  5.0, false, 0.85),
-        _ => ( 0.65,  0.92,  2.2, false, 0.95),
+        0 => (-1.75, -0.55,  9.0, false, 0.0),
+        1 => (-1.75,  0.35, 16.0, false, 0.0),
+        2 => (-1.70,  1.15, 20.0, true,  0.10),
+        3 => (-1.35,  1.22, 17.0, false, 0.35),
+        4 => (-0.85,  1.24, 13.0, false, 0.55),
+        5 => (-0.30,  1.25,  9.0, false, 0.70),
+        6 => ( 0.35,  1.25,  5.0, false, 0.85),
+        _ => ( 0.85,  1.25,  2.2, false, 0.95),
     };
 
     let arc_len = a_end - a_start;
@@ -84,8 +84,8 @@ fn draw_slash(cv: &mut Canvas, f: usize, seed: u64) -> Result<(), String> {
 
             let t = (ang - a_start) / arc_len; // 0 = tail (top), 1 = tip (bottom)
 
-            // Crescent thickness profile: sharp at both ends, thickest around t=0.65
-            let profile = (PI * t.powf(0.75)).sin();
+            // Asymmetric crescent profile: long thin top tail, wide belly at lower-right (t≈0.72), sharp bottom tip
+            let profile = (PI * t.powf(1.55)).sin();
             let local_thick = max_thick * profile;
             let r_inner = r_outer - local_thick;
 
