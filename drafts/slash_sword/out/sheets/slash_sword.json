@@ -1,0 +1,231 @@
+{
+ "frames": [
+  {
+   "filename": "slash_sword 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 120,
+    "h": 120
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 120,
+    "h": 120
+   },
+   "sourceSize": {
+    "w": 120,
+    "h": 120
+   },
+   "duration": 56
+  },
+  {
+   "filename": "slash_sword 1",
+   "frame": {
+    "x": 120,
+    "y": 0,
+    "w": 120,
+    "h": 120
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 120,
+    "h": 120
+   },
+   "sourceSize": {
+    "w": 120,
+    "h": 120
+   },
+   "duration": 56
+  },
+  {
+   "filename": "slash_sword 2",
+   "frame": {
+    "x": 240,
+    "y": 0,
+    "w": 120,
+    "h": 120
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 120,
+    "h": 120
+   },
+   "sourceSize": {
+    "w": 120,
+    "h": 120
+   },
+   "duration": 56
+  },
+  {
+   "filename": "slash_sword 3",
+   "frame": {
+    "x": 0,
+    "y": 120,
+    "w": 120,
+    "h": 120
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 120,
+    "h": 120
+   },
+   "sourceSize": {
+    "w": 120,
+    "h": 120
+   },
+   "duration": 56
+  },
+  {
+   "filename": "slash_sword 4",
+   "frame": {
+    "x": 120,
+    "y": 120,
+    "w": 120,
+    "h": 120
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 120,
+    "h": 120
+   },
+   "sourceSize": {
+    "w": 120,
+    "h": 120
+   },
+   "duration": 56
+  },
+  {
+   "filename": "slash_sword 5",
+   "frame": {
+    "x": 240,
+    "y": 120,
+    "w": 120,
+    "h": 120
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 120,
+    "h": 120
+   },
+   "sourceSize": {
+    "w": 120,
+    "h": 120
+   },
+   "duration": 56
+  },
+  {
+   "filename": "slash_sword 6",
+   "frame": {
+    "x": 0,
+    "y": 240,
+    "w": 120,
+    "h": 120
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 120,
+    "h": 120
+   },
+   "sourceSize": {
+    "w": 120,
+    "h": 120
+   },
+   "duration": 56
+  },
+  {
+   "filename": "slash_sword 7",
+   "frame": {
+    "x": 120,
+    "y": 240,
+    "w": 120,
+    "h": 120
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 120,
+    "h": 120
+   },
+   "sourceSize": {
+    "w": 120,
+    "h": 120
+   },
+   "duration": 56
+  }
+ ],
+ "meta": {
+  "app": "beanfx",
+  "version": "1",
+  "image": "slash_sword.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 360,
+   "h": 360
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "slash_sword",
+    "from": 0,
+    "to": 7,
+    "direction": "forward"
+   }
+  ],
+  "beanfx": {
+   "name": "slash_sword",
+   "fps": 18,
+   "loop": false,
+   "end": "remove",
+   "frames": 8,
+   "rows": 1,
+   "frameSize": [
+    120,
+    120
+   ],
+   "pivot": [
+    60,
+    60
+   ],
+   "columns": 3,
+   "blend_light": "add",
+   "light_gain": 1.0,
+   "view": "side",
+   "directions": 1,
+   "facing": "east",
+   "mirror": true,
+   "mirror_pivot": [
+    60,
+    60
+   ],
+   "glow": "medium",
+   "clarity": "clear",
+   "sheet": "slash_sword.png",
+   "light": "slash_sword_light.png",
+   "color": "slash_sword_color.png"
+  }
+ }
+}
