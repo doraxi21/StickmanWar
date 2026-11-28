@@ -116,13 +116,16 @@ def process_animation(anim_name: str, slash_map: dict[int, tuple[int, float, int
                 s_fr = slash_frames[s_idx]
                 if scale != 1.0:
                     nw, nh = int(s_fr.width * scale), int(s_fr.height * scale)
-                    s_fr = s_fr.resize((nw, nh), Image.Resampling.NEAREST)
-                # Đặt tâm vệt chém quanh vị trí vai/chuôi kiếm
-                px = int(hilt[0] - s_fr.width * 0.36 + ox)
-                py = int(hilt[1] - s_fr.height * 0.50 + oy)
-                overlay = Image.new("RGBA", img.size, (0, 0, 0, 0))
-                overlay.paste(s_fr, (px, py), s_fr)
-                img = Image.alpha_composite(img, overlay)
+                    s_fr = s_fr.resize((nw, nh), Image.Resampling.LANCZOS)
+                # Đặt tâm vệt chém: căn vào chuôi kiếm (hilt), offset thêm ox/oy
+                # Pivot của crescent trong sheet ~ (cx=0.42, cy=0.48) của frame 120px
+                px = int(hilt[0] - s_fr.width * 0.42 + ox)
+                py = int(hilt[1] - s_fr.height * 0.48 + oy)
+                # Composite slash BEHIND character (draw underneath, then paste char on top)
+                bg = Image.new("RGBA", img.size, (0, 0, 0, 0))
+                bg.paste(s_fr, (px, py), s_fr)
+                # Merge: slash on bottom, character on top
+                img = Image.alpha_composite(bg, img)
 
         img.save(os.path.join(out_anim, os.path.basename(fpath)))
         out_frames.append(img)

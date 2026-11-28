@@ -1,16 +1,17 @@
 //! Sword slash trail — 120×120 px, 8 frames, 18 fps, one-shot.
-//! Pixel-art crescent slash with wispy/torn tail streaks, silver-blue -> white.
+//! Pixel-art crescent slash: dark indigo outline → cobalt → sky → white core.
+//! Readable on both dark and white backgrounds (no pure-white fill).
 
 use beanfx::dr::{self, Canvas, Effect, Layer, Spec, hex, hash01};
 use beanfx::lt;
 use std::f64::consts::PI;
 use std::process::ExitCode;
 
-// ── Palette (silver-blue -> white) ───────────────────────────────────────────
-const SHADOW: &str = "#5a6878";
-const MID:    &str = "#9eb0c4";
-const LIGHT:  &str = "#dce6f2";
-const HOT:    &str = "#ffffff";
+// ── Palette (dark indigo → cobalt → sky → white core) ────────────────────────
+const SHADOW: &str = "#1a2860";   // dark indigo outline
+const MID:    &str = "#2a5aaa";   // cobalt body
+const LIGHT:  &str = "#6aaae8";   // sky blue highlight
+const HOT:    &str = "#c8e8ff";   // near-white cool core (not pure white)
 
 const FPS:  f64   = 18.0;
 const N:    usize = 8;
@@ -43,24 +44,29 @@ impl Effect for Fx {
 
 fn draw_slash(cv: &mut Canvas, f: usize, seed: u64) -> Result<(), String> {
     let ramp = [hex(SHADOW), hex(MID), hex(LIGHT), hex(HOT)];
-    let cx = W as f64 * 0.36;
-    let cy = H as f64 * 0.50;
-    let r_outer = 48.0;
 
-    // Frame progression:
-    // 0..1: sweep in from top-left
-    // 2: peak bright crescent (long thin top tail, wide belly at lower-right, sharp hooked bottom tip)
-    // 3..6: tail retracts and splits into wispy streaks
-    // 7: tiny final wisp (<= 5% of peak)
+    // Center: slightly left+up so the crescent sweeps into the right half
+    let cx = W as f64 * 0.42;
+    let cy = H as f64 * 0.48;
+    let r_outer = 50.0;
+
+    // Frame progression: crescent sweeps top-left → bottom-right (sword downstroke)
+    // angles in atan2 convention (right=0, down=PI/2, left=PI, up=-PI/2)
+    // We draw the arc from a_start to a_end (CCW = increasing angle)
+    // 0: very thin top nub (anticipation)
+    // 1: quarter arc sweeping in
+    // 2: peak — full crescent, wide belly, thick
+    // 3-6: tail dissolves into wispy streaks
+    // 7: last wisp (<= 5% of peak pixels)
     let (a_start, a_end, max_thick, is_peak, split_amt) = match f {
-        0 => (-1.75, -0.55,  9.0, false, 0.0),
-        1 => (-1.75,  0.35, 16.0, false, 0.0),
-        2 => (-1.70,  1.15, 20.0, true,  0.10),
-        3 => (-1.35,  1.22, 17.0, false, 0.35),
-        4 => (-0.85,  1.24, 13.0, false, 0.55),
-        5 => (-0.30,  1.25,  9.0, false, 0.70),
-        6 => ( 0.35,  1.25,  5.0, false, 0.85),
-        _ => ( 0.85,  1.25,  2.2, false, 0.95),
+        0 => (-1.60, -0.70,  7.0, false, 0.0),
+        1 => (-1.60,  0.10, 14.0, false, 0.0),
+        2 => (-1.55,  1.05, 22.0, true,  0.08),
+        3 => (-1.20,  1.12, 18.0, false, 0.32),
+        4 => (-0.70,  1.15, 14.0, false, 0.52),
+        5 => (-0.15,  1.18, 10.0, false, 0.68),
+        6 => ( 0.40,  1.20,  5.5, false, 0.82),
+        _ => ( 0.85,  1.20,  2.0, false, 0.94),
     };
 
     let arc_len = a_end - a_start;
@@ -103,16 +109,25 @@ fn draw_slash(cv: &mut Canvas, f: usize, seed: u64) -> Result<(), String> {
                 }
             }
 
-            // Color selection
+            // Color selection: outer rim = SHADOW (dark), body = MID, inner core = LIGHT/HOT
+            // This gives good contrast on both light and dark backgrounds.
             let radial_norm = (r - r_inner) / local_thick.max(1.0);
             let col = if is_peak {
-                if radial_norm > 0.25 && radial_norm < 0.85 { ramp[3] } else { ramp[2] }
+                // peak: dark rim → cobalt body → sky highlight → near-white core
+                if radial_norm < 0.12 || radial_norm > 0.90 { ramp[0] }       // dark outline
+                else if radial_norm > 0.30 && radial_norm < 0.78 { ramp[3] }  // bright core
+                else { ramp[2] }                                                // sky highlight
             } else if f <= 1 {
-                if radial_norm > 0.35 && radial_norm < 0.80 { ramp[2] } else { ramp[1] }
+                // build-up: dark outline + cobalt body
+                if radial_norm < 0.15 || radial_norm > 0.88 { ramp[0] }
+                else if radial_norm > 0.40 && radial_norm < 0.72 { ramp[2] }
+                else { ramp[1] }
             } else if f <= 4 {
-                if radial_norm > 0.40 && radial_norm < 0.75 && t > 0.45 { ramp[2] } else { ramp[1] }
+                // fade: dark outline fades, body cobalt
+                if radial_norm < 0.18 || radial_norm > 0.85 { ramp[0] }
+                else { ramp[1] }
             } else {
-                ramp[1]
+                ramp[1]  // wispy cobalt streaks
             };
 
             cv.put(xi as f64, yi as f64, col, 1.0);
