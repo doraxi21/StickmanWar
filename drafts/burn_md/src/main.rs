@@ -72,40 +72,7 @@ fn draw_fire(cv: &mut Canvas, f: usize, seed: u64) -> Result<(), String> {
     let ft = f as f64;
     let fire = fire_ramp();
 
-    // ── 1. Base solid mass (bottom 30% of canvas) ───────────────────────────
-    // Dark red base so there's always visible colour at the bottom
-    let base_top = H as f64 * 0.70;
-    let base_bot = H as f64 * 0.93;  // keep 5+ px from bottom
-    for yi in (base_top as usize)..(base_bot as usize) {
-        let yr = (yi as f64 - base_top) / (base_bot - base_top); // 0 at top, 1 at bottom
-        let heat = 1.0 - yr;
-        let col = if heat > 0.65 { fire[3] }
-                  else if heat > 0.35 { fire[2] }
-                  else { fire[1] };
-        // Lumpy width: narrower at top, stay away from both edges (min 3px inset)
-        let w_frac = 0.50 + 0.40 * yr;
-        let lx = ((W as f64 * (0.5 - w_frac * 0.5)) as usize).max(3);
-        let rx = ((W as f64 * (0.5 + w_frac * 0.5)) as usize).min(W - 3);
-        // Add slight noise flicker (but keep at least 3px from left)
-        let nx = (hash01(seed + yi as u64, f as u64) * 2.0) as usize;
-        let start = (lx + nx).max(3);
-        for xi in start..rx {
-            cv.put(xi as f64, yi as f64, col, 1.0);
-        }
-    }
-
-    // Hot bright line at the base centre
-    let core_y = H as f64 * 0.88;
-    for xi in 10usize..70usize {
-        let xr = (xi as f64 - 40.0) / 30.0; // -1..1
-        let a = (1.0 - xr * xr).max(0.0).sqrt();
-        if a > 0.3 {
-            cv.put(xi as f64, core_y, fire[4], 1.0);
-            cv.put(xi as f64, core_y - 1.0, fire[5], a);
-        }
-    }
-
-    // ── 2. Cycling flame puffs – rise from base, fade and shrink ─────────────
+    // ── 1. Cycling flame puffs – rise from base, fade and shrink ─────────────
     // Using mo::flame: each puff born at base_y, rises by r * age, cools with age
     let draw_col = |cv: &mut Canvas,
                     cx_frac: f64, base_y_frac: f64, r: f64,
