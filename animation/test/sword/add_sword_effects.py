@@ -140,18 +140,19 @@ def process_animation(anim_name: str, slash_map: dict[int, tuple[int, float, int
 
 def main():
     # attack: ghép slash_sword ở frame 04 (peak), 05 (retract), 06 (wisp)
+    # Đặt tâm vệt chém ngay vùng vai/người để cung quét bao trọn lưỡi kiếm phía trước
     attack_map = {
-        4: (2, 1.35, 18, -10),
-        5: (4, 1.35, 22, -4),
-        6: (6, 1.35, 24, 2),
+        4: (2, 1.55, 28, -28),
+        5: (4, 1.55, 32, -18),
+        6: (6, 1.55, 34, -10),
     }
     process_animation("attack", attack_map, duration_ms=75)
 
     # leap_attack: ghép slash_sword ở frame 06, 07, 08
     leap_map = {
-        6: (2, 1.45, 20, -12),
-        7: (4, 1.45, 24, -4),
-        8: (6, 1.45, 26, 4),
+        6: (2, 1.65, 30, -32),
+        7: (4, 1.65, 34, -20),
+        8: (6, 1.65, 36, -8),
     }
     process_animation("leap_attack", leap_map, duration_ms=75)
 
