@@ -7,7 +7,7 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 ROOT_DIR = os.path.abspath(os.path.join(BASE_DIR, "..", "..", ".."))
 SRC_DIR = os.path.join(ROOT_DIR, "animation", "black", "sword")
 OUT_DIR = os.path.join(ROOT_DIR, "animation", "test", "sword")
-SLASH_SHEET = os.path.join(OUT_DIR, "slash_sword", "slash_sword.png")
+SLASH_SHEET = os.path.join(OUT_DIR, "slash_sword", "slash_sword_strip.png")
 
 
 def find_sword_hilt(img: Image.Image):
@@ -62,11 +62,12 @@ def add_second_hand(img: Image.Image, hilt: tuple[float, float], shoulder: tuple
 
 
 def load_slash_frames() -> list[Image.Image]:
-    """Đọc 8 frame trong suốt từ slash_sword.png (120x120 mỗi frame)."""
+    """Đọc 8 frame trong suốt từ slash_sword_strip.png (960x120, 8 frame × 120px)."""
     sheet = Image.open(SLASH_SHEET).convert("RGBA")
     w, h = sheet.size
-    n = w // h
-    return [sheet.crop((i * h, 0, (i + 1) * h, h)) for i in range(n)]
+    frame_w = h  # each frame is h×h (square)
+    n = w // frame_w
+    return [sheet.crop((i * frame_w, 0, (i + 1) * frame_w, h)) for i in range(n)]
 
 
 def save_transparent_gif(frames: list[Image.Image], out_path: str, duration_ms: int = 75):
@@ -142,20 +143,26 @@ def process_animation(anim_name: str, slash_map: dict[int, tuple[int, float, int
 
 
 def main():
-    # attack: ghép slash_sword ở frame 04 (peak), 05 (retract), 06 (wisp)
-    # Đặt tâm vệt chém ngay vùng vai/người để cung quét bao trọn lưỡi kiếm phía trước
+    # attack: slash frames ghép vào lúc kiếm chém ra phía trước
+    # Sword tip ở ~(343, 198) frame 4; hilt ~(253, 210)
+    # Slash pivot (cx=0.42, cy=0.48) × scale 1.2 × 120 = 144px → (60, 69)
+    # px = tip_x - pivot_x + extra_right_push
+    # ox = tip_x - (hilt_x - pivot_x) = 343 - (253-60) = 150... but pivot IS used as:
+    # px = int(hilt[0] - s_fr.width*0.42 + ox) = 253 - 60 + ox
+    # We want px + 60 ≈ 343 → px ≈ 283 → 193 + ox = 283 → ox = 90
+    # oy: py = 210 - 69 + oy; we want py + 69 ≈ 198 → py ≈ 129 → 141 + oy = 129 → oy = -12
     attack_map = {
-        4: (2, 1.55, 28, -28),
-        5: (4, 1.55, 32, -18),
-        6: (6, 1.55, 34, -10),
+        4: (2, 1.2, 90, -12),   # peak: slash bao quanh đầu lưỡi kiếm
+        5: (4, 1.2, 100, -5),   # retract: dịch phải thêm chút (kiếm đẩy ra)
+        6: (6, 1.2, 108,  2),   # wisp cuối
     }
     process_animation("attack", attack_map, duration_ms=75)
 
-    # leap_attack: ghép slash_sword ở frame 06, 07, 08
+    # leap_attack: kiếm vung từ trên xuống dưới
     leap_map = {
-        6: (2, 1.65, 30, -32),
-        7: (4, 1.65, 34, -20),
-        8: (6, 1.65, 36, -8),
+        6: (2, 1.2,  85, -18),
+        7: (4, 1.2,  95,  -8),
+        8: (6, 1.2, 105,   2),
     }
     process_animation("leap_attack", leap_map, duration_ms=75)
 
