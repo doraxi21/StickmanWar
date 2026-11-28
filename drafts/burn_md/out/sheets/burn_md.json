@@ -5,86 +5,86 @@
    "frame": {
     "x": 0,
     "y": 0,
-    "w": 80,
-    "h": 160
+    "w": 48,
+    "h": 80
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 80,
-    "h": 160
+    "w": 48,
+    "h": 80
    },
    "sourceSize": {
-    "w": 80,
-    "h": 160
+    "w": 48,
+    "h": 80
    },
    "duration": 83
   },
   {
    "filename": "burn_md 1",
    "frame": {
-    "x": 80,
+    "x": 48,
     "y": 0,
-    "w": 80,
-    "h": 160
+    "w": 48,
+    "h": 80
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 80,
-    "h": 160
+    "w": 48,
+    "h": 80
    },
    "sourceSize": {
-    "w": 80,
-    "h": 160
+    "w": 48,
+    "h": 80
    },
    "duration": 83
   },
   {
    "filename": "burn_md 2",
    "frame": {
-    "x": 160,
+    "x": 96,
     "y": 0,
-    "w": 80,
-    "h": 160
+    "w": 48,
+    "h": 80
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 80,
-    "h": 160
+    "w": 48,
+    "h": 80
    },
    "sourceSize": {
-    "w": 80,
-    "h": 160
+    "w": 48,
+    "h": 80
    },
    "duration": 83
   },
   {
    "filename": "burn_md 3",
    "frame": {
-    "x": 240,
+    "x": 144,
     "y": 0,
-    "w": 80,
-    "h": 160
+    "w": 48,
+    "h": 80
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 80,
-    "h": 160
+    "w": 48,
+    "h": 80
    },
    "sourceSize": {
-    "w": 80,
-    "h": 160
+    "w": 48,
+    "h": 80
    },
    "duration": 83
   },
@@ -92,87 +92,87 @@
    "filename": "burn_md 4",
    "frame": {
     "x": 0,
-    "y": 160,
-    "w": 80,
-    "h": 160
+    "y": 80,
+    "w": 48,
+    "h": 80
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 80,
-    "h": 160
+    "w": 48,
+    "h": 80
    },
    "sourceSize": {
-    "w": 80,
-    "h": 160
+    "w": 48,
+    "h": 80
    },
    "duration": 83
   },
   {
    "filename": "burn_md 5",
    "frame": {
-    "x": 80,
-    "y": 160,
-    "w": 80,
-    "h": 160
+    "x": 48,
+    "y": 80,
+    "w": 48,
+    "h": 80
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 80,
-    "h": 160
+    "w": 48,
+    "h": 80
    },
    "sourceSize": {
-    "w": 80,
-    "h": 160
+    "w": 48,
+    "h": 80
    },
    "duration": 83
   },
   {
    "filename": "burn_md 6",
    "frame": {
-    "x": 160,
-    "y": 160,
-    "w": 80,
-    "h": 160
+    "x": 96,
+    "y": 80,
+    "w": 48,
+    "h": 80
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 80,
-    "h": 160
+    "w": 48,
+    "h": 80
    },
    "sourceSize": {
-    "w": 80,
-    "h": 160
+    "w": 48,
+    "h": 80
    },
    "duration": 83
   },
   {
    "filename": "burn_md 7",
    "frame": {
-    "x": 240,
-    "y": 160,
-    "w": 80,
-    "h": 160
+    "x": 144,
+    "y": 80,
+    "w": 48,
+    "h": 80
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 80,
-    "h": 160
+    "w": 48,
+    "h": 80
    },
    "sourceSize": {
-    "w": 80,
-    "h": 160
+    "w": 48,
+    "h": 80
    },
    "duration": 83
   }
@@ -183,8 +183,8 @@
   "image": "burn_md.png",
   "format": "RGBA8888",
   "size": {
-   "w": 320,
-   "h": 320
+   "w": 192,
+   "h": 160
   },
   "scale": "1",
   "frameTags": [
@@ -203,12 +203,12 @@
    "frames": 8,
    "rows": 1,
    "frameSize": [
-    80,
-    160
+    48,
+    80
    ],
    "pivot": [
-    40,
-    80
+    24,
+    40
    ],
    "columns": 4,
    "blend_light": "add",
@@ -218,8 +218,8 @@
    "facing": "east",
    "mirror": true,
    "mirror_pivot": [
-    40,
-    80
+    24,
+    40
    ],
    "glow": "medium",
    "clarity": "clear",
