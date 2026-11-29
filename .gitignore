@@ -7,3 +7,10 @@ __pycache__/
 drafts/**/out/
 output/
 dist/
+
+# Generated media for the gold mine object
+drafts/gold_mine/raw/
+drafts/gold_mine/master/
+drafts/gold_mine/frames/
+drafts/gold_mine/finish/
+drafts/gold_mine/takes/

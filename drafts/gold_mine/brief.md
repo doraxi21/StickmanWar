@@ -27,7 +27,7 @@
 - Cell 96x64; pivot (48, 56); no pixel on any cell edge; at least 4 px margin.
 - Pixel finish: shared palette, binary alpha, no dither; readable at 1x and 4x nearest.
 - Base and glint share the same silhouette; only the glint pixels differ.
-- Art source: host_image (this agent's image tool), recorded in provenance. No other object's size, palette, timing or notes are reused.
+- Art source: dreamina-canvas (GPT Image 2.5 Flare) after host_image failed on insufficient OpenCode credits; recorded in provenance. No other object's size, palette, timing or notes are reused.
 
 ## Research and references
 
