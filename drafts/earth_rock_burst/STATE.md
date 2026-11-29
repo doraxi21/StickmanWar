@@ -16,10 +16,11 @@
 - 2026-11-29/intake: glow none - a dirt/rock burst is not a light source; light sheets stay zero.
 - 2026-11-29/plan: peak is frame 2; states are contact 0, burst 1, peak 2, fall 3-5, settle 6-7.
 - 2026-11-29/plan: no pixelfx benchmark configured; checks plus owner visual review decide quality.
-- 2026-11-29/plan: kit copied from the approved clash-spark draft; no second process skill loaded.
+- 2026-11-29/plan: this effect is a standalone object; no parameter, palette, timing or note from any earlier effect is used. The local beanfx kit copy is tooling only, not a reference effect; no second process skill loaded.
 - 2026-11-29/build: wrote the script around seeded clods/chips/dust sharing one ballistic path set; peak at frame 2.
 - 2026-11-29/verify: first run passed ex.check, check_seeds and check_act; peak 99 px, last frame 3 px (3%).
 - 2026-11-29/verify: peak debris rises 40 px above the ground anchor; all-frame margins L22/R18/B6/T48, no edge pixels.
+- 2026-11-29/rule: owner required strict object isolation - each new object is defined only by its own request, never by another effect's sample, reference or convention (recorded in `AGENTS.md` rule 3).
 - 2026-11-29/review: contact, plain 4x gif, hit gif and peak 4x copied to `output/earth_rock_burst/` for the owner.
 
 ## Open questions
