@@ -1,5 +1,6 @@
 import os
 import glob
+import math
 import numpy as np
 from PIL import Image, ImageDraw
 
@@ -21,43 +22,51 @@ def find_sword_hilt(img: Image.Image):
     return float(np.mean(xs)), float(np.mean(ys))
 
 
-def find_shoulder(img: Image.Image):
-    """Ước lượng vị trí vai từ phần đầu (vùng đen trên cùng)."""
+def find_shoulder(img: Image.Image, hilt: tuple[float, float] | None = None):
+    """Ước lượng vai. Fallback theo hilt cho các pose nhảy/cúi."""
     arr = np.array(img)
     alpha = arr[:, :, 3] > 20
-    # Pixel đen của stickman (R<30, G<30, B<30)
     black_mask = alpha & (arr[:, :, 0] < 30) & (arr[:, :, 1] < 30) & (arr[:, :, 2] < 30)
     ys, xs = np.where(black_mask)
     if len(xs) == 0:
         return None
     top_y = float(np.min(ys))
-    # Đầu cao khoảng ~34px, vai nằm dưới đỉnh đầu khoảng ~42px
     shoulder_y = top_y + 42.0
-    # Lấy trung bình X của các pixel đen quanh vùng vai
     band = black_mask & (np.arange(arr.shape[0])[:, None] >= shoulder_y - 4) & (
         np.arange(arr.shape[0])[:, None] <= shoulder_y + 4
     )
     bys, bxs = np.where(band)
-    if len(bxs) == 0:
-        return float(np.mean(xs)), shoulder_y
-    return float(np.mean(bxs)), shoulder_y
+    sx = float(np.mean(bxs)) if len(bxs) else float(np.mean(xs))
+    shoulder = (sx, shoulder_y)
+
+    if hilt is not None:
+        dist = math.hypot(shoulder[0] - hilt[0], shoulder[1] - hilt[1])
+        if dist < 25.0 or shoulder[1] > hilt[1] + 10.0:
+            # top_y + 42 hỏng khi nhân vật nhảy/cúi: kéo vai về phía thân từ hilt.
+            target_x, target_y = hilt[0] - 38.0, hilt[1] - 28.0
+            yy, xx = np.indices(arr.shape[:2])
+            radius = np.hypot(xx - hilt[0], yy - hilt[1])
+            candidates = black_mask & (radius >= 20.0) & (radius <= 75.0)
+            if candidates.any():
+                score = np.hypot(xx[candidates] - target_x, yy[candidates] - target_y)
+                idx = int(np.argmin(score))
+                shoulder = (float(xx[candidates][idx]), float(yy[candidates][idx]))
+    return shoulder
 
 
 def add_second_hand(img: Image.Image, hilt: tuple[float, float], shoulder: tuple[float, float]) -> Image.Image:
-    """Vẽ thêm cánh tay thứ 2 từ vai tới chuôi kiếm để tạo dáng cầm kiếm 2 tay."""
+    """Vẽ cánh tay thứ 2, kết thúc lệch nhẹ sau hilt để hai tay không trùng nét."""
     out = img.copy()
     draw = ImageDraw.Draw(out)
     sx, sy = shoulder
     hx, hy = hilt
-    # Khuỷu tay hơi gập xuống/ra trước một chút để không trùng hoàn toàn với tay chính
-    mx = (sx + hx) * 0.5 - 4.0
-    my = (sy + hy) * 0.5 + 8.0
-    # Vẽ tay đen (độ dày ~7px khớp với stickman 400x400)
-    draw.line([(sx, sy), (mx, my), (hx, hy)], fill=(0, 0, 0, 255), width=7, joint="curve")
-    # Bo tròn khớp khuỷu tay và bàn tay
+    ex, ey = hx - 3.0, hy + 3.0
+    mx = (sx + ex) * 0.5 - 8.0
+    my = (sy + ey) * 0.5 + 12.0
+    draw.line([(sx, sy), (mx, my), (ex, ey)], fill=(0, 0, 0, 255), width=7, joint="curve")
     r = 3.5
     draw.ellipse([mx - r, my - r, mx + r, my + r], fill=(0, 0, 0, 255))
-    draw.ellipse([hx - r, hy - r, hx + r, hy + r], fill=(0, 0, 0, 255))
+    draw.ellipse([ex - r, ey - r, ex + r, ey + r], fill=(0, 0, 0, 255))
     return out
 
 
@@ -75,7 +84,6 @@ def save_transparent_gif(frames: list[Image.Image], out_path: str, duration_ms: 
     pal_frames = []
     for fr in frames:
         rgba = fr.convert("RGBA")
-        # Chuyển sang palette có 1 màu làm transparent
         alpha = rgba.getchannel("A")
         p_img = rgba.convert("RGB").convert("P", palette=Image.Palette.ADAPTIVE, colors=255)
         mask = Image.eval(alpha, lambda a: 255 if a <= 128 else 0)
@@ -94,22 +102,59 @@ def save_transparent_gif(frames: list[Image.Image], out_path: str, duration_ms: 
     )
 
 
-def process_animation(anim_name: str, slash_map: dict[int, tuple[int, float, int, int]], duration_ms: int = 75):
-    src_anim = os.path.join(SRC_DIR, anim_name)
-    out_anim = os.path.join(OUT_DIR, anim_name)
+def clamp_placement(
+    hilt: tuple[float, float],
+    slash_img: Image.Image,
+    canvas_w: int,
+    canvas_h: int,
+    ox: int,
+    oy: int,
+    margin: int = 2,
+) -> tuple[int, int]:
+    """Giữ toàn bộ vệt chém trong khung frame, lùi effect khi đầu kiếm quá sát lề."""
+    arr = np.array(slash_img)
+    ys, xs = np.where(arr[:, :, 3] > 20)
+    px = int(round(hilt[0] - slash_img.width * 0.42 + ox))
+    py = int(round(hilt[1] - slash_img.height * 0.48 + oy))
+    if len(xs) == 0 or len(ys) == 0:
+        return px, py
+    px = max(margin - int(xs.min()), min(px, canvas_w - 1 - margin - int(xs.max())))
+    py = max(margin - int(ys.min()), min(py, canvas_h - 1 - margin - int(ys.max())))
+    return px, py
+
+
+def process_animation(
+    anim_name: str,
+    slash_map: dict[int, tuple[int, float, int, int]],
+    duration_ms: int = 75,
+    src_dir: str = SRC_DIR,
+    out_dir: str = OUT_DIR,
+    slash_frames: list[Image.Image] | None = None,
+):
+    src_anim = os.path.join(src_dir, anim_name)
+    out_anim = os.path.join(out_dir, anim_name)
     os.makedirs(out_anim, exist_ok=True)
 
-    slash_frames = load_slash_frames()
+    if slash_frames is None:
+        slash_frames = load_slash_frames()
     frame_paths = sorted(glob.glob(os.path.join(src_anim, f"{anim_name}_*.png")))
     frame_paths = [p for p in frame_paths if not p.endswith("_sheet.png")]
 
     out_frames = []
     for idx, fpath in enumerate(frame_paths):
         img = Image.open(fpath).convert("RGBA")
+        original = img.copy()
         hilt = find_sword_hilt(img)
-        shoulder = find_shoulder(img)
+        shoulder = find_shoulder(img, hilt)
         if hilt is not None and shoulder is not None:
             img = add_second_hand(img, hilt, shoulder)
+            # Tay mới chỉ được phủ lên nền/đường đen cũ; giữ nguyên vàng, lưỡi kiếm, phụ tùng.
+            src_arr = np.array(original)
+            hand_arr = np.array(img)
+            dark = (src_arr[:, :, 3] > 20) & (src_arr[:, :, 0] < 30) & (src_arr[:, :, 1] < 30) & (src_arr[:, :, 2] < 30)
+            colored = (src_arr[:, :, 3] > 20) & ~dark
+            hand_arr[colored] = src_arr[colored]
+            img = Image.fromarray(hand_arr, "RGBA")
 
         if idx in slash_map and hilt is not None:
             s_idx, scale, ox, oy = slash_map[idx]
@@ -118,14 +163,10 @@ def process_animation(anim_name: str, slash_map: dict[int, tuple[int, float, int
                 if scale != 1.0:
                     nw, nh = int(s_fr.width * scale), int(s_fr.height * scale)
                     s_fr = s_fr.resize((nw, nh), Image.Resampling.LANCZOS)
-                # Đặt tâm vệt chém: căn vào chuôi kiếm (hilt), offset thêm ox/oy
-                # Pivot của crescent trong sheet ~ (cx=0.42, cy=0.48) của frame 120px
-                px = int(hilt[0] - s_fr.width * 0.42 + ox)
-                py = int(hilt[1] - s_fr.height * 0.48 + oy)
+                px, py = clamp_placement(hilt, s_fr, img.width, img.height, ox, oy)
                 # Composite slash BEHIND character (draw underneath, then paste char on top)
                 bg = Image.new("RGBA", img.size, (0, 0, 0, 0))
                 bg.paste(s_fr, (px, py), s_fr)
-                # Merge: slash on bottom, character on top
                 img = Image.alpha_composite(bg, img)
 
         img.save(os.path.join(out_anim, os.path.basename(fpath)))
@@ -139,30 +180,25 @@ def process_animation(anim_name: str, slash_map: dict[int, tuple[int, float, int
         sheet.save(os.path.join(out_anim, f"{anim_name}_sheet.png"))
         save_transparent_gif(out_frames, os.path.join(out_anim, f"{anim_name}.gif"), duration_ms)
 
-    print(f"Processed {anim_name}: {len(out_frames)} frames (2-hand + transparent) -> {out_anim}")
+    print(f"Processed {anim_name}: {len(out_frames)} frames (2-hand + clamped effect) -> {out_anim}")
 
 
 def main():
-    # attack: slash frames ghép vào lúc kiếm chém ra phía trước
-    # Sword tip ở ~(343, 198) frame 4; hilt ~(253, 210)
-    # Slash pivot (cx=0.42, cy=0.48) × scale 1.2 × 120 = 144px → (60, 69)
-    # px = tip_x - pivot_x + extra_right_push
-    # ox = tip_x - (hilt_x - pivot_x) = 343 - (253-60) = 150... but pivot IS used as:
-    # px = int(hilt[0] - s_fr.width*0.42 + ox) = 253 - 60 + ox
-    # We want px + 60 ≈ 343 → px ≈ 283 → 193 + ox = 283 → ox = 90
-    # oy: py = 210 - 69 + oy; we want py + 69 ≈ 198 → py ≈ 129 → 141 + oy = 129 → oy = -12
+    # attack: slash frames ghép vào lúc kiếm chém ra phía trước.
+    # Pivot của crescent ~ (0.42, 0.48); ox/oy căn theo đầu lưỡi kiếm,
+    # clamp_placement lùi effect lại nếu bbox vượt quá 398px.
     attack_map = {
-        4: (2, 1.2, 90, -12),   # peak: slash bao quanh đầu lưỡi kiếm
-        5: (4, 1.2, 100, -5),   # retract: dịch phải thêm chút (kiếm đẩy ra)
-        6: (6, 1.2, 108,  2),   # wisp cuối
+        4: (2, 1.2, 90, -12),
+        5: (4, 1.2, 100, -5),
+        6: (6, 1.2, 108, 2),
     }
     process_animation("attack", attack_map, duration_ms=75)
 
-    # leap_attack: kiếm vung từ trên xuống dưới
+    # leap_attack: kiếm vung từ trên xuống dưới, đầu kiếm sát lề phải hơn.
     leap_map = {
-        6: (2, 1.2,  85, -18),
-        7: (4, 1.2,  95,  -8),
-        8: (6, 1.2, 105,   2),
+        6: (2, 1.2, 85, -18),
+        7: (4, 1.2, 95, -8),
+        8: (6, 1.2, 105, 2),
     }
     process_animation("leap_attack", leap_map, duration_ms=75)
 
