@@ -180,14 +180,15 @@ def build():
     pfx.gif(finals, out / "preview.gif", FPS, scale=4)
     pfx.contact(out / "contact.png", finals, FPS)
 
-    act = ex.act(hits=[ex.hit(0, FPS, freeze=0.05, shake=1, weight="light", dir=0)])
+    hits = [ex.hit(0, FPS, freeze=0.05, shake=1, weight="light", dir=0)]
+    act = ex.act(hits=hits)
+    pfx.gif(ex.hitstop(finals, hits, FPS), out / "hit.gif", FPS, scale=4)
     meta = fc.check(fc.meta("side", W, H, PIVOT))
     bad = ex.check(cols, lights, loop=False, src=__file__)
     bad += ex.check_seeds(lambda f, sd: render(f, sd)[0], FRAMES)
     bad += ex.check_act(act, FRAMES, FPS)
     ex.write(out, NAME, finals, FPS, PIVOT, loop=False, light=lights, color=cols,
-             states=STATES, hits=[ex.hit(0, FPS, freeze=0.05, shake=1, weight="light", dir=0)],
-             extra=meta)
+             states=STATES, hits=hits, extra=meta)
 
     m = metrics(cols, lights)
     print(f"{NAME}: {W}x{H}, {FRAMES} frames @ {FPS} fps -> {out}")

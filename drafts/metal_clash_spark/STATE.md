@@ -4,9 +4,9 @@
 
 - Name: metal_clash_spark
 - Brief: `drafts/metal_clash_spark/brief.md`
-- Phase: verify
+- Phase: review
 - Owner request: shared metal-on-metal clash spark effect, first of the common VFX set; no unit bound.
-- Last tracked commit: 91a42f5
+- Last tracked commit: 9b0b850
 - Script: `drafts/metal_clash_spark/metal_clash_spark.py`
 
 ## Decisions
@@ -22,12 +22,13 @@
 - 2026-11-29/build: break-down frames use deterministic scaled/dithered peak maps and seeded ember positions; no unseeded choice.
 - 2026-11-29/verify: contact frame is a solid scaled peak; dissolve keeps only 10 seeded pixels so checker stays under the 4% POP limit.
 - 2026-11-29/verify: all beanfx kit tests passed (gate, facing, derive, export, ref, light, impact, kit, workflow, runtime).
-- 2026-11-29/verify: no generic abstraction added; the draft reuses `kit/fxkit.py`, `fxlib.py`, `light.py`, `derive.py`, `pfx.py`, `export.py`, `facing.py`.
+- 2026-11-29/review: hit GIF generated with `ex.hitstop` alongside the plain 4x gif; preview files copied to `output/metal_clash_spark/` for review only.
+- 2026-11-29/review: no generic abstraction added; the draft reuses `kit/fxkit.py`, `fxlib.py`, `light.py`, `derive.py`, `pfx.py`, `export.py`, `facing.py`.
 
 ## Open questions
 
-- Owner visual verdict on `out/peak_1x.png`, `out/peak_4x.png`, `out/strip.png` and `out/preview.gif`; pending (review phase).
-- Cover is 0.033, below the 0.05 clarify minimum in the brief; this is a known open failure, not yet resolved.
+- Owner visual verdict on the contact sheet, 4x gif, hit gif and peak 4x; pending.
+- Cover is 0.033, below the 0.05 clarify minimum in the brief; owner review will decide whether to accept or ask for a denser glow.
 
 ## Timeline
 
@@ -69,7 +70,7 @@
 - plan: passed
 - build: passed
 - verify: passed with cover below the stated clarity range (owner review will decide)
-- review: pending
+- review: pending owner visual verdict
 - export: pending
 - retro: pending
 
@@ -86,7 +87,7 @@
 
 ## Next step
 
-- Read `references/review.md`, show the peak strip and gif to the owner, and collect the visual verdict.
+- Collect the owner's visual verdict. If approved, apply the export metadata to `docs/EFFECTS.md` and the common VFX path; if not, make one change per comment and rerun the checks.
 
 ## Lessons
 

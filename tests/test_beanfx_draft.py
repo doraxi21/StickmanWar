@@ -24,6 +24,8 @@ class BeanfxDraftTest(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("checks: ok", result.stdout)
+        for name in ("contact.png", "preview.gif", "hit.gif", "peak_4x.png", "metal_clash_spark.json"):
+            self.assertTrue((DRAFT / "out" / name).exists(), f"thiếu {name}")
 
     def test_frames_and_metadata_contract(self):
         mod = load_draft()

@@ -5,3 +5,5 @@ __pycache__/
 
 # Generated effect review artifacts
 drafts/**/out/
+output/
+dist/
