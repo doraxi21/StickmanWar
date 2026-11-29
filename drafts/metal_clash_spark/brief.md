@@ -22,9 +22,10 @@
 
 | state | frames | description |
 |---|---|---|
-| contact/peak | 0-1 | tight flash and the first fan of hot streaks |
-| spread | 2-3 | streaks reach full length, a few fork |
-| dissolve | 4-5 | embers cool and dim, last frame keeps <= 5% of peak pixels |
+| contact | 0 | tight flash and the first fan of hot streaks |
+| peak | 1 | full branching fan, white-hot orange core |
+| spread | 2 | streaks reach full length, a few fork |
+| dissolve | 3-5 | embers cool and dim, last frame keeps <= 5% of peak pixels |
 
 ## Act
 

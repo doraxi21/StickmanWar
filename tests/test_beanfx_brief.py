@@ -22,6 +22,9 @@ class BeanfxBriefTest(unittest.TestCase):
         state = (DRAFT / "STATE.md").read_text(encoding="utf-8")
         self.assertIsNotNone(re.search(r"- Phase: (intake|plan|build|verify|review|export|retro|done)", state))
         self.assertIn("- intake: passed", state)
+        for token in ("## Timeline", "| 1 | 0.083 | peak |", "## Act", "frame 0, weight light",
+                      "Pivot: (48, 48)", "- plan: passed"):
+            self.assertIn(token, state, f"STATE thiếu {token}")
 
 
 if __name__ == "__main__":
