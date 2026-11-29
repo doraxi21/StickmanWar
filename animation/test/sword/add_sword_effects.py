@@ -54,8 +54,8 @@ def find_shoulder(img: Image.Image, hilt: tuple[float, float] | None = None):
     return shoulder
 
 
-def add_second_hand(img: Image.Image, hilt: tuple[float, float], shoulder: tuple[float, float]) -> Image.Image:
-    """Vẽ cánh tay thứ 2, kết thúc lệch nhẹ sau hilt để hai tay không trùng nét."""
+def add_legacy_second_hand(img: Image.Image, hilt: tuple[float, float], shoulder: tuple[float, float]) -> Image.Image:
+    """Nét tay cũ, chỉ dùng cho leap_attack (đã duyệt)."""
     out = img.copy()
     draw = ImageDraw.Draw(out)
     sx, sy = shoulder
@@ -67,6 +67,48 @@ def add_second_hand(img: Image.Image, hilt: tuple[float, float], shoulder: tuple
     r = 3.5
     draw.ellipse([mx - r, my - r, mx + r, my + r], fill=(0, 0, 0, 255))
     draw.ellipse([ex - r, ey - r, ex + r, ey + r], fill=(0, 0, 0, 255))
+    return out
+
+
+def draw_two_arm_region(
+    img: Image.Image,
+    hilt: tuple[float, float],
+    shoulder: tuple[float, float],
+    width: float = 9.0,
+    elbow: float = 0.45,
+) -> Image.Image:
+    """Miền hai tay cho attack: biên trên một đoạn, biên dưới gập tại khủy.
+
+    Trục u đi từ vai tới hilt (world y-up); v là pháp tuyến ảnh, dương ở dưới
+    miền tay. Hai biên hội tụ về hilt, khủy nằm ở elbow*L. Góc của kiếm chính
+    là hướng u, nên sau này chỉ cần xoay u/v theo góc mới.
+    """
+    out = img.copy()
+    draw = ImageDraw.Draw(out)
+    sx, sy = shoulder
+    hx, hy = hilt
+    ux, uy = hx - sx, hy - sy
+    length = math.hypot(ux, uy)
+    if length < 1.0:
+        return out
+    vx, vy = -uy / length, ux / length
+
+    def at(t: float, v: float) -> tuple[float, float]:
+        return (sx + ux * t + vx * v, sy + uy * t + vy * v)
+
+    steps = 14
+    upper = [at(t, -width * (1.0 - t)) for t in np.linspace(0.0, 1.0, steps)]
+    lower = []
+    for t in np.linspace(0.0, 1.0, steps):
+        if t <= elbow:
+            v = width * (1.0 - 0.35 * t / elbow)
+        else:
+            v = width * 0.65 * (1.0 - t) / (1.0 - elbow)
+        lower.append(at(t, v))
+    draw.polygon(upper + lower[::-1], fill=(0, 0, 0, 255))
+    kx, ky = at(elbow, width * 0.65)
+    r = 3.0
+    draw.ellipse([kx - r, ky - r, kx + r, ky + r], fill=(0, 0, 0, 255))
     return out
 
 
@@ -130,6 +172,7 @@ def process_animation(
     src_dir: str = SRC_DIR,
     out_dir: str = OUT_DIR,
     slash_frames: list[Image.Image] | None = None,
+    arm_style: str = "legacy",
 ):
     src_anim = os.path.join(src_dir, anim_name)
     out_anim = os.path.join(out_dir, anim_name)
@@ -147,7 +190,10 @@ def process_animation(
         hilt = find_sword_hilt(img)
         shoulder = find_shoulder(img, hilt)
         if hilt is not None and shoulder is not None:
-            img = add_second_hand(img, hilt, shoulder)
+            if arm_style == "region":
+                img = draw_two_arm_region(img, hilt, shoulder)
+            else:
+                img = add_legacy_second_hand(img, hilt, shoulder)
             # Tay mới chỉ được phủ lên nền/đường đen cũ; giữ nguyên vàng, lưỡi kiếm, phụ tùng.
             src_arr = np.array(original)
             hand_arr = np.array(img)
@@ -192,7 +238,7 @@ def main():
         5: (4, 1.2, 100, -5),
         6: (6, 1.2, 108, 2),
     }
-    process_animation("attack", attack_map, duration_ms=75)
+    process_animation("attack", attack_map, duration_ms=75, arm_style="region")
 
     # leap_attack: kiếm vung từ trên xuống dưới, đầu kiếm sát lề phải hơn.
     leap_map = {

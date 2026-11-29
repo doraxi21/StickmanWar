@@ -33,8 +33,12 @@ class SwordEffectsTest(unittest.TestCase):
         cls.out = Path(cls.tmp.name)
         src = str(ROOT / "animation" / "black" / "sword")
         frames = fx.load_slash_frames()
+        styles = {"attack": "region", "leap_attack": "legacy"}
         for name, mapping in MAPS.items():
-            fx.process_animation(name, mapping, src_dir=src, out_dir=str(cls.out), slash_frames=frames)
+            fx.process_animation(
+                name, mapping, src_dir=src, out_dir=str(cls.out),
+                slash_frames=frames, arm_style=styles[name],
+            )
 
     @classmethod
     def tearDownClass(cls):
@@ -73,6 +77,26 @@ class SwordEffectsTest(unittest.TestCase):
                 after = load(path)
                 new_dark = ((before[:, :, 3] <= 20) & (after[:, :, 3] > 20) & (after[:, :, 0] < 30) & (after[:, :, 1] < 30) & (after[:, :, 2] < 30))
                 self.assertGreater(int(new_dark.sum()), 0, f"{path.name}: tay thứ 2 không hiện")
+
+    def test_attack_arm_region_has_two_edges(self):
+        src_root = ROOT / "animation" / "black" / "sword"
+        for idx in range(10):
+            path = self.out / "attack" / f"attack_{idx:02d}.png"
+            before = load(src_root / "attack" / path.name)
+            after = load(path)
+            hilt = fx.find_sword_hilt(Image.open(src_root / "attack" / path.name).convert("RGBA"))
+            shoulder = fx.find_shoulder(Image.open(src_root / "attack" / path.name).convert("RGBA"), hilt)
+            self.assertIsNotNone(hilt)
+            self.assertIsNotNone(shoulder)
+            ux, uy = hilt[0] - shoulder[0], hilt[1] - shoulder[1]
+            length = (ux * ux + uy * uy) ** 0.5
+            vx, vy = -uy / length, ux / length
+            for side in (-4.0, 4.0):
+                x = int(round(shoulder[0] + ux * 0.25 + vx * side))
+                y = int(round(shoulder[1] + uy * 0.25 + vy * side))
+                px = after[y, x]
+                self.assertLess(px[0], 30, f"{path.name}: thiếu biên tay tại {side}")
+                self.assertGreater(px[3], 20, f"{path.name}: biên tay trong suốt tại {side}")
 
 
 if __name__ == "__main__":
