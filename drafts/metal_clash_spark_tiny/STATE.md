@@ -19,6 +19,7 @@
 - 2026-11-29/verify: first light pass read too dim (mean 0.032); raised the small ember glow on frames 3-5, not the streak count.
 - 2026-11-29/verify: all beanfx kit checks and the draft's ex.check / check_seeds / check_act pass.
 - 2026-11-29/review: contact, plain 4x gif, hit gif and peak 4x copied to `output/metal_clash_spark_tiny/` for the owner.
+- 2026-11-29/review: owner said draft 2 reads better than draft 1 but asked for a draft 3 with only scattered white-yellow flecks and no centre core; draft 2 stays as the comparison.
 
 ## Open questions
 
