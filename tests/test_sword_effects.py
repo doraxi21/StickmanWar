@@ -1,5 +1,7 @@
 import importlib.util
+import math
 import os
+import pathlib
 import tempfile
 import unittest
 from pathlib import Path
@@ -78,25 +80,41 @@ class SwordEffectsTest(unittest.TestCase):
                 new_dark = ((before[:, :, 3] <= 20) & (after[:, :, 3] > 20) & (after[:, :, 0] < 30) & (after[:, :, 1] < 30) & (after[:, :, 2] < 30))
                 self.assertGreater(int(new_dark.sum()), 0, f"{path.name}: tay thứ 2 không hiện")
 
-    def test_attack_arm_region_has_two_edges(self):
+    def test_attack_body_parts_are_detected(self):
         src_root = ROOT / "animation" / "black" / "sword"
         for idx in range(10):
-            path = self.out / "attack" / f"attack_{idx:02d}.png"
-            before = load(src_root / "attack" / path.name)
-            after = load(path)
-            hilt = fx.find_sword_hilt(Image.open(src_root / "attack" / path.name).convert("RGBA"))
-            shoulder = fx.find_shoulder(Image.open(src_root / "attack" / path.name).convert("RGBA"), hilt)
-            self.assertIsNotNone(hilt)
-            self.assertIsNotNone(shoulder)
-            ux, uy = hilt[0] - shoulder[0], hilt[1] - shoulder[1]
-            length = (ux * ux + uy * uy) ** 0.5
-            vx, vy = -uy / length, ux / length
-            for side in (-4.0, 4.0):
-                x = int(round(shoulder[0] + ux * 0.25 + vx * side))
-                y = int(round(shoulder[1] + uy * 0.25 + vy * side))
-                px = after[y, x]
-                self.assertLess(px[0], 30, f"{path.name}: thiếu biên tay tại {side}")
-                self.assertGreater(px[3], 20, f"{path.name}: biên tay trong suốt tại {side}")
+            name = f"attack_{idx:02d}.png"
+            img = Image.open(src_root / "attack" / name).convert("RGBA")
+            parts = fx.find_body_parts(img)
+            self.assertIsNotNone(parts, name)
+            self.assertIsNotNone(parts["hilt"], name)
+            self.assertIsNotNone(parts["sword_tip"], name)
+            self.assertLess(math.hypot(parts["shoulder"][0] - parts["head"][0],
+                                       parts["shoulder"][1] - parts["head"][1]), 30, name)
+            self.assertGreater(parts["hip"][1], parts["shoulder"][1], name)
+            self.assertGreaterEqual(len(parts["feet"]), 2, name)
+
+    def test_attack_second_arm_is_bent(self):
+        src_root = ROOT / "animation" / "black" / "sword"
+        with tempfile.TemporaryDirectory() as arm_dir:
+            fx.process_animation("attack", {}, src_dir=str(src_root), out_dir=arm_dir,
+                                 slash_frames=fx.load_slash_frames(), arm_style="region")
+            for idx in range(10):
+                name = f"attack_{idx:02d}.png"
+                img = Image.open(src_root / "attack" / name).convert("RGBA")
+                parts = fx.find_body_parts(img)
+                before = load(src_root / "attack" / name)
+                after = load(pathlib.Path(arm_dir) / "attack" / name)
+                new_dark = ((before[:, :, 3] <= 20) & (after[:, :, 3] > 20)
+                            & (after[:, :, 0] < 30) & (after[:, :, 1] < 30) & (after[:, :, 2] < 30))
+                ys, xs = np.where(new_dark)
+                self.assertGreater(len(xs), 20, f"{name}: tay thứ 2 không hiện")
+                sx, sy = parts["shoulder"]
+                hx, hy = parts["hilt"]
+                length = math.hypot(hx - sx, hy - sy)
+                off = np.abs((hx - sx) * (ys - sy) - (hy - sy) * (xs - sx)) / length
+                self.assertGreater(float(off.max()), 8.0, f"{name}: tay không gập khúc")
+                self.assertLess(float(off.max()), 40.0, f"{name}: tay bị đẩy quá xa kiếm")
 
 
 if __name__ == "__main__":

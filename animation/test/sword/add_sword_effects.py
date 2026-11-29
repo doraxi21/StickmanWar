@@ -3,6 +3,7 @@ import glob
 import math
 import numpy as np
 from PIL import Image, ImageDraw
+from scipy import ndimage as ndi
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 ROOT_DIR = os.path.abspath(os.path.join(BASE_DIR, "..", "..", ".."))
@@ -54,6 +55,165 @@ def find_shoulder(img: Image.Image, hilt: tuple[float, float] | None = None):
     return shoulder
 
 
+def _thin(mask: np.ndarray) -> np.ndarray:
+    """Zhang-Suen thinning: rút khối đen xuống xương 1px để tìm khớp nối."""
+    img = mask.astype(np.uint8).copy()
+    for _ in range(200):
+        changed = False
+        for step in (0, 1):
+            p = np.pad(img, 1)
+            q = [p[:-2, 1:-1], p[:-2, 2:], p[1:-1, 2:], p[2:, 2:],
+                 p[2:, 1:-1], p[2:, :-2], p[1:-1, :-2], p[:-2, :-2]]
+            b = sum(q)
+            a = sum(((q[i] == 0) & (q[(i + 1) % 8] == 1)).astype(np.uint8) for i in range(8))
+            if step == 0:
+                c = (img == 1) & (b >= 2) & (b <= 6) & (a == 1) & (q[0] * q[2] * q[4] == 0) & (q[2] * q[4] * q[6] == 0)
+            else:
+                c = (img == 1) & (b >= 2) & (b <= 6) & (a == 1) & (q[0] * q[2] * q[6] == 0) & (q[0] * q[4] * q[6] == 0)
+            if c.any():
+                img[c] = 0
+                changed = True
+        if not changed:
+            break
+    return img.astype(bool)
+
+
+def _cluster(points: list[tuple[float, float]], radius: float = 12.0) -> list[tuple[float, float]]:
+    """Gom pixel khớp nối gần nhau thành một tâm khớp."""
+    clusters: list[list[float]] = []
+    for x, y in points:
+        for c in clusters:
+            if (x - c[0]) ** 2 + (y - c[1]) ** 2 <= radius ** 2:
+                c[0] = (c[0] * c[2] + x) / (c[2] + 1)
+                c[1] = (c[1] * c[2] + y) / (c[2] + 1)
+                c[2] += 1
+                break
+        else:
+            clusters.append([float(x), float(y), 1.0])
+    return [(c[0], c[1]) for c in clusters]
+
+
+def find_body_parts(img: Image.Image) -> dict | None:
+    """Đọc cấu trúc stickman: 1 đầu, 1 thân, 2 chân, 1 tay cầm kiếm.
+
+    Trả về các khớp thật lấy từ xương ảnh thay vì heuristic top_y + 42.
+    """
+    arr = np.array(img)
+    alpha = arr[:, :, 3] > 20
+    mask = alpha & (arr[:, :, 0] < 40) & (arr[:, :, 1] < 40) & (arr[:, :, 2] < 40)
+    if not mask.any():
+        return None
+
+    skeleton = _thin(mask)
+    neighbours = ndi.convolve(skeleton.astype(int), np.ones((3, 3), int), mode="constant") - skeleton.astype(int)
+    end_y, end_x = np.where(skeleton & (neighbours == 1))
+    joint_y, joint_x = np.where(skeleton & (neighbours >= 3))
+    ends = [(float(x), float(y)) for x, y in zip(end_x, end_y)]
+    joints = _cluster([(float(x), float(y)) for x, y in zip(joint_x, joint_y)])
+
+    dist_map = ndi.distance_transform_edt(mask)
+    head_y, head_x = np.unravel_index(int(np.argmax(dist_map)), dist_map.shape)
+    head = (float(head_x), float(head_y))
+    hilt = find_sword_hilt(img)
+
+    near_head = [j for j in joints if math.hypot(j[0] - head[0], j[1] - head[1]) >= 4.0]
+    shoulder = min(near_head, key=lambda j: math.hypot(j[0] - head[0], j[1] - head[1])) if near_head else head
+    below = [j for j in joints if j[1] > shoulder[1] + 10.0]
+    hip = min(below, key=lambda j: math.hypot(j[0] - shoulder[0], j[1] - shoulder[1])) if below else shoulder
+    feet = [p for p in ends if p[1] > hip[1] + 40.0]
+    others = [p for p in ends if p not in feet and math.hypot(p[0] - head[0], p[1] - head[1]) > 8.0]
+    tip = max(others, key=lambda p: math.hypot(p[0] - hilt[0], p[1] - hilt[1])) if (hilt and others) else None
+
+    # Khuỷu của tay có sẵn: khớp nằm giữa vai và hilt, lệch nhiều nhất khỏi
+    # đường thẳng nối hai điểm đó. Tay thêm sẽ gập về phía ngược lại.
+    arm_elbow = None
+    if hilt is not None:
+        ux, uy = hilt[0] - shoulder[0], hilt[1] - shoulder[1]
+        length_sq = ux * ux + uy * uy
+        if length_sq > 1.0:
+            best_off = -1.0
+            for j in joints:
+                d_hilt = math.hypot(j[0] - hilt[0], j[1] - hilt[1])
+                d_shoulder = math.hypot(j[0] - shoulder[0], j[1] - shoulder[1])
+                d_hip = math.hypot(j[0] - hip[0], j[1] - hip[1])
+                if not (10.0 <= d_hilt <= 75.0 and d_shoulder >= 12.0 and d_hip >= 8.0):
+                    continue
+                t = ((j[0] - shoulder[0]) * ux + (j[1] - shoulder[1]) * uy) / length_sq
+                if not (0.15 <= t <= 0.90):
+                    continue
+                off = abs((j[0] - shoulder[0]) * uy - (j[1] - shoulder[1]) * ux) / math.sqrt(length_sq)
+                if off > best_off:
+                    best_off = off
+                    arm_elbow = j
+
+    return {
+        "head": head,
+        "shoulder": shoulder,
+        "hip": hip,
+        "feet": feet,
+        "sword_tip": tip,
+        "hilt": hilt,
+        "arm_elbow": arm_elbow,
+        "joints": joints,
+    }
+
+
+def draw_two_segment_arm(
+    img: Image.Image,
+    hilt: tuple[float, float],
+    shoulder: tuple[float, float],
+    hip: tuple[float, float],
+    offset: float = 26.0,
+    width: int = 6,
+) -> Image.Image:
+    """Tay thứ 2: bắp tay + cẳng tay, đi từ vai bên kia của thân tới hilt."""
+    out = img.copy()
+    draw = ImageDraw.Draw(out)
+    arr = np.array(img)
+    occupied = (arr[:, :, 3] > 20) & (arr[:, :, 0] < 40) & (arr[:, :, 1] < 40) & (arr[:, :, 2] < 40)
+
+    # Vai thứ 2 nằm lệ 10px theo pháp tuyến của thân, chọn phía xa kiếm hơn
+    # để hai tay không trùng nét khi kiếm đưa sát đầu.
+    body_x, body_y = shoulder[0] - hip[0], shoulder[1] - hip[1]
+    body_len = math.hypot(body_x, body_y)
+    if body_len < 1.0:
+        return out
+    wx, wy = -body_y / body_len, body_x / body_len
+    starts = [
+        (shoulder[0] + wx * 10.0, shoulder[1] + wy * 10.0),
+        (shoulder[0] - wx * 10.0, shoulder[1] - wy * 10.0),
+    ]
+    start = max(starts, key=lambda p: math.hypot(p[0] - hilt[0], p[1] - hilt[1]))
+
+    ux, uy = hilt[0] - start[0], hilt[1] - start[1]
+    length = math.hypot(ux, uy)
+    if length < 1.0:
+        return out
+    vx, vy = -uy / length, ux / length
+    base_x = start[0] + ux * 0.55
+    base_y = start[1] + uy * 0.55
+    a = (base_x + vx * offset, base_y + vy * offset)
+    b = (base_x - vx * offset, base_y - vy * offset)
+
+    def overlap(candidate: tuple[float, float]) -> int:
+        total = 0
+        for begin, end in ((start, candidate), (candidate, hilt)):
+            steps = max(1, int(math.hypot(end[0] - begin[0], end[1] - begin[1])))
+            for k in range(steps + 1):
+                t = k / steps
+                x = int(round(begin[0] + (end[0] - begin[0]) * t))
+                y = int(round(begin[1] + (end[1] - begin[1]) * t))
+                if 0 <= y < occupied.shape[0] and 0 <= x < occupied.shape[1] and occupied[y, x]:
+                    total += 1
+        return total
+
+    elbow = a if overlap(a) <= overlap(b) else b
+    draw.line([start, elbow, hilt], fill=(0, 0, 0, 255), width=width, joint="curve")
+    r = width / 2.0
+    draw.ellipse([elbow[0] - r, elbow[1] - r, elbow[0] + r, elbow[1] + r], fill=(0, 0, 0, 255))
+    return out
+
+
 def add_legacy_second_hand(img: Image.Image, hilt: tuple[float, float], shoulder: tuple[float, float]) -> Image.Image:
     """Nét tay cũ, chỉ dùng cho leap_attack (đã duyệt)."""
     out = img.copy()
@@ -67,48 +227,6 @@ def add_legacy_second_hand(img: Image.Image, hilt: tuple[float, float], shoulder
     r = 3.5
     draw.ellipse([mx - r, my - r, mx + r, my + r], fill=(0, 0, 0, 255))
     draw.ellipse([ex - r, ey - r, ex + r, ey + r], fill=(0, 0, 0, 255))
-    return out
-
-
-def draw_two_arm_region(
-    img: Image.Image,
-    hilt: tuple[float, float],
-    shoulder: tuple[float, float],
-    width: float = 9.0,
-    elbow: float = 0.45,
-) -> Image.Image:
-    """Miền hai tay cho attack: biên trên một đoạn, biên dưới gập tại khủy.
-
-    Trục u đi từ vai tới hilt (world y-up); v là pháp tuyến ảnh, dương ở dưới
-    miền tay. Hai biên hội tụ về hilt, khủy nằm ở elbow*L. Góc của kiếm chính
-    là hướng u, nên sau này chỉ cần xoay u/v theo góc mới.
-    """
-    out = img.copy()
-    draw = ImageDraw.Draw(out)
-    sx, sy = shoulder
-    hx, hy = hilt
-    ux, uy = hx - sx, hy - sy
-    length = math.hypot(ux, uy)
-    if length < 1.0:
-        return out
-    vx, vy = -uy / length, ux / length
-
-    def at(t: float, v: float) -> tuple[float, float]:
-        return (sx + ux * t + vx * v, sy + uy * t + vy * v)
-
-    steps = 14
-    upper = [at(t, -width * (1.0 - t)) for t in np.linspace(0.0, 1.0, steps)]
-    lower = []
-    for t in np.linspace(0.0, 1.0, steps):
-        if t <= elbow:
-            v = width * (1.0 - 0.35 * t / elbow)
-        else:
-            v = width * 0.65 * (1.0 - t) / (1.0 - elbow)
-        lower.append(at(t, v))
-    draw.polygon(upper + lower[::-1], fill=(0, 0, 0, 255))
-    kx, ky = at(elbow, width * 0.65)
-    r = 3.0
-    draw.ellipse([kx - r, ky - r, kx + r, ky + r], fill=(0, 0, 0, 255))
     return out
 
 
@@ -187,11 +305,12 @@ def process_animation(
     for idx, fpath in enumerate(frame_paths):
         img = Image.open(fpath).convert("RGBA")
         original = img.copy()
-        hilt = find_sword_hilt(img)
-        shoulder = find_shoulder(img, hilt)
+        parts = find_body_parts(img) if arm_style == "region" else None
+        hilt = parts["hilt"] if parts else find_sword_hilt(img)
+        shoulder = parts["shoulder"] if parts else find_shoulder(img, hilt)
         if hilt is not None and shoulder is not None:
-            if arm_style == "region":
-                img = draw_two_arm_region(img, hilt, shoulder)
+            if parts is not None:
+                img = draw_two_segment_arm(img, hilt, shoulder, parts["hip"])
             else:
                 img = add_legacy_second_hand(img, hilt, shoulder)
             # Tay mới chỉ được phủ lên nền/đường đen cũ; giữ nguyên vàng, lưỡi kiếm, phụ tùng.
