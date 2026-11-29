@@ -1,8 +1,8 @@
 {
   "name": "gold_mine",
-  "subject": "a low mound of gold-bearing ore with a small pickaxe stuck into it",
-  "identity": "A compact side-view heap of five to seven chunky angular ore lumps, dark brown rock faces with ochre-brown mid tones and irregular bright gold veins and flecks embedded in the rock; a short wooden-handled steel pickaxe is stuck into the top of the heap with its blade angled up and to the right; three or four loose gold granules lie on the ground beside the heap. Chunky clean silhouettes, flat cel-style shading with only a few value steps, warm brown and gold colours only, no other objects, no characters, no text.",
-  "recap": "a low heap of angular brown ore lumps with gold veins and a small pickaxe stuck into it",
+  "subject": "a larger, brighter heap of gold ore with stone chunks and a small pickaxe stuck into it",
+  "identity": "A larger side-view heap of eight to eleven chunky angular ore lumps, dark brown rock faces mixed with a few neutral grey-brown stone chunks, brighter ochre-brown mid tones and irregular bright gold veins and flecks embedded in the rock with pale warm gold highlights; a short wooden-handled steel pickaxe is stuck into the top of the heap with its blade angled up and to the right; six to eight loose gold nuggets and tiny gold flecks are scattered on the ground around the heap. Chunky clean silhouettes, flat cel-style shading with only a few value steps, warm brown, brighter gold and a few neutral stone grey colours only, no other objects, no characters, no text.",
+  "recap": "a larger brighter heap of angular ore with stone chunks, gold veins, scattered gold and a small pickaxe stuck into it",
   "facing": "none",
   "view": "strict 2D side view, flat profile, no perspective, no top-down angle",
   "class": "prop",
@@ -10,5 +10,5 @@
   "key": "#FF00FF",
   "genre": "a side-view stickman strategy game",
   "pronoun": "it",
-  "extra": "The ore heap sits on an invisible flat ground line. Keep the whole object in the lower middle of the image with generous empty key background around it; the object must be wider than it is tall, with the pickaxe as the highest point. Do not add scenery, shadows on the background, or a mine tunnel."
+  "extra": "The ore heap sits on an invisible flat ground line. Fill more of the square: the object should be about 75 percent of the canvas height and 80 percent of its width, centred, with generous empty magenta margin and nothing touching or crossing the edges. The object must be wider than it is tall, with the pickaxe as the highest point. Keep the gold noticeably brighter than the brown rock but flat, with no glow or shining aura. Do not add scenery, shadows on the background, or a mine tunnel."
 }

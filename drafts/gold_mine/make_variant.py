@@ -22,11 +22,11 @@ CELL = (96, 64)
 PIVOT = (48, 56)
 GLINT = "#fff0b0"
 GOLD_COLOURS = (
-    "#cb7800",
-    "#f0ab00",
-    "#ffd314",
-    "#ffe701",
-    "#fffb39",
+    "#ef8d04",
+    "#febc00",
+    "#ffd806",
+    "#ffec1c",
+    "#fffc67",
 )
 MAX_GLINTS = 5
 GLINT_SPACING = 5
@@ -160,13 +160,13 @@ def build(source: Path, output_dir: Path) -> dict:
         "object": "gold_mine",
         "image_route": "dreamina-canvas",
         "model": "dreamina_gpt_image_2_5_flare",
-        "node_id": "node_h4ea9c72hd",
-        "submit_id": "20bfc4d1-bc7a-4cd4-9a68-5cbae08fd2a7",
-        "resource_id": "40f74aad-6993-4809-a5e2-9ab938e1ace1",
-        "source_sha256": "88ca6a4621ca8e75ed5d98e1ec33d03d540b77709e53c0bab9cc2826ffb59a06",
+        "node_id": "node_m167qj4gw5",
+        "submit_id": "0756d3ea-a584-4005-80af-ac6c7e411256",
+        "resource_id": "3bf3c3ed-32ce-4e98-86aa-97dc051ddcc9",
+        "source_sha256": "ba41688a5a1ff2f01b37921df531d622877704a1c08197f69df679113a1dd589",
         "credit_cost": 9,
         "master_key": "solid magenta #FF00FF, removed by master_still approve",
-        "pixel_finish": "finish_frames pixel, 1x, 15 base colours, rest-height warning",
+        "pixel_finish": "finish_frames pixel, 1x, 17 base colours, canvas-fit and rest-height warnings; bbox 59x47",
         "glint": "deterministic in-project script, no external generation",
     }
     (output_dir / "provenance.json").write_text(

@@ -1,0 +1,29 @@
+{
+  "schema": "generate2dsprite.master_run.v1",
+  "tool": {
+    "name": "master_still",
+    "version": "0.6.0"
+  },
+  "command": "prompt",
+  "created": "2026-11-29T18:51:23.724Z",
+  "name": "gold_mine",
+  "class": "prop",
+  "finish": "pixel",
+  "facing": "none",
+  "key": "#FF00FF",
+  "prompt": {
+    "path": "prompt.txt",
+    "sha256": "3401d1f4769d90c7bccd05ae7717464f4306f018739bdc511deee211029a567f",
+    "bytes": 2325
+  },
+  "spec": {
+    "path": "spec.json",
+    "sha256": "a3251cfc798ee50f7682628caff842f7053c16ec12d1bd677935aa0fb49a40c8",
+    "bytes": 1885
+  },
+  "references": [],
+  "media": null,
+  "takes": [],
+  "status": "ok",
+  "warnings": []
+}
