@@ -1,11 +1,7 @@
-node_modules/
-dist/
-coverage/
-*.log
-.env
-.env.*
-!.env.example
-.DS_Store
-Thumbs.db
+# Python
 __pycache__/
-*.pyc
+*.py[cod]
+.venv/
+
+# Generated effect review artifacts
+drafts/**/out/

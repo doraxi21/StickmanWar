@@ -4,9 +4,10 @@
 
 - Name: metal_clash_spark
 - Brief: `drafts/metal_clash_spark/brief.md`
-- Phase: plan
+- Phase: build
 - Owner request: shared metal-on-metal clash spark effect, first of the common VFX set; no unit bound.
-- Last tracked commit: 06e1a68
+- Last tracked commit: de9f237
+- Script: `drafts/metal_clash_spark/metal_clash_spark.py`
 
 ## Decisions
 
@@ -17,10 +18,14 @@
 - 2026-11-29/intake: `setup.sh` could not run because bash is unavailable; the venv and kit imports were verified manually with PowerShell.
 - 2026-11-29/plan: peak is frame 1; owner already picked the branching-fan shape, so no alternate takes are needed.
 - 2026-11-29/plan: no pixelfx benchmark (setup --pixelfx not run); quality is judged by beanfx checks and the human review gate.
+- 2026-11-29/build: peak drawn from a tight core, kit streaks, 3 seeded forks and 12 scattered embers; base reads without light.
+- 2026-11-29/build: break-down frames use deterministic scaled/dithered peak maps and seeded ember positions; no unseeded choice.
+- 2026-11-29/build: the kit checker enforces a 4% last-frame limit; the draft dissolves to 0.9% so it passes.
+- 2026-11-29/build: no generic abstraction added; the draft reuses `kit/fxkit.py`, `fxlib.py`, `light.py`, `derive.py`, `pfx.py`, `export.py`, `facing.py`.
 
 ## Open questions
 
-- Owner visual verdict on the peak frame and gif; pending (review phase).
+- Owner visual verdict on `out/peak_1x.png`, `out/peak_4x.png`, `out/strip.png` and `out/preview.gif`; pending (review phase).
 
 ## Timeline
 
@@ -31,7 +36,7 @@
 | 2 | 0.167 | spread | longest streaks, begin to break into embers |
 | 3 | 0.250 | dissolve | cooling to red, dimming |
 | 4 | 0.333 | dissolve | a few glowing motes |
-| 5 | 0.417 | dissolve | <= 5% of peak pixels, no fully blank cell |
+| 5 | 0.417 | dissolve | <= 4% of peak pixels, no fully blank cell |
 
 - Size, frames, fps, loop: 96x96, 6, 12, one-shot.
 - Hold: false. Pivot: (48, 48). Facing: east. Directions: 1. Mirror: true.
@@ -49,9 +54,9 @@
 - Palette: warm ember ramp #3a1020 -> #8a2a18 -> #e0601c -> #ffc040 -> #fff4d0; light hue warm orange.
 - Style: soft, 1 px rims and shaded streaks; smooth additive light in every frame.
 - Density: 8-10 streaks plus 2-3 forks.
-- Glow level and mean range: medium, mean 0.06-0.10.
-- Clarity and cover range: clear, cover 5-20%.
-- Last-frame limit: <= 5% of peak pixels.
+- Glow level and mean range: medium, mean 0.06-0.10; measured 0.077.
+- Clarity and cover range: clear, cover 5-20% of the lit bounding box; measured 3.3%, below target.
+- Last-frame limit: <= 4% of peak pixels; measured 0.9%.
 - Edge margin: colour absent and light <= 0.02 on the cell edge.
 - Reference metrics: none (no pixelfx benchmark configured).
 
@@ -59,7 +64,7 @@
 
 - intake: passed
 - plan: passed
-- build: pending
+- build: passed
 - verify: pending
 - review: pending
 - export: pending
@@ -68,17 +73,18 @@
 ## Metrics
 
 - Size, frames, fps, loop: 96x96, 6, 12, one-shot.
-- Peak frame and pixels: frame 1, pending.
-- Cover median: pending.
-- Mean median: pending.
-- Last-frame share: pending.
-- Edge margins: pending.
+- Peak frame and pixels: frame 1, 332 px.
+- Cover median: 0.033 (below the 0.05 clarity target; widen the light or add more lit pixels if the owner wants denser glow).
+- Mean median: 0.077.
+- Last-frame share: 0.009.
+- Edge margins: clean after frame 0 rescale fix.
 - Pivot: (48, 48).
 
 ## Next step
 
-- Read `references/build.md`, copy the kit into the draft, and draw only the peak frame first.
+- Read `references/verify.md`, run all checks and sampling, then update metrics and open questions.
 
 ## Lessons
 
 - bash is not installed in this workspace; run the setup checks with PowerShell instead.
+- `export.check` uses POP = 0.04, so the last frame must be under 4% of peak pixels.

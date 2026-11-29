@@ -25,7 +25,7 @@
 | contact | 0 | tight flash and the first fan of hot streaks |
 | peak | 1 | full branching fan, white-hot orange core |
 | spread | 2 | streaks reach full length, a few fork |
-| dissolve | 3-5 | embers cool and dim, last frame keeps <= 5% of peak pixels |
+| dissolve | 3-5 | embers cool and dim, last frame keeps <= 4% of peak pixels (kit POP limit) |
 
 ## Act
 
@@ -38,7 +38,7 @@
 
 - Glow level and mean range: medium, mean 0.06-0.10.
 - Clarity and cover range: clear, cover 5-20%.
-- Last-frame limit: <= 5% of peak pixels.
+- Last-frame limit: <= 4% of peak pixels (beanfx export checker).
 - Edge margin: no colour or light above 0.02 on the cell edge.
 - Pivot: contact point at (48, 48).
 
