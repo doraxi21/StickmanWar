@@ -4,7 +4,7 @@
 
 - Name: metal_clash_spark_flecks
 - Brief: `drafts/metal_clash_spark_flecks/brief.md`
-- Phase: review
+- Phase: export
 - Previous draft: `drafts/metal_clash_spark_tiny/` (kept unchanged for comparison)
 - Owner request: draft 3 - draft 2 read was better; keep only scattered white-yellow flecks, no core in the middle.
 - Last tracked commit: a8b94d7
@@ -20,11 +20,12 @@
 - 2026-11-29/verify: centre pixel has colour -1 and light 0.0; all drawn pixels sit at least 3 px from the pivot.
 - 2026-11-29/verify: ex.check, check_seeds, check_act and the beanfx kit suite pass.
 - 2026-11-29/review: contact, plain 4x gif, hit gif and peak 4x copied to `output/metal_clash_spark_flecks/` for the owner.
+- 2026-11-29/review: owner approved draft 3 as the common clash spark; drafts 1-2 stay as comparison only.
+- 2026-11-29/export: recorded the approved contract in `docs/EFFECTS.md` (size, fps, pivot, source script and output path); generated media stays in `output/` per project rules.
 
 ## Open questions
 
-- Owner visual verdict on draft 3 and whether it replaces draft 2 as the common clash spark.
-- Cover is 0.004, far below the generic clear row; intentional for core-free specks, but the owner can ask for a slightly wider per-fleck pool.
+- None for this effect; owner approved draft 3. Cover 0.004 is intentional for core-free specks.
 
 ## Timeline
 
@@ -58,8 +59,8 @@
 - plan: passed
 - build: passed
 - verify: passed
-- review: pending owner visual verdict
-- export: pending
+- review: approved by owner 2026-11-29
+- export: contract documented in `docs/EFFECTS.md`; generated media kept in `output/`
 - retro: pending
 
 ## Metrics

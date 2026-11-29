@@ -10,6 +10,18 @@
 
 ---
 
+## Effect chung đã duyệt
+
+| Effect | Mô tả | Thông số | Nguồn / output | Trigger |
+|--------|-------|----------|----------------|---------|
+| `metal_clash_spark_flecks` | Đốm lửa trắng-vàng rời rạc bắn ra, **không có lõi ở giữa** | 96×96 px, 6 frame @ 12 fps, pivot (48,48), side-view, mirror theo facing | `drafts/metal_clash_spark_flecks/metal_clash_spark_flecks.py` → `output/metal_clash_spark_flecks/` | Va chạm kim loại chung (block / parry / clash) |
+
+- Chủ sở hữu đã duyệt bản 3 ngày 2026-11-29. Bản 1 (`metal_clash_spark`) và bản 2 (`metal_clash_spark_tiny`) chỉ giữ để so sánh, không dùng trong game.
+- File sinh (PNG/GIF/sheet/JSON) nằm ở `output/`, không commit; tái tạo bằng script trong `drafts/` theo `animation/PIPELINE.md`.
+- Engine lấy frame RGBA + JSON, spawn tại điểm va, `flipX` khi unit quay trái; effect không gắn unit/caster.
+
+---
+
 ## Effects theo class
 
 ### ⚔️ Sparta (Giáo khiên)
