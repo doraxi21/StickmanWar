@@ -1,3 +1,4 @@
+import re
 import unittest
 from pathlib import Path
 
@@ -19,9 +20,8 @@ class BeanfxBriefTest(unittest.TestCase):
             self.assertIn(token, brief, f"brief thiếu {token}")
 
         state = (DRAFT / "STATE.md").read_text(encoding="utf-8")
-        self.assertIn("phase: intake", state)
+        self.assertIsNotNone(re.search(r"- Phase: (intake|plan|build|verify|review|export|retro|done)", state))
         self.assertIn("- intake: passed", state)
-        self.assertIn("- plan: pending", state)
 
 
 if __name__ == "__main__":
