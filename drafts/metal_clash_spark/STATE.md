@@ -23,6 +23,7 @@
 - 2026-11-29/verify: contact frame is a solid scaled peak; dissolve keeps only 10 seeded pixels so checker stays under the 4% POP limit.
 - 2026-11-29/verify: all beanfx kit tests passed (gate, facing, derive, export, ref, light, impact, kit, workflow, runtime).
 - 2026-11-29/review: hit GIF generated with `ex.hitstop` alongside the plain 4x gif; preview files copied to `output/metal_clash_spark/` for review only.
+- 2026-11-29/review: owner asked for a much smaller, quieter second version; draft 1 stays as the denser comparison and is not selected yet.
 - 2026-11-29/review: no generic abstraction added; the draft reuses `kit/fxkit.py`, `fxlib.py`, `light.py`, `derive.py`, `pfx.py`, `export.py`, `facing.py`.
 
 ## Open questions
