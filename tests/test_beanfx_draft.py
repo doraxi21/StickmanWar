@@ -36,6 +36,7 @@ class BeanfxDraftTest(unittest.TestCase):
         shades = [mod.shade_at(f) for f in range(mod.FRAMES)]
         lights = [mod.light_at(f) for f in range(mod.FRAMES)]
         self.assertGreater(int((shades[1] >= 0).sum()), int((shades[5] >= 0).sum()) * 20)
+        self.assertLessEqual(int((shades[5] >= 0).sum()), int((shades[1] >= 0).sum()) * 0.04)
         self.assertGreater(float(lights[1].max()), float(lights[5].max()))
         for f in range(mod.FRAMES):
             self.assertFalse((shades[f][[0, -1], :] >= 0).any() or (shades[f][:, [0, -1]] >= 0).any())

@@ -91,20 +91,26 @@ def ember_world(local, f):
 def shade_at(f, seed=SEED):
     peak, _, local = peak_maps(seed)
     if f == 0:
-        m = fxkit.fade(rescale(peak, 0.72), 0.18)
+        m = rescale(peak, 0.72)
     elif f == 1:
         m = peak.copy()
     elif f == 2:
         m = fxkit.fade(rescale(peak, 0.95), 0.10)
     else:
-        m = fxkit.fade(rescale(peak, 0.92), (0.45, 0.72, 1.0)[f - 3])
+        amount = (0.35, 0.65, 0.94)[f - 3]
+        m = fxkit.fade(peak, amount)
+        if f == 5:
+            rng = np.random.default_rng(seed + f)
+            ys, xs = np.nonzero(m >= 0)
+            keep = rng.choice(len(xs), size=min(10, len(xs)), replace=False)
+            drop = np.ones(len(xs), bool)
+            drop[keep] = False
+            m[ys[drop], xs[drop]] = -1
 
-    if f >= 2:
+    if f in (2, 3):
         pen = fl.Pen(PIVOT[0], PIVOT[1])
         for i, (x, y) in enumerate(ember_world(local, f)):
-            if f == 5 and i % 4:
-                continue
-            shade = 2 if f >= 4 else (3 if i % 2 else 4)
+            shade = 3 if i % 2 else 4
             pen.put(m, x - ANCHOR[0], y - ANCHOR[1], shade)
     return m
 
