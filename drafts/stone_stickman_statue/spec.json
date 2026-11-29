@@ -1,0 +1,15 @@
+{
+  "name": "stone_stickman_statue",
+  "subject": "a carved granite stickman statue with its right arm raised diagonally forward",
+  "identity": "A carved grey-granite stickman statue: one round stone oval head with no facial features, a narrow diagonal stone torso, four chunky chiselled stick limbs, rough carved joints and small stone chips along the edges; the right arm is raised diagonally forward and up to the right with an open stone hand, the left arm is bent back and down, and the two legs form a braced stride with the nearer foot planted. Flat three-tone granite shading, dark chiselled outline, cool neutral grey stone only, no pedestal, no base, no scenery, no characters, no text.",
+  "recap": "a grey-granite stickman statue with its right arm raised diagonally forward and its legs braced",
+  "pose": "Right arm raised diagonally forward and up to the right; left arm bent back and down; legs in a braced stride.",
+  "facing": "right",
+  "view": "strict 2D side view, profile to the right, no perspective, no top-down angle",
+  "class": "prop",
+  "finish": "pixel",
+  "key": "#FF00FF",
+  "genre": "a side-view stickman strategy game",
+  "pronoun": "it",
+  "extra": "The statue stands on an invisible flat ground line at its nearer foot. Show the full body with the raised hand as the highest point. The silhouette should be taller than it is wide, centred in the square with generous empty magenta margin and nothing touching or crossing the edges. Keep all stone tones cool neutral grey, flat and solid; no glow, no shine aura, no coloured rim, no weapon and no pedestal."
+}
