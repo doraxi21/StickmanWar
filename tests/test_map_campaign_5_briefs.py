@@ -2,7 +2,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PLAN = ROOT / "drafts" / "map_campaign_5"
+PLAN = ROOT / "drafts" / "maps" / "campaign_5"
 
 NEW_MAPS = (
     ("map_03_rift_pass.md", "Giáo khiên", "xám tím"),

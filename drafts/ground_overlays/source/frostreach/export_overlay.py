@@ -5,8 +5,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-ROOT = Path(__file__).resolve().parents[2]
-SRC = ROOT / "drafts" / "ground_overlay_frostreach" / "raw" / "ground.png"
+ROOT = Path(__file__).resolve().parents[4]
+SRC = ROOT / "drafts" / "ground_overlays" / "source" / "frostreach" / "raw" / "ground.png"
 OUT = ROOT / "output" / "ground_overlays"
 NAME = "frostreach_ground"
 

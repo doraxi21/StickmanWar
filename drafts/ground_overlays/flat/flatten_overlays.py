@@ -7,8 +7,8 @@ import importlib.util
 import json
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-SMOOTH_SCRIPT = ROOT / "drafts" / "ground_overlays_smooth" / "smooth_overlays.py"
+ROOT = Path(__file__).resolve().parents[3]
+SMOOTH_SCRIPT = ROOT / "drafts" / "ground_overlays" / "smooth" / "smooth_overlays.py"
 spec = importlib.util.spec_from_file_location("smooth_overlays", SMOOTH_SCRIPT)
 smooth_mod = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(smooth_mod)

@@ -9,8 +9,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageFilter
 
-ROOT = Path(__file__).resolve().parents[2]
-DRAFT = ROOT / "drafts" / "ground_overlays_smooth"
+ROOT = Path(__file__).resolve().parents[3]
+DRAFT = ROOT / "drafts" / "ground_overlays" / "smooth"
 INPUT_DIR = ROOT / "output" / "ground_overlays"
 OUTPUT_DIR = ROOT / "output" / "ground_overlays_smooth"
 BACKGROUND_DIR = ROOT / "output" / "map_concepts"

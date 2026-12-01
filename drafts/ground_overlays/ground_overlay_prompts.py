@@ -1,7 +1,8 @@
-﻿import json, subprocess, sys, pathlib
-base = pathlib.Path('drafts')
-p1 = base/'ground_overlay_ember_desert'/'prompt.txt'
-p2 = base/'ground_overlay_frostreach'/'prompt.txt'
+﻿import pathlib
+
+BASE = pathlib.Path(__file__).resolve().parent / 'source'
+p1 = BASE / 'ember_desert' / 'prompt.txt'
+p2 = BASE / 'frostreach' / 'prompt.txt'
 p1.write_text("""Create exactly ONE wide landscape image (16:9 aspect), 2560x1440 pixel art composition.
 
 Style: premium 16-bit pixel art (SNES era), crisp visible chunky pixels, limited palette, strong silhouettes, 3-tone cel shading, no smooth gradients, no blur, no anti-aliasing. No characters, no stickmen, no units, no health bars, no UI, no text, no letters, no numbers, no logo, no watermark, no border, no frame.

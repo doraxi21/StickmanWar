@@ -15,8 +15,8 @@ def load(name: str, path: Path):
     return mod
 
 
-FLAT = load("flatten_overlays", ROOT / "drafts/ground_overlays_flat/flatten_overlays.py")
-SMOOTH = load("smooth_overlays", ROOT / "drafts/ground_overlays_smooth/smooth_overlays.py")
+FLAT = load("flatten_overlays", ROOT / "drafts/ground_overlays/flat/flatten_overlays.py")
+SMOOTH = load("smooth_overlays", ROOT / "drafts/ground_overlays/smooth/smooth_overlays.py")
 
 
 class GroundOverlaysFlatTest(unittest.TestCase):
@@ -37,8 +37,8 @@ class GroundOverlaysFlatTest(unittest.TestCase):
         self.assertLess(SMOOTH.detail_ratio(flat), SMOOTH.detail_ratio(smooth))
 
     def test_contract_docs(self):
-        brief = (ROOT / "drafts/ground_overlays_flat/brief.md").read_text(encoding="utf-8")
-        state = (ROOT / "drafts/ground_overlays_flat/STATE.md").read_text(encoding="utf-8")
+        brief = (ROOT / "drafts/ground_overlays/flat/brief.md").read_text(encoding="utf-8")
+        state = (ROOT / "drafts/ground_overlays/flat/STATE.md").read_text(encoding="utf-8")
         self.assertIn("2560x1440", brief)
         self.assertIn("không ghi đè", brief)
         self.assertIn("median 15", state)

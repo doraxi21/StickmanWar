@@ -6,7 +6,7 @@ import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = ROOT / "drafts" / "ground_overlays_smooth" / "smooth_overlays.py"
+SCRIPT = ROOT / "drafts" / "ground_overlays" / "smooth" / "smooth_overlays.py"
 spec = importlib.util.spec_from_file_location("smooth_overlays", SCRIPT)
 mod = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mod)
@@ -31,8 +31,8 @@ class GroundOverlaysSmoothTest(unittest.TestCase):
         self.assertLess(mod.detail_ratio(after), mod.detail_ratio(before))
 
     def test_contract_docs(self):
-        brief = (ROOT / "drafts/ground_overlays_smooth/brief.md").read_text(encoding="utf-8")
-        state = (ROOT / "drafts/ground_overlays_smooth/STATE.md").read_text(encoding="utf-8")
+        brief = (ROOT / "drafts/ground_overlays/smooth/brief.md").read_text(encoding="utf-8")
+        state = (ROOT / "drafts/ground_overlays/smooth/STATE.md").read_text(encoding="utf-8")
         self.assertIn("2560x1440", brief)
         self.assertIn("không ghi đè", brief)
         self.assertIn("deterministic in-project", state)
