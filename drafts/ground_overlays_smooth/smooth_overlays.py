@@ -61,7 +61,15 @@ def detail_ratio(arr: np.ndarray) -> float:
     return round(changed / total, 6) if total else 0.0
 
 
-def smooth_overlay(image: Image.Image) -> Image.Image:
+def smooth_overlay(
+    image: Image.Image,
+    *,
+    median_size: int = MEDIAN_SIZE,
+    blur_radius: float = BLUR_RADIUS,
+    keep_original: float = KEEP_ORIGINAL,
+    colours: int = COLOURS,
+    wide_blur_radius: float | None = None,
+) -> Image.Image:
     src = np.asarray(image.convert("RGBA"), copy=True)
     alpha = src[..., 3]
     mask = alpha > 0
@@ -75,17 +83,22 @@ def smooth_overlay(image: Image.Image) -> Image.Image:
 
     rgb = src[..., :3].copy()
     rgb[~mask] = fill_rgb
-    filtered = Image.fromarray(rgb, "RGB").filter(ImageFilter.MedianFilter(MEDIAN_SIZE))
-    filtered = filtered.filter(ImageFilter.GaussianBlur(BLUR_RADIUS))
+    base = Image.fromarray(rgb, "RGB")
+    filtered = base.filter(ImageFilter.MedianFilter(median_size))
+    filtered = filtered.filter(ImageFilter.GaussianBlur(blur_radius))
     filtered_arr = np.asarray(filtered).astype(np.float32)
 
-    blended = src[..., :3].astype(np.float32) * KEEP_ORIGINAL + filtered_arr * (1.0 - KEEP_ORIGINAL)
+    if wide_blur_radius is not None:
+        wide = np.asarray(base.filter(ImageFilter.GaussianBlur(wide_blur_radius))).astype(np.float32)
+        filtered_arr = filtered_arr * 0.65 + wide * 0.35
+
+    blended = src[..., :3].astype(np.float32) * keep_original + filtered_arr * (1.0 - keep_original)
     blended = np.rint(blended).astype(np.uint8)
     blended[~mask] = fill_rgb
 
     ground = Image.fromarray(blended[y0:y1 + 1, x0:x1 + 1], "RGB")
     quantized = ground.quantize(
-        colors=COLOURS,
+        colors=colours,
         method=Image.Quantize.MEDIANCUT,
         dither=Image.Dither.NONE,
     ).convert("RGB")
