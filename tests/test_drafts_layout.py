@@ -18,7 +18,14 @@ NEW_PATHS = (
     "maps/concepts/brief.md",
     "maps/concepts/create_nodes.py",
     "maps/campaign_5/README.md",
+    "maps/campaign_5/STATE.md",
+    "maps/campaign_5/create_nodes.py",
+    "maps/campaign_5/prompt_03_rift_pass.txt",
+    "maps/campaign_5/prompt_04_sulfur_mire.txt",
+    "maps/campaign_5/prompt_05_elderwood.txt",
     "maps/campaign_5/map_03_rift_pass.md",
+    "maps/campaign_5/map_04_sulfur_mire.md",
+    "maps/campaign_5/map_05_elderwood.md",
     "ground_overlays/README.md",
     "ground_overlays/source/ember_desert/export_overlay.py",
     "ground_overlays/source/ember_desert/raw/ground.png",
@@ -82,7 +89,9 @@ class DraftsLayoutTest(unittest.TestCase):
         )
         files = list(DRAFTS.rglob("*.py")) + list(DRAFTS.rglob("*.md"))
         files += list((ROOT / "tests").glob("*.py"))
-        files.append(ROOT / "assets/map_concepts/provenance.json")
+        provenance = ROOT / "assets/map_concepts/provenance.json"
+        if provenance.exists():
+            files.append(provenance)
         for path in files:
             if path.resolve() == Path(__file__).resolve():
                 continue

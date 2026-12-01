@@ -29,4 +29,4 @@
 
 ## Trạng thái
 
-- Chỉ là brief đã chốt hướng. Chưa sinh ảnh, chưa tiêu credit, chưa có node Dreamina.
+- Brief đã chốt hướng. Concept đã sinh ngày 02/12/2026: `assets/map_campaign_5/sulfur_mire.png`, node `node_dzmvxw0td9`, prompt `prompt_04_sulfur_mire.txt`. Đang chờ duyệt trực quan; chưa làm overlay đất.

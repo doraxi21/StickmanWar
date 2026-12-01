@@ -29,4 +29,4 @@
 
 ## Trạng thái
 
-- Chỉ là brief đã chốt hướng. Chưa sinh ảnh, chưa tiêu credit, chưa có node Dreamina.
+- Brief đã chốt hướng. Concept đã sinh ngày 02/12/2026: `assets/map_campaign_5/rift_pass.png`, node `node_m5kxe6cwkh`, prompt `prompt_03_rift_pass.txt`. Đang chờ duyệt trực quan; chưa làm overlay đất.

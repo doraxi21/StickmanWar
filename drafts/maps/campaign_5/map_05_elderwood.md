@@ -30,4 +30,4 @@
 
 ## Trạng thái
 
-- Chỉ là brief đã chốt hướng. Chưa sinh ảnh, chưa tiêu credit, chưa có node Dreamina.
+- Brief đã chốt hướng. Concept đã sinh ngày 02/12/2026: `assets/map_campaign_5/elderwood.png`, node `node_b5zv6gn90b`, prompt `prompt_05_elderwood.txt`. Đang chờ duyệt trực quan; chưa làm overlay đất.

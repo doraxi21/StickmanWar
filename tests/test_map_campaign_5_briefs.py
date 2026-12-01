@@ -20,7 +20,7 @@ class MapCampaign5BriefsTest(unittest.TestCase):
         self.assertIn("Frostreach", text)
         self.assertIn("Thợ mỏ", text)
         self.assertEqual(text.count("| Đã duyệt"), 2)
-        self.assertEqual(text.count("| Mới, chỉ có brief"), 3)
+        self.assertEqual(text.count("| Concept đã sinh, chờ duyệt"), 3)
 
     def test_new_briefs_are_independent(self):
         palettes = []
@@ -30,8 +30,8 @@ class MapCampaign5BriefsTest(unittest.TestCase):
             self.assertIn(palette_token, text)
             self.assertIn("Palette riêng", text)
             self.assertIn("không dùng", text.lower())
-            self.assertIn("Chưa sinh ảnh", text)
-            self.assertNotIn("node_", text)
+            self.assertIn("Đang chờ duyệt trực quan", text)
+            self.assertIn("node_", text)
             palettes.append(palette_token)
         self.assertEqual(len(set(palettes)), len(NEW_MAPS))
 
