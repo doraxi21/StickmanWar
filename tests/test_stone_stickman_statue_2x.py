@@ -16,8 +16,8 @@ class StoneStickmanStatue2xContractTest(unittest.TestCase):
         self.assertEqual(spec["facing"], "right")
         state = (DRAFT / "STATE.md").read_text(encoding="utf-8")
         self.assertIn("node_k6d8cch0sd", state)
-        self.assertIn("output/stone_stickman_statue_2x/", state)
-        self.assertIn("output/stone_stickman_statue/` stays untouched", state)
+        self.assertIn("assets/stone_stickman_statue_2x/", state)
+        self.assertIn("assets/stone_stickman_statue/` stays untouched", state)
         self.assertIn("pixel-reduction", state)
         for stale in ("gold_mine", "metal_clash", "earth_rock_burst"):
             self.assertNotIn(stale, brief + state + json.dumps(spec))

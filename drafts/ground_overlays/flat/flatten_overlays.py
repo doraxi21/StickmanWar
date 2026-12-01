@@ -13,9 +13,9 @@ spec = importlib.util.spec_from_file_location("smooth_overlays", SMOOTH_SCRIPT)
 smooth_mod = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(smooth_mod)
 
-INPUT_DIR = ROOT / "output" / "ground_overlays"
-OUTPUT_DIR = ROOT / "output" / "ground_overlays_flat"
-BACKGROUND_DIR = ROOT / "output" / "map_concepts"
+INPUT_DIR = ROOT / "assets" / "ground_overlays"
+OUTPUT_DIR = ROOT / "assets" / "ground_overlays_flat"
+BACKGROUND_DIR = ROOT / "assets" / "map_concepts"
 
 MEDIAN_SIZE = 15
 BLUR_RADIUS = 3.0
@@ -68,7 +68,7 @@ def build_item(item: dict) -> dict:
     manifest = {
         "schema": "stickman-war.ground_overlay_flat.v1",
         "name": item["name"],
-        "source": "output/ground_overlays/" + item["source"],
+        "source": "assets/ground_overlays/" + item["source"],
         "source_sha256": smooth_mod.sha256(source_path),
         "file": out_path.name,
         "preview": preview_path.name,

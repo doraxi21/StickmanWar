@@ -32,7 +32,7 @@
 - Pivot: `(48, 92)`. Facing: right. Directions: 1. Mirror: not requested.
 - Palette: cool neutral granite grey only; dark chiselled contour, three stone value steps, no glow.
 - Edge: no pixel on the cell edge, 4 px margin target.
-- Output: `output/stone_stickman_statue/` holds `stone_stickman_statue_base.png`, `preview_1x.png`, `preview_4x.png`, `manifest.json`, `provenance.json`. Generated media is not committed; source docs and scripts are committed.
+- Output: `assets/stone_stickman_statue/` holds `stone_stickman_statue_base.png`, `preview_1x.png`, `preview_4x.png`, `manifest.json`, `provenance.json`. Generated media is not committed; source docs and scripts are committed.
 
 ## Gates
 

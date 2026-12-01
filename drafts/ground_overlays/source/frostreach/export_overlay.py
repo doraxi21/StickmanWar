@@ -7,7 +7,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[4]
 SRC = ROOT / "drafts" / "ground_overlays" / "source" / "frostreach" / "raw" / "ground.png"
-OUT = ROOT / "output" / "ground_overlays"
+OUT = ROOT / "assets" / "ground_overlays"
 NAME = "frostreach_ground"
 
 
@@ -34,7 +34,7 @@ def main():
     manifest = {
         "schema": "stickman-war.ground_overlay.v1",
         "name": NAME,
-        "source_background": "output/map_concepts/frostreach.png",
+        "source_background": "assets/map_concepts/frostreach.png",
         "size": [out.width, out.height],
         "ground_bbox": bbox,
         "ground_height_px": ground_rows,

@@ -11,7 +11,7 @@ from PIL import Image, PngImagePlugin
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_SOURCE = ROOT / "drafts" / "stone_stickman_statue" / "finish" / "frames" / "base.png"
-DEFAULT_OUTPUT = ROOT / "output" / "stone_stickman_statue"
+DEFAULT_OUTPUT = ROOT / "assets" / "stone_stickman_statue"
 
 CELL = (96, 96)
 PIVOT = (48, 92)

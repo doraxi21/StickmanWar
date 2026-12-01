@@ -1,6 +1,6 @@
 # drafts — nguồn tạo asset
 
-Thư mục này chứa brief, prompt và script tái tạo. File sinh ra nằm ở `output/` và không commit.
+Thư mục này chứa brief, prompt và script tái tạo. File sinh ra nằm ở `assets/` và không commit.
 
 ## Cây chính
 

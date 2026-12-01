@@ -11,7 +11,7 @@
 
 ## Decisions
 
-- 2026-12-01/intake: owner chose Dreamina regeneration at larger size, exported to `output/stone_stickman_statue_2x/`; original `output/stone_stickman_statue/` stays untouched.
+- 2026-12-01/intake: owner chose Dreamina regeneration at larger size, exported to `assets/stone_stickman_statue_2x/`; original `assets/stone_stickman_statue/` stays untouched.
 - 2026-12-01/intake: contract is 192x192, pivot (96, 184), 1 static frame, pixel art 1x logical pixels, binary alpha.
 - 2026-12-01/intake: object isolation applies - this is a separate object build with its own draft/output folders.
 - 2026-12-01/build: Dreamina quote 9 credits (below confirmation threshold); node `node_k6d8cch0sd`, submit `1108c5dc-6c2b-455d-9ced-94ae4ebdcb5a`, resource `2a49bdd3-8bc0-4165-8be1-b714a55d5834`, sha256 `b6a86747c8d7657466cd29ffb47749a2cb64488e885d9b00c1ce2e097b489988`.
@@ -29,7 +29,7 @@
 - Pivot: (96, 184). Facing: right. Mirror: not requested.
 - Palette: cool neutral granite grey only; no glow.
 - Edge: no pixel on cell edge, 8 px margin target.
-- Output: `output/stone_stickman_statue_2x/` holds `stone_stickman_statue_2x_base.png`, `preview_1x.png`, `preview_2x.png`, `manifest.json`, `provenance.json`. Generated media not committed.
+- Output: `assets/stone_stickman_statue_2x/` holds `stone_stickman_statue_2x_base.png`, `preview_1x.png`, `preview_2x.png`, `manifest.json`, `provenance.json`. Generated media not committed.
 
 ## Gates
 

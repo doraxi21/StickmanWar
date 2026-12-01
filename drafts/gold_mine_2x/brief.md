@@ -25,5 +25,5 @@
 
 ## Research and references
 
-- Owner requested a larger version because scaling the small PNG in the web game looked blurry; this build exports to `output/gold_mine_2x/`.
+- Owner requested a larger version because scaling the small PNG in the web game looked blurry; this build exports to `assets/gold_mine_2x/`.
 - No pixelfx id, no inherited palette and no inherited timing.

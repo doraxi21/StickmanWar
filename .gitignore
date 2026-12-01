@@ -5,7 +5,7 @@ __pycache__/
 
 # Generated effect review artifacts
 drafts/**/out/
-output/
+assets/
 dist/
 
 # Generated media for the gold mine object

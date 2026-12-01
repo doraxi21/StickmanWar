@@ -19,9 +19,9 @@
 - 2026-11-29/verify: first pass had 19 peak px so the single last ember was 5.3% and failed the checker; added 1 px outward tails to frames 0-4 only, raising the peak to 21 px.
 - 2026-11-29/verify: centre pixel has colour -1 and light 0.0; all drawn pixels sit at least 3 px from the pivot.
 - 2026-11-29/verify: ex.check, check_seeds, check_act and the beanfx kit suite pass.
-- 2026-11-29/review: contact, plain 4x gif, hit gif and peak 4x copied to `output/metal_clash_spark_flecks/` for the owner.
+- 2026-11-29/review: contact, plain 4x gif, hit gif and peak 4x copied to `assets/metal_clash_spark_flecks/` for the owner.
 - 2026-11-29/review: owner approved draft 3 as the common clash spark; drafts 1-2 stay as comparison only.
-- 2026-11-29/export: recorded the approved contract in `docs/EFFECTS.md` (size, fps, pivot, source script and output path); generated media stays in `output/` per project rules.
+- 2026-11-29/export: recorded the approved contract in `docs/EFFECTS.md` (size, fps, pivot, source script and output path); generated media stays in `assets/` per project rules.
 
 ## Open questions
 
@@ -60,7 +60,7 @@
 - build: passed
 - verify: passed
 - review: approved by owner 2026-11-29
-- export: contract documented in `docs/EFFECTS.md`; generated media kept in `output/`
+- export: contract documented in `docs/EFFECTS.md`; generated media kept in `assets/`
 - retro: pending
 
 ## Metrics

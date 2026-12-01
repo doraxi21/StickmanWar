@@ -11,9 +11,9 @@ from PIL import Image, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[3]
 DRAFT = ROOT / "drafts" / "ground_overlays" / "smooth"
-INPUT_DIR = ROOT / "output" / "ground_overlays"
-OUTPUT_DIR = ROOT / "output" / "ground_overlays_smooth"
-BACKGROUND_DIR = ROOT / "output" / "map_concepts"
+INPUT_DIR = ROOT / "assets" / "ground_overlays"
+OUTPUT_DIR = ROOT / "assets" / "ground_overlays_smooth"
+BACKGROUND_DIR = ROOT / "assets" / "map_concepts"
 
 MEDIAN_SIZE = 7
 BLUR_RADIUS = 1.2

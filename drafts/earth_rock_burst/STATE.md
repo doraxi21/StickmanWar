@@ -20,9 +20,9 @@
 - 2026-11-29/build: wrote the script around seeded clods/chips/dust sharing one ballistic path set; peak at frame 2.
 - 2026-11-29/verify: first run passed ex.check, check_seeds and check_act; peak 99 px, last frame 3 px (3%).
 - 2026-11-29/verify: peak debris rises 40 px above the ground anchor; all-frame margins L22/R18/B6/T48, no edge pixels.
-- 2026-11-29/review: owner approved the motion/animation of the draft; visual shape needs work. Added `samples.py` - nine isolated tiles (3 clods, 3 chips, 2 dust, 1 real peak crop) at 8x nearest plus 1x RGBA PNGs in `out/samples/`, copied to `output/earth_rock_burst/samples/`. No animation changed.
+- 2026-11-29/review: owner approved the motion/animation of the draft; visual shape needs work. Added `samples.py` - nine isolated tiles (3 clods, 3 chips, 2 dust, 1 real peak crop) at 8x nearest plus 1x RGBA PNGs in `out/samples/`, copied to `assets/earth_rock_burst/samples/`. No animation changed.
 - 2026-11-29/rule: owner required strict object isolation - each new object is defined only by its own request, never by another effect's sample, reference or convention (recorded in `AGENTS.md` rule 3).
-- 2026-11-29/review: contact, plain 4x gif, hit gif and peak 4x copied to `output/earth_rock_burst/` for the owner.
+- 2026-11-29/review: contact, plain 4x gif, hit gif and peak 4x copied to `assets/earth_rock_burst/` for the owner.
 
 ## Open questions
 

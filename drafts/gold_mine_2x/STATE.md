@@ -11,7 +11,7 @@
 
 ## Decisions
 
-- 2026-12-01/intake: owner chose Dreamina regeneration at larger size, exported to `output/gold_mine_2x/`; original `output/gold_mine/` stays untouched.
+- 2026-12-01/intake: owner chose Dreamina regeneration at larger size, exported to `assets/gold_mine_2x/`; original `assets/gold_mine/` stays untouched.
 - 2026-12-01/intake: contract is 192x128, pivot (96, 112), 1 static frame + 1 glint variant, pixel art 1x logical pixels, binary alpha.
 - 2026-12-01/intake: object isolation applies - this is a separate object build with its own draft/output folders.
 - 2026-12-01/build: Dreamina quote 9 credits (below confirmation threshold); node `node_enys8n2bec`, submit `8ee26d0a-2f2f-4656-bf39-7869424f0073`, resource `6dc4dfb4-6c01-4823-a7f4-c9ec905553ee`, sha256 `831dce9fa344e1b30313472aa1f5ac209dd099f5190f126982db4347a5adcb1d`.
@@ -29,7 +29,7 @@
 - Pivot: (96, 112). Facing: none. Mirror: not needed.
 - Palette: brighter warm gold and brown ore, neutral stone/steel tones, one pale warm glint colour; no emissive glow.
 - Edge: no pixel on cell edge, 8 px margin target.
-- Output: `output/gold_mine_2x/` holds `gold_mine_2x_base.png`, `gold_mine_2x_glint.png`, `preview_1x.png`, `preview_2x.png`, `manifest.json`, `provenance.json`. Generated media not committed.
+- Output: `assets/gold_mine_2x/` holds `gold_mine_2x_base.png`, `gold_mine_2x_glint.png`, `preview_1x.png`, `preview_2x.png`, `manifest.json`, `provenance.json`. Generated media not committed.
 
 ## Gates
 

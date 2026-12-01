@@ -6,7 +6,7 @@
 - Brief: `drafts/gold_mine/brief.md`
 - Spec: `drafts/gold_mine/spec.json`
 - Phase: verify
-- Owner request: start a new asset, "mỏ vàng", inside `output/`; a trial object independent from every earlier object.
+- Owner request: start a new asset, "mỏ vàng", inside `assets/`; a trial object independent from every earlier object.
 - Latest owner revision: make it brighter, larger, add a little stone, and scatter loose gold bits.
 - Last tracked commit before this revision: 8efe4f2
 - Class: prop / resource node. Art source: `dreamina-canvas` with `dreamina_gpt_image_2_5_flare`.
@@ -37,7 +37,7 @@
 - Pivot: (48, 56). Facing: none. Directions: 1. Mirror: not needed.
 - Palette: brighter warm gold and brown ore, neutral stone/steel tones, one pale warm glint colour; no emissive glow.
 - Edge: no pixel on the cell edge, 4 px margin target; measured base bbox x 17..75, y 9..55.
-- Output: `output/gold_mine/` holds `gold_mine_base.png`, `gold_mine_glint.png`, `preview_1x.png`, `preview_4x.png`, `manifest.json`, `provenance.json`. Generated media is not committed; spec, script, brief and tests are committed.
+- Output: `assets/gold_mine/` holds `gold_mine_base.png`, `gold_mine_glint.png`, `preview_1x.png`, `preview_4x.png`, `manifest.json`, `provenance.json`. Generated media is not committed; spec, script, brief and tests are committed.
 
 ## Gates
 

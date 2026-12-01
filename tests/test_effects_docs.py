@@ -14,7 +14,7 @@ class EffectsDocsTest(unittest.TestCase):
             "96×96 px, 6 frame @ 12 fps",
             "pivot (48,48)",
             "drafts/metal_clash_spark_flecks/metal_clash_spark_flecks.py",
-            "output/metal_clash_spark_flecks/",
+            "assets/metal_clash_spark_flecks/",
             "không có lõi ở giữa",
         ):
             self.assertIn(token, text, f"EFFECTS.md thiếu {token}")

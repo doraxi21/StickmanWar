@@ -82,7 +82,7 @@ class DraftsLayoutTest(unittest.TestCase):
         )
         files = list(DRAFTS.rglob("*.py")) + list(DRAFTS.rglob("*.md"))
         files += list((ROOT / "tests").glob("*.py"))
-        files.append(ROOT / "output/map_concepts/provenance.json")
+        files.append(ROOT / "assets/map_concepts/provenance.json")
         for path in files:
             if path.resolve() == Path(__file__).resolve():
                 continue

@@ -11,7 +11,7 @@ from PIL import Image, PngImagePlugin
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_SOURCE = ROOT / "drafts" / "gold_mine_2x" / "finish" / "frames" / "base.png"
-DEFAULT_OUTPUT = ROOT / "output" / "gold_mine_2x"
+DEFAULT_OUTPUT = ROOT / "assets" / "gold_mine_2x"
 
 CELL = (192, 128)
 PIVOT = (96, 112)
@@ -150,7 +150,7 @@ def build(source: Path, output_dir: Path) -> dict:
         "master_key": "solid magenta #FF00FF, removed by master_still approve",
         "pixel_finish": "finish_frames pixel, 1x, 18 colours, rest-height warning; bbox 124x87",
         "glint": "deterministic in-project script, no external generation",
-        "no_overwrite": "output/gold_mine kept intact",
+        "no_overwrite": "assets/gold_mine kept intact",
     }
     (output_dir / "provenance.json").write_text(json.dumps(provenance, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return manifest

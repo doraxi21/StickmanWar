@@ -16,7 +16,7 @@ from PIL import Image, PngImagePlugin
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_SOURCE = ROOT / "drafts" / "gold_mine" / "finish" / "frames" / "base.png"
-DEFAULT_OUTPUT = ROOT / "output" / "gold_mine"
+DEFAULT_OUTPUT = ROOT / "assets" / "gold_mine"
 
 CELL = (96, 64)
 PIVOT = (48, 56)
