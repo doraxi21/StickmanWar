@@ -2,6 +2,8 @@
 
 Chốt ngày 02/12/2026 theo đề xuất đã duyệt. Concept cho 3 map mới đã sinh ngày 02/12/2026, đang chờ duyệt trực quan; art nằm ở `assets/map_campaign_5/` và không commit.
 
+> **Đã có bộ thay thế sáng hơn:** `drafts/maps/campaign_5_bright/` (Pale Bastion, Pale Marsh, Sunlit Steppe). Bộ trong thư mục này giữ làm bản cũ để so sánh, không phải bản đang đề xuất dùng.
+
 ## Nguyên tắc
 
 - 5 màn = 5 unit chiến đấu. **Thợ mỏ** là vai trò kinh tế xuất hiện ở mọi màn, không chiếm một màn riêng.

@@ -1,0 +1,9 @@
+Create exactly ONE wide landscape image (16:9 aspect).
+
+Style: premium 16-bit pixel art (SNES era) for a side-view stickman strategy game, crisp visible chunky pixels, limited palette, strong silhouettes, 3-tone cel shading, no smooth gradients, no blur. No characters, no stickmen, no units, no weapons, no health bars, no UI, no text, no letters, no numbers, no logo, no watermark, no border, no frame.
+
+Subject: "Sunlit Steppe" battlefield background concept. A bright green grassland under clear daylight. Clear depth layers: far rolling grass hills with white clouds and pale haze; a middle layer of tall grass tufts, low bushes and a few pale limestone rocks; a foreground band of flat fresh green grass forming a wide open playable battlefield strip. Keep the central lane broad and unobstructed, with trees or large rocks only near the far edges. Do not draw fences, buildings, castles or characters.
+
+Palette and mood: fresh grass green, light yellow-green, soft lime, pale blue sky, white clouds, light stone grey, warm sunlight. Bright cheerful daylight, high overall luminance. No deep moss green or dark canopy, no murky swamp green, no desert ochre, no snow or ice blue, no purple-grey rock.
+
+Composition: panoramic 16:9, horizon in upper third, clear readable layers, a broad bright ground strip across the middle-lower image, no dark foreground mass, no large close-up object blocking the lane. The playable ground must stay bright so a black stickman silhouette reads clearly against it.

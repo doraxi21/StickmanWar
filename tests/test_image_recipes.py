@@ -10,6 +10,7 @@ EXPECTED = {
     "stone_stickman_statue_2x": ["node_k6d8cch0sd", "9"],
     "map_concepts": ["node_eab4g54h94", "node_rbkbem114w", "24"],
     "map_campaign_5": ["node_m5kxe6cwkh", "node_dzmvxw0td9", "node_b5zv6gn90b", "36"],
+    "map_campaign_5_bright": ["node_1fp3kk67xp", "node_vg4btgqdbw", "node_w9y16brqj9", "36"],
 }
 
 

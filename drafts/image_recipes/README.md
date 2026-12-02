@@ -19,6 +19,6 @@ Thư mục này lưu **prompt + provenance/recipe** để tái tạo ảnh khi c
 ## Nhóm đã có recipe
 
 - `gold_mine/`, `gold_mine_2x/`, `stone_stickman_statue/`, `stone_stickman_statue_2x/` — prompt ở `drafts/<asset>/prompt/`, provenance mirror + `run.json` ở đây/drafts.
-- `map_concepts/`, `map_campaign_5/` — prompt ở `drafts/maps/...`, script tạo node `create_nodes.py` trong cùng thư mục.
+- `map_concepts/`, `map_campaign_5/`, `map_campaign_5_bright/` — prompt ở `drafts/maps/...`, script tạo node `create_nodes.py` trong cùng thư mục.
 - `ground_overlays/ember_desert_ground/`, `ground_overlays/frostreach_ground/` — prompt ở `drafts/ground_overlays/source/...`, script `create_ground_overlays.py` / `run_ground_overlays.py`.
 - Các biến thể deterministic (smooth/flat) không tiêu credit, có script riêng trong `drafts/ground_overlays/`.

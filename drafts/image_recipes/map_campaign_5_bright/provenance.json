@@ -1,0 +1,45 @@
+{
+  "schema": "stickman-war.map_campaign_5_bright.provenance.v1",
+  "route": "dreamina-canvas",
+  "model": "dreamina_gpt_image_2_5_flare",
+  "credit_cost_total": 36,
+  "maps": [
+    {
+      "name": "pale_bastion",
+      "file": "pale_bastion.png",
+      "node_id": "node_1fp3kk67xp",
+      "submit_id": "567a01e3-3f7d-4891-9e54-2e524a4f3cca",
+      "resource_id": "0c2a667c-fb85-4bbf-b4d8-19725c7092b5",
+      "sha256": "31aae53864dc2a65de9a53c2aac0452dbd5ad1332252d6fc75f0fd49d4b14590",
+      "size": [2560, 1440],
+      "credits": 12,
+      "band_luminance": 195.2,
+      "prompt_file": "drafts/maps/campaign_5_bright/prompt_01_pale_bastion.txt"
+    },
+    {
+      "name": "pale_marsh",
+      "file": "pale_marsh.png",
+      "node_id": "node_vg4btgqdbw",
+      "submit_id": "d7a34d23-a569-432b-9487-46713669e543",
+      "resource_id": "9cf199cb-6237-4b01-95ea-de5ddc39294f",
+      "sha256": "1b1a2119ef505d81aa4d3525662c669860263229dd06573b81a743caf69b16cc",
+      "size": [2560, 1440],
+      "credits": 12,
+      "band_luminance": 224.5,
+      "prompt_file": "drafts/maps/campaign_5_bright/prompt_02_pale_marsh.txt"
+    },
+    {
+      "name": "sunlit_steppe",
+      "file": "sunlit_steppe.png",
+      "node_id": "node_w9y16brqj9",
+      "submit_id": "11e7fc68-0680-4af3-8ff3-51904d7d36a0",
+      "resource_id": "2f9b1692-040f-482d-be24-e3bb571f22d8",
+      "sha256": "7086dda83a0b8a4ba5527ba020d27e1a769c2c83c0d0699e474601869d1c0293",
+      "size": [2560, 1440],
+      "credits": 12,
+      "band_luminance": 190.1,
+      "prompt_file": "drafts/maps/campaign_5_bright/prompt_03_sunlit_steppe.txt"
+    }
+  ],
+  "notes": "Bright environment concepts; unit-agnostic. Playable band target >=150/255 so black stickman silhouettes read clearly. No characters/UI/text; not tilemaps."
+}

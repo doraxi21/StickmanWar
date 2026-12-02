@@ -8,7 +8,8 @@ Thư mục này chứa brief, prompt và script tái tạo. File sinh ra nằm �
 drafts/
   maps/
     concepts/       2 background đã duyệt (Ember Desert, Frostreach)
-    campaign_5/     bảng 5 màn + brief map 3-5
+    campaign_5/     bộ map 3-5 cũ (tối), giữ để so sánh
+    campaign_5_bright/  bộ thay thế sáng (Pale Bastion, Pale Marsh, Sunlit Steppe)
   ground_overlays/
     source/         prompt, raw và script key magenta của overlay gốc
     smooth/         bản mịn đã duyệt
