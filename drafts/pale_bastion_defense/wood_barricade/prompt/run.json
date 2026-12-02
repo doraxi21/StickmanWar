@@ -1,0 +1,29 @@
+{
+  "schema": "generate2dsprite.master_run.v1",
+  "tool": {
+    "name": "master_still",
+    "version": "0.6.0"
+  },
+  "command": "prompt",
+  "created": "2026-12-02T11:37:27.727Z",
+  "name": "wood_barricade",
+  "class": "prop",
+  "finish": "pixel",
+  "facing": "none",
+  "key": "#FF00FF",
+  "prompt": {
+    "path": "prompt.txt",
+    "sha256": "c52ae5919b68ee4f3f0a4c5feab60f1c8b24a08f58114710855e7dd2f611c167",
+    "bytes": 2097
+  },
+  "spec": {
+    "path": "spec.json",
+    "sha256": "e1c96f06f53f2e704fcd369aff398b9e8d4f1bf9502040948cb872f45380ed71",
+    "bytes": 1598
+  },
+  "references": [],
+  "media": null,
+  "takes": [],
+  "status": "ok",
+  "warnings": []
+}

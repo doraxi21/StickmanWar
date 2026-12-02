@@ -15,6 +15,8 @@ drafts/
     source/         prompt, raw và script key magenta của overlay gốc
     smooth/         bản mịn đã duyệt
     flat/           bản phẳng thử nghiệm
+  pale_bastion_defense/
+    wood_barricade/ rào gỗ: spec, prompt, finish, export; state intact trước
   <effect>/         draft hiệu ứng (giữ nguyên tên cũ)
   <asset>/          draft asset (giữ nguyên tên cũ)
 ```

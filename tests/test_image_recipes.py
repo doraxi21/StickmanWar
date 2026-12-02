@@ -12,6 +12,7 @@ EXPECTED = {
     "map_campaign_5": ["node_m5kxe6cwkh", "node_dzmvxw0td9", "node_b5zv6gn90b", "36"],
     "map_campaign_5_bright": ["node_1fp3kk67xp", "node_vg4btgqdbw", "node_w9y16brqj9", "36"],
     "map_campaign_5_bright_v2": ["node_8xx2wjmn43", "node_3ptvj4vx3q", "node_j85zh6mcse", "60"],
+    "pale_bastion_defense/wood_barricade": ["node_yy543vrmqw", "12"],
 }
 
 
@@ -51,6 +52,7 @@ class ImageRecipeBackupTest(unittest.TestCase):
             "drafts/maps/campaign_5_bright_v2/prompt_01_pale_bastion.txt": ("Pale Bastion", "16:9"),
             "drafts/maps/campaign_5_bright_v2/prompt_02_pale_marsh.txt": ("Pale Marsh", "16:9"),
             "drafts/maps/campaign_5_bright_v2/prompt_03_sunlit_steppe.txt": ("Sunlit Steppe", "16:9"),
+            "drafts/pale_bastion_defense/wood_barricade/prompt/prompt.txt": ("barricade", "magenta"),
             "drafts/ground_overlays/source/ember_desert/prompt.txt": ("Ember Desert", "magenta"),
             "drafts/ground_overlays/source/frostreach/prompt.txt": ("Frostreach", "magenta"),
         }

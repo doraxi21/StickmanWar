@@ -1,0 +1,11 @@
+Create exactly ONE square image (1024x1024).
+
+Style: premium 16-bit pixel art (SNES era) for a side-view stickman strategy game, crisp visible chunky pixels, limited palette, strong dark outline, 3-tone cel shading, no smooth gradients, no blur. No text, no letters, no numbers, no logo, no watermark, no signature, no UI, no border, no frame, no grid.
+
+Subject: a sturdy wooden barricade of crossed beams and planks, strict 2D side view, flat profile, no perspective, no top-down angle. A free-standing side-view wooden barricade: two thick vertical oak posts angled slightly outward, three horizontal rough-sawn planks crossing them, one diagonal brace behind the planks, pale tan rope lashings wrapped at each joint, small dark iron nails, chipped and splintered plank ends. Weathered warm oak brown with pale tan rope and a few dark iron nails; flat three-tone cel shading, thick dark outline, chunky readable silhouette. No spikes, no stone, no metal frame, no flag, no banner, no ground, no shadow, no scenery, no characters, no text.
+
+Size and position: one single object, the top of the object (including every attached part) about 20 percent below the top edge of the canvas and its lowest point about 20 percent above the bottom edge (the object about 60 percent of the canvas height), centred horizontally, generous empty magenta margin on every side, nothing touching or crossing the edges. The whole object is drawn with solid, fully opaque pixels: no transparency, no semi-transparent glow, no soft aura, nothing blended with the background.
+
+The barricade is a low wide barrier, wider than it is tall: about 65 percent of the canvas width and 40 percent of the canvas height, centred, standing on an invisible flat ground line, with generous empty magenta margin and nothing touching or crossing the edges. The silhouette must read as one solid closed barrier with no floating parts. Keep the rope and wood flat, with no glow, no shine and no soft shadows.
+
+Background: solid flat pure magenta #FF00FF everywhere outside the object, no shadow, no ground, no glow on the background.

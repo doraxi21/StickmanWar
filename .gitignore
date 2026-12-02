@@ -39,3 +39,10 @@ drafts/stone_stickman_statue_2x/takes/
 # Generated media for ground overlays
 drafts/ground_overlays/source/ember_desert/raw/
 drafts/ground_overlays/source/frostreach/raw/
+
+# Generated media for Pale Bastion defense props
+drafts/pale_bastion_defense/*/raw/
+drafts/pale_bastion_defense/*/master/
+drafts/pale_bastion_defense/*/frames/
+drafts/pale_bastion_defense/*/finish/
+drafts/pale_bastion_defense/*/takes/

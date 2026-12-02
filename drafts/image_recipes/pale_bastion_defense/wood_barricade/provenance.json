@@ -1,0 +1,23 @@
+{
+  "schema": "stickman-war.wood_barricade.provenance.v1",
+  "object": "wood_barricade",
+  "image_route": "dreamina-canvas",
+  "model": "dreamina_gpt_image_2_5_flare",
+  "mode": "t2i",
+  "ratio": "1:1",
+  "resolution": "2K",
+  "node_id": "node_yy543vrmqw",
+  "submit_id": "cd225e80-a493-4534-bdc8-a1379d8c5464",
+  "resource_id": "05db6f6e-4743-4459-8ef4-3b49b34e390c",
+  "source_sha256": "2b93016372b0881021b4a615344360dcef138f29471313226937327ca66b7df6",
+  "source_size": [
+    2048,
+    2048
+  ],
+  "credit_cost": 12,
+  "master_key": "solid magenta #FF00FF, removed by master_still approve",
+  "pixel_finish": "finish_frames pixel, 1x, 14 base colours, target height 52, canvas 96x64, anchor (48,58)",
+  "cleanup": "prepare_frames.py kept only the largest 4-connected component (removed 291 px of detached shards)",
+  "prompt_file": "drafts/pale_bastion_defense/wood_barricade/prompt/prompt.txt",
+  "notes": "Standalone prop, unit-agnostic. No characters, UI, text or ground in the source. Generated media not committed."
+}
