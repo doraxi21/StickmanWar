@@ -17,6 +17,7 @@ drafts/
     flat/           bản phẳng thử nghiệm
   pale_bastion_defense/
     wood_barricade/ rào gỗ: spec, prompt, finish, states, export
+  dusk_dust_wind/   weather bụi/gió hoàng hôn: brief, STATE, script beanfx (0 credit)
   <effect>/         draft hiệu ứng (giữ nguyên tên cũ)
   <asset>/          draft asset (giữ nguyên tên cũ)
 ```

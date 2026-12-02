@@ -18,11 +18,12 @@ Bộ prop phòng thủ cho chiến trường Pale Bastion. Đây là **các obje
 | 3 | `spike_barricade` | Rào chông gây sát thương khi áp sát | Chưa tạo |
 | 4 | `guard_statue` | Tượng vệ binh, aura giáp | Chưa tạo |
 | 5 | `banner_monument` | Bia/cột cờ, buff rally | Chưa tạo |
-| 6 | `dusk_dust_wind` | Hiệu ứng bụi/gió hoàng hôn | Chưa tạo |
+| 6 | `dusk_dust_wind` | Hiệu ứng bụi/gió hoàng hôn | **Bản loop 48 frame đã tạo (0 credit, code-drawn)**, chờ duyệt hình |
 
 ## Chi phí đã dùng
 
 - `wood_barricade`: 12 credit (Dreamina, 1 ảnh 1:1 2K).
+- `dusk_dust_wind`: 0 credit (dựng bằng Python/beanfx, không gọi model ảnh).
 - Các prop còn lại: chưa sinh, chưa tốn credit. Giá mỗi ảnh dự kiến 12 credit; sẽ báo lại trước khi chạy.
 
 ## Đường dẫn
