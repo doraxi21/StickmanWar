@@ -1,0 +1,14 @@
+{
+  "schema": "stickman-war.gold_mine.provenance.v1",
+  "object": "gold_mine",
+  "image_route": "dreamina-canvas",
+  "model": "dreamina_gpt_image_2_5_flare",
+  "node_id": "node_m167qj4gw5",
+  "submit_id": "0756d3ea-a584-4005-80af-ac6c7e411256",
+  "resource_id": "3bf3c3ed-32ce-4e98-86aa-97dc051ddcc9",
+  "source_sha256": "ba41688a5a1ff2f01b37921df531d622877704a1c08197f69df679113a1dd589",
+  "credit_cost": 9,
+  "master_key": "solid magenta #FF00FF, removed by master_still approve",
+  "pixel_finish": "finish_frames pixel, 1x, 17 base colours, canvas-fit and rest-height warnings; bbox 59x47",
+  "glint": "deterministic in-project script, no external generation"
+}

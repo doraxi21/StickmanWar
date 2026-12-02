@@ -23,3 +23,4 @@ drafts/
 - Overlay: `source/` là đầu vào; `smooth/` và `flat/` là biến thể deterministic, 0 credit.
 - Effect/asset cũ giữ nguyên vị trí để không gãy đường dẫn đã ghi trong `docs/` và test.
 - Script chạy từ thư mục project, không phụ thuộc `cwd` khi có thể tính path từ `__file__`.
+- Backup ảnh: xem `image_recipes/` — lưu prompt/provenance để tái tạo; ảnh thật vẫn nằm ở `assets/` và không commit.

@@ -12,7 +12,7 @@ if ([string]::IsNullOrWhiteSpace($rules)) {
     throw 'AGENTS.md must not be empty.'
 }
 
-foreach ($requiredTerm in @('Git commit', 'tracking', 'rollback', 'tests', 'validation', 'passed', 'object isolation')) {
+foreach ($requiredTerm in @('Git commit', 'tracking', 'rollback', 'tests', 'validation', 'passed', 'object isolation', 'prompt + recipe/provenance')) {
     if (-not $rules.Contains($requiredTerm)) {
         throw "AGENTS.md is missing required policy term: $requiredTerm"
     }

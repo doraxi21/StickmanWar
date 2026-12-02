@@ -1,0 +1,31 @@
+{
+  "schema": "stickman-war.map_concepts.provenance.v1",
+  "route": "dreamina-canvas",
+  "model": "dreamina_gpt_image_2_5_flare",
+  "credit_cost_total": 24,
+  "maps": [
+    {
+      "name": "ember_desert",
+      "file": "ember_desert.png",
+      "node_id": "node_eab4g54h94",
+      "submit_id": "3eac47d3-44e0-48a1-bfde-df3785b145ff",
+      "resource_id": "0afa95ec-95fd-404e-8db0-df810bd76952",
+      "sha256": "fcc566d7206d4b5d171d536acea7e5eee3d3939bc323a1ce54492bd393919a42",
+      "size": [2560, 1440],
+      "credits": 12,
+      "prompt_file": "drafts/maps/concepts/prompt_ember_desert.txt"
+    },
+    {
+      "name": "frostreach",
+      "file": "frostreach.png",
+      "node_id": "node_rbkbem114w",
+      "submit_id": "d72f8fd4-8d3a-41a3-9391-3c67e3ad02e6",
+      "resource_id": "9dbb4c49-a5aa-40b3-b076-86d77078d56a",
+      "sha256": "96bcd39ac1ce19a9de8eec66412cff2be9694a062c3a4d7a10eb295c41022e5a",
+      "size": [2560, 1440],
+      "credits": 12,
+      "prompt_file": "drafts/maps/concepts/prompt_frostreach.txt"
+    }
+  ],
+  "notes": "Concept 16:9 backgrounds only; no characters/UI/text; not tilemaps."
+}

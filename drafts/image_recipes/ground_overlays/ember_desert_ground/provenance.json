@@ -1,0 +1,12 @@
+{
+  "schema": "stickman-war.ground_overlay.provenance.v1",
+  "name": "ember_desert_ground",
+  "image_route": "dreamina-canvas",
+  "model": "dreamina_gpt_image_2_5_flare",
+  "node_id": "node_fsdq4sdhj1",
+  "submit_id": "cd3f839f-0d07-4767-be5a-d6e91fb984fb",
+  "resource_id": "06bed87c-7360-4258-9740-961081cd5caf",
+  "source_sha256": "3f5cd931e0da1bd2ab286671bad31c8a8fbb7554a86db9145d3ba2123e854b16",
+  "credit_cost": 12,
+  "postprocess": "magenta keyed to transparent in-project"
+}

@@ -1,0 +1,12 @@
+{
+  "schema": "stickman-war.ground_overlay.provenance.v1",
+  "name": "frostreach_ground",
+  "image_route": "dreamina-canvas",
+  "model": "dreamina_gpt_image_2_5_flare",
+  "node_id": "node_dbn31qhbha",
+  "submit_id": "714fa80c-3f53-4a5b-944f-b7b3e493bf1f",
+  "resource_id": "d8529ada-d7eb-429f-92b4-fbf545507c8c",
+  "source_sha256": "2c64b8fe6e30a1ce63dd3267c23000fd58705d61907544d03103021e78be1ea8",
+  "credit_cost": 12,
+  "postprocess": "magenta keyed to transparent in-project"
+}

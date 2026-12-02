@@ -1,0 +1,13 @@
+{
+  "schema": "stickman-war.stone_stickman_statue.provenance.v1",
+  "object": "stone_stickman_statue",
+  "image_route": "dreamina-canvas",
+  "model": "dreamina_gpt_image_2_5_flare",
+  "node_id": "node_5ekkafm527",
+  "submit_id": "02b558a6-77d2-4043-97d5-86b612fc5427",
+  "resource_id": "d517e4a6-06ac-49a6-9fec-263ea86430b3",
+  "source_sha256": "08dbbb6c2b3907c12a06d04b3d7aac980871cd2e5144ccdf7fa523e4ccc7064c",
+  "credit_cost": 9,
+  "master_key": "solid magenta #FF00FF, removed by master_still approve",
+  "pixel_finish": "finish_frames pixel, 1x, 10 grey tones, canvas-fit and rest-height warnings"
+}

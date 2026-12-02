@@ -1,0 +1,42 @@
+{
+  "schema": "stickman-war.map_campaign_5.provenance.v1",
+  "route": "dreamina-canvas",
+  "model": "dreamina_gpt_image_2_5_flare",
+  "credit_cost_total": 36,
+  "maps": [
+    {
+      "name": "rift_pass",
+      "file": "rift_pass.png",
+      "node_id": "node_m5kxe6cwkh",
+      "submit_id": "289a1ff8-ca88-4bf1-a542-ea8ad69c52a7",
+      "resource_id": "31bd9567-8c92-4087-a623-279f12abd0d2",
+      "sha256": "8bcc2824a4a7d21f254657216501e3349155744ed1fe37a524663ecae0962e13",
+      "size": [2560, 1440],
+      "credits": 12,
+      "prompt_file": "drafts/maps/campaign_5/prompt_03_rift_pass.txt"
+    },
+    {
+      "name": "sulfur_mire",
+      "file": "sulfur_mire.png",
+      "node_id": "node_dzmvxw0td9",
+      "submit_id": "e51e4766-9927-4321-882a-a030e8fd7917",
+      "resource_id": "2beee992-0423-4b57-a51c-33aa521c8ce2",
+      "sha256": "68755663c59327c46a2ac8ffb9aea8e233acaf500d53347b04714bef08a1d2e8",
+      "size": [2560, 1440],
+      "credits": 12,
+      "prompt_file": "drafts/maps/campaign_5/prompt_04_sulfur_mire.txt"
+    },
+    {
+      "name": "elderwood",
+      "file": "elderwood.png",
+      "node_id": "node_b5zv6gn90b",
+      "submit_id": "07fbd08b-a929-4c2f-98d5-0d48149912e9",
+      "resource_id": "c2dc96b6-7e81-4759-ae6e-fa5e166d0000",
+      "sha256": "4e74e0e690d3e9d496b2481ffd357473a96771a5deb7c93b9c7163eb71bca41e",
+      "size": [2560, 1440],
+      "credits": 12,
+      "prompt_file": "drafts/maps/campaign_5/prompt_05_elderwood.txt"
+    }
+  ],
+  "notes": "Concept 16:9 backgrounds only; no characters/UI/text; not tilemaps. Each map palette/layout follows its own brief."
+}
