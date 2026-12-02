@@ -1,8 +1,8 @@
-"""Export the standalone wood_barricade prop.
+"""Export the standalone wood_barricade prop with its three states.
 
-Input: the approved, finished 96x64 RGBA frame. Output: game-ready PNG,
-reviews, manifest and provenance under assets/pale_bastion_defense/wood_barricade/.
-Generated media stays out of git.
+Input: the approved, finished intact frame plus the deterministic damaged and
+destroyed states. Output: game-ready PNGs, previews, manifest and provenance
+under assets/pale_bastion_defense/wood_barricade/. Generated media stays out of git.
 """
 
 from __future__ import annotations
@@ -16,16 +16,19 @@ from PIL import Image, PngImagePlugin
 
 ROOT = Path(__file__).resolve().parents[3]
 BASE = ROOT / "drafts" / "pale_bastion_defense" / "wood_barricade"
-DEFAULT_SOURCE = BASE / "finish" / "frames" / "base.png"
+DEFAULT_STATES = BASE / "finish" / "states"
 DEFAULT_OUTPUT = ROOT / "assets" / "pale_bastion_defense" / "wood_barricade"
 
 CELL = (96, 64)
 PIVOT = (48, 58)
+STATES = ("intact", "damaged", "destroyed")
 NODE_ID = "node_yy543vrmqw"
 SUBMIT_ID = "cd225e80-a493-4534-bdc8-a1379d8c5464"
 RESOURCE_ID = "05db6f6e-4743-4459-8ef4-3b49b34e390c"
 SOURCE_SHA256 = "2b93016372b0881021b4a615344360dcef138f29471313226937327ca66b7df6"
 CREDITS = 12
+BACKGROUND = (92, 96, 104, 255)
+GUTTER = 24
 
 
 def palette(image: Image.Image) -> list[str]:
@@ -34,9 +37,10 @@ def palette(image: Image.Image) -> list[str]:
     return sorted({f"#{r:02x}{g:02x}{b:02x}" for r, g, b in visible.tolist()})
 
 
-def png_metadata() -> PngImagePlugin.PngInfo:
+def png_metadata(state: str) -> PngImagePlugin.PngInfo:
     meta = PngImagePlugin.PngInfo()
     meta.add_text("object", "wood_barricade")
+    meta.add_text("state", state)
     meta.add_text("pivot", f"{PIVOT[0]},{PIVOT[1]}")
     return meta
 
@@ -48,42 +52,78 @@ def preview(frame: Image.Image, scale: int, background: tuple[int, int, int, int
     return canvas
 
 
-def build(source: Path, output_dir: Path) -> dict:
-    frame = Image.open(source).convert("RGBA")
-    if frame.size != CELL:
-        raise ValueError(f"frame size must be {CELL}, got {frame.size}")
-    if not np.all(np.isin(np.asarray(frame)[..., 3], (0, 255))):
-        raise ValueError("frame alpha must be binary")
+def sheet(frames: list[Image.Image], scale: int) -> Image.Image:
+    panel = CELL[0] * scale, CELL[1] * scale
+    width = panel[0] * len(frames) + GUTTER * (len(frames) - 1)
+    canvas = Image.new("RGBA", (width, panel[1]), BACKGROUND)
+    for index, frame in enumerate(frames):
+        big = frame.resize(panel, Image.Resampling.NEAREST)
+        canvas.alpha_composite(big, (index * (panel[0] + GUTTER), 0))
+    return canvas
+
+
+def build(states_dir: Path, output_dir: Path) -> dict:
+    loaded = {}
+    for state in STATES:
+        path = states_dir / f"{state}.png"
+        if not path.exists():
+            raise FileNotFoundError(path)
+        frame = Image.open(path).convert("RGBA")
+        if frame.size != CELL:
+            raise ValueError(f"{state} frame size must be {CELL}, got {frame.size}")
+        if not np.all(np.isin(np.asarray(frame)[..., 3], (0, 255))):
+            raise ValueError(f"{state} frame alpha must be binary")
+        loaded[state] = frame
 
     output_dir.mkdir(parents=True, exist_ok=True)
-    meta = png_metadata()
-    frame.save(output_dir / "wood_barricade_base.png", pnginfo=meta)
+    frames = []
+    previews = []
+    state_palettes = {}
+    for state, frame in loaded.items():
+        name = f"wood_barricade_{state}.png"
+        frame.save(output_dir / name, pnginfo=png_metadata(state))
+        for scale in (1, 4):
+            preview_name = f"preview_{state}_{scale}x.png"
+            preview(frame, scale, BACKGROUND).save(output_dir / preview_name)
+            previews.append(preview_name)
+        state_palettes[state] = palette(frame)
+        frames.append(
+            {
+                "id": state,
+                "file": name,
+                "source": (
+                    "finish/frames/base.png"
+                    if state == "intact"
+                    else f"finish/states/{state}.png"
+                ),
+                "derived": None if state == "intact" else "deterministic, 0 credit",
+            }
+        )
 
-    # Mid-grey stays readable for warm wood; keep the real asset transparent.
-    preview(frame, 1, (92, 96, 104, 255)).save(output_dir / "preview_1x.png")
-    preview(frame, 4, (92, 96, 104, 255)).save(output_dir / "preview_4x.png")
+    sheet(list(loaded.values()), 4).save(output_dir / "states_sheet_4x.png")
 
-    colours = palette(frame)
+    colours = sorted({colour for values in state_palettes.values() for colour in values})
     manifest = {
-        "schema": "stickman-war.wood_barricade.v1",
+        "schema": "stickman-war.wood_barricade.v2",
         "object": "wood_barricade",
         "role": "destructible ground barricade",
         "cell": list(CELL),
         "pivot": list(PIVOT),
-        "frames": [{"id": "intact", "file": "wood_barricade_base.png"}],
+        "frames": frames,
         "fps": None,
         "loop": False,
         "alpha": "binary",
         "palette": colours,
-        "previews": ["preview_1x.png", "preview_4x.png"],
-        "notes": "Standalone prop; states damaged/destroyed are not part of this asset yet.",
+        "state_palettes": state_palettes,
+        "previews": previews + ["states_sheet_4x.png"],
+        "notes": "Standalone prop, unit-agnostic. intact is the approved still; damaged/destroyed are deterministic derivations with no extra credit.",
     }
     (output_dir / "manifest.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
 
     provenance = {
-        "schema": "stickman-war.wood_barricade.provenance.v1",
+        "schema": "stickman-war.wood_barricade.provenance.v2",
         "object": "wood_barricade",
         "image_route": "dreamina-canvas",
         "model": "dreamina_gpt_image_2_5_flare",
@@ -99,6 +139,11 @@ def build(source: Path, output_dir: Path) -> dict:
         "master_key": "solid magenta #FF00FF, removed by master_still approve",
         "pixel_finish": "finish_frames pixel, 1x, 14 base colours, target height 52, canvas 96x64, anchor (48,58)",
         "cleanup": "prepare_frames.py kept only the largest 4-connected component (removed 291 px of detached shards)",
+        "states": {
+            "intact": "approved master, finish/frames/base.png",
+            "damaged": "states.py: top plank smashed, right post nicked, two boards bitten, broken chunk dropped on the ground; 0 credit",
+            "destroyed": "states.py: two splintered post stumps plus a relocated plank debris pile; 0 credit",
+        },
         "prompt_file": "drafts/pale_bastion_defense/wood_barricade/prompt/prompt.txt",
         "notes": "Standalone prop, unit-agnostic. No characters, UI, text or ground in the source. Generated media not committed.",
     }
@@ -110,10 +155,10 @@ def build(source: Path, output_dir: Path) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, default=DEFAULT_SOURCE)
+    parser.add_argument("--states-dir", type=Path, default=DEFAULT_STATES)
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT)
     args = parser.parse_args()
-    manifest = build(args.source, args.output_dir)
+    manifest = build(args.states_dir, args.output_dir)
     print(json.dumps(manifest, ensure_ascii=False))
 
 

@@ -1,5 +1,5 @@
 {
-  "schema": "stickman-war.wood_barricade.provenance.v1",
+  "schema": "stickman-war.wood_barricade.provenance.v2",
   "object": "wood_barricade",
   "image_route": "dreamina-canvas",
   "model": "dreamina_gpt_image_2_5_flare",
@@ -18,6 +18,11 @@
   "master_key": "solid magenta #FF00FF, removed by master_still approve",
   "pixel_finish": "finish_frames pixel, 1x, 14 base colours, target height 52, canvas 96x64, anchor (48,58)",
   "cleanup": "prepare_frames.py kept only the largest 4-connected component (removed 291 px of detached shards)",
+  "states": {
+    "intact": "approved master, finish/frames/base.png",
+    "damaged": "states.py: top plank smashed, right post nicked, two boards bitten, broken chunk dropped on the ground; 0 credit",
+    "destroyed": "states.py: two splintered post stumps plus a relocated plank debris pile; 0 credit"
+  },
   "prompt_file": "drafts/pale_bastion_defense/wood_barricade/prompt/prompt.txt",
   "notes": "Standalone prop, unit-agnostic. No characters, UI, text or ground in the source. Generated media not committed."
 }

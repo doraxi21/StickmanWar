@@ -51,6 +51,7 @@ NEW_PATHS = (
     "pale_bastion_defense/wood_barricade/STATE.md",
     "pale_bastion_defense/wood_barricade/create_node.py",
     "pale_bastion_defense/wood_barricade/prepare_frames.py",
+    "pale_bastion_defense/wood_barricade/states.py",
     "pale_bastion_defense/wood_barricade/export.py",
     "pale_bastion_defense/wood_barricade/prompt/prompt.txt",
     "pale_bastion_defense/wood_barricade/prompt/spec.json",

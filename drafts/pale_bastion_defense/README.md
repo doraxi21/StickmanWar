@@ -13,7 +13,7 @@ Bộ prop phòng thủ cho chiến trường Pale Bastion. Đây là **các obje
 
 | # | Asset | Vai trò | Trạng thái |
 |---|---|---|---|
-| 1 | `wood_barricade` | Rào gỗ chặn đường, HP thấp, có thể cháy | **Base intact đã tạo**, chờ duyệt hình |
+| 1 | `wood_barricade` | Rào gỗ chặn đường, HP thấp, có thể cháy | **3 state intact/damaged/destroyed đã tạo**, chờ duyệt hình |
 | 2 | `stone_barricade` | Ụ đá chặn tên, HP cao | Chưa tạo |
 | 3 | `spike_barricade` | Rào chông gây sát thương khi áp sát | Chưa tạo |
 | 4 | `guard_statue` | Tượng vệ binh, aura giáp | Chưa tạo |

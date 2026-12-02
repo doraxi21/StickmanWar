@@ -20,6 +20,20 @@ def load(name: str, path: Path):
     return mod
 
 
+def solid_frame() -> Image.Image:
+    """A crude barricade footprint wide enough for the state masks."""
+    frame = Image.new("RGBA", (96, 64), (0, 0, 0, 0))
+    arr = np.zeros((64, 96, 4), dtype=np.uint8)
+    # two posts
+    arr[6:58, 13:26] = (119, 59, 11, 255)
+    arr[6:58, 67:84] = (97, 48, 12, 255)
+    # three planks
+    arr[15:25, 15:80] = (183, 96, 2, 255)
+    arr[27:39, 14:83] = (139, 70, 11, 255)
+    arr[39:49, 12:84] = (156, 81, 6, 255)
+    return Image.fromarray(arr, "RGBA")
+
+
 class WoodBarricadeTest(unittest.TestCase):
     def test_draft_files_exist(self):
         for rel in (
@@ -28,6 +42,7 @@ class WoodBarricadeTest(unittest.TestCase):
             "STATE.md",
             "create_node.py",
             "prepare_frames.py",
+            "states.py",
             "export.py",
             "prompt/prompt.txt",
             "prompt/spec.json",
@@ -90,63 +105,107 @@ class WoodBarricadeTest(unittest.TestCase):
         self.assertTrue(keep[1:4, 1:4].all())
         self.assertFalse(keep[5, 5])
 
-    def test_export_builds_contract(self):
+    def test_states_are_deterministic_and_stay_in_palette(self):
+        mod = load("wood_states", BASE / "states.py")
+        intact = solid_frame()
+        damaged = mod.make_damaged(intact)
+        destroyed = mod.make_destroyed(intact)
+
+        for state in (damaged, destroyed):
+            self.assertEqual(state.size, (96, 64))
+            arr = np.asarray(state)
+            self.assertTrue(np.all(np.isin(arr[..., 3], (0, 255))))
+
+        allowed = {tuple(int(c) for c in row) for row in np.asarray(intact)[np.asarray(intact)[..., 3] > 0][:, :3].tolist()}
+        for state in (damaged, destroyed):
+            visible = np.asarray(state)[np.asarray(state)[..., 3] > 0][:, :3]
+            colours = {tuple(int(c) for c in row) for row in visible.tolist()}
+            self.assertLessEqual(colours, allowed)
+
+        again = mod.make_damaged(intact)
+        self.assertTrue(np.array_equal(np.asarray(again), np.asarray(damaged)))
+
+        def area(image):
+            return int((np.asarray(image)[..., 3] > 0).sum())
+
+        self.assertLess(area(damaged), area(intact))
+        self.assertLess(area(destroyed), area(damaged))
+        ys, _ = np.where(np.asarray(destroyed)[..., 3] > 0)
+        self.assertGreaterEqual(int(ys.min()), 48)
+
+    def test_export_builds_three_state_contract(self):
         mod = load("wood_export", BASE / "export.py")
-        frame = Image.new("RGBA", (96, 64), (0, 0, 0, 0))
-        block = Image.new("RGBA", (72, 52), (119, 59, 11, 255))
-        frame.alpha_composite(block, (12, 6))
+        states_mod = load("wood_states_export", BASE / "states.py")
+        intact = solid_frame()
+        states = {
+            "intact": intact,
+            "damaged": states_mod.make_damaged(intact),
+            "destroyed": states_mod.make_destroyed(intact),
+        }
 
         with tempfile.TemporaryDirectory() as tmp:
-            source = Path(tmp) / "base.png"
-            frame.save(source)
+            states_dir = Path(tmp) / "states"
+            states_dir.mkdir()
+            for name, frame in states.items():
+                frame.save(states_dir / f"{name}.png")
             out = Path(tmp) / "out"
-            manifest = mod.build(source, out)
+            manifest = mod.build(states_dir, out)
 
             self.assertEqual(manifest["cell"], [96, 64])
             self.assertEqual(manifest["pivot"], [48, 58])
-            self.assertEqual(manifest["frames"][0]["id"], "intact")
-            self.assertTrue((out / "wood_barricade_base.png").exists())
-            self.assertTrue((out / "preview_1x.png").exists())
-            self.assertTrue((out / "preview_4x.png").exists())
-
-            exported = Image.open(out / "wood_barricade_base.png")
-            self.assertEqual(exported.size, (96, 64))
-            self.assertEqual(exported.text.get("pivot"), "48,58")
-            alpha = np.asarray(exported.convert("RGBA"))[..., 3]
-            self.assertTrue(np.all(np.isin(alpha, (0, 255))))
+            self.assertEqual([frame["id"] for frame in manifest["frames"]], ["intact", "damaged", "destroyed"])
+            self.assertIsNone(manifest["frames"][0]["derived"])
+            for state in ("intact", "damaged", "destroyed"):
+                path = out / f"wood_barricade_{state}.png"
+                self.assertTrue(path.exists(), path.name)
+                self.assertTrue((out / f"preview_{state}_1x.png").exists())
+                self.assertTrue((out / f"preview_{state}_4x.png").exists())
+                with Image.open(path) as exported:
+                    self.assertEqual(exported.size, (96, 64))
+                    self.assertEqual(exported.text.get("state"), state)
+                    self.assertEqual(exported.text.get("pivot"), "48,58")
+                    alpha = np.asarray(exported.convert("RGBA"))[..., 3]
+                    self.assertTrue(np.all(np.isin(alpha, (0, 255))))
+            self.assertTrue((out / "states_sheet_4x.png").exists())
 
             provenance = json.loads((out / "provenance.json").read_text(encoding="utf-8"))
             self.assertEqual(provenance["node_id"], "node_yy543vrmqw")
             self.assertEqual(provenance["credit_cost"], 12)
             self.assertIn("largest 4-connected component", provenance["cleanup"])
+            self.assertEqual(set(provenance["states"]), {"intact", "damaged", "destroyed"})
 
     def test_generated_asset_contract_when_present(self):
         if not ASSET.exists():
             self.skipTest("assets/ is generated locally and not committed")
-        path = ASSET / "wood_barricade_base.png"
-        self.assertTrue(path.exists())
-        with Image.open(path) as image:
-            self.assertEqual(image.size, (96, 64))
-            self.assertEqual(image.text.get("pivot"), "48,58")
-            arr = np.asarray(image.convert("RGBA"))
-            self.assertTrue(np.all(np.isin(arr[..., 3], (0, 255))))
-            visible = arr[arr[..., 3] > 0]
-            self.assertLessEqual(len(np.unique(visible[:, :3], axis=0)), 16)
-            ys, xs = np.where(arr[..., 3] > 0)
-            self.assertGreaterEqual(xs.min(), 4)
-            self.assertGreaterEqual(ys.min(), 4)
-            self.assertGreaterEqual(95 - xs.max(), 4)
-            self.assertGreaterEqual(63 - ys.max(), 4)
-            self.assertGreaterEqual(xs.max() - xs.min() + 1, 60)
-            self.assertLessEqual(xs.max() - xs.min() + 1, 80)
-            self.assertGreaterEqual(ys.max() - ys.min() + 1, 40)
-            self.assertLessEqual(ys.max() - ys.min() + 1, 56)
-
         manifest = json.loads((ASSET / "manifest.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["object"], "wood_barricade")
         self.assertEqual(manifest["cell"], [96, 64])
         self.assertEqual(manifest["pivot"], [48, 58])
         self.assertFalse(manifest["loop"])
+        self.assertEqual([frame["id"] for frame in manifest["frames"]], ["intact", "damaged", "destroyed"])
+
+        for frame in manifest["frames"]:
+            path = ASSET / frame["file"]
+            self.assertTrue(path.exists(), frame["file"])
+            with Image.open(path) as image:
+                self.assertEqual(image.size, (96, 64))
+                self.assertEqual(image.text.get("pivot"), "48,58")
+                self.assertEqual(image.text.get("state"), frame["id"])
+                arr = np.asarray(image.convert("RGBA"))
+                self.assertTrue(np.all(np.isin(arr[..., 3], (0, 255))))
+                visible = arr[arr[..., 3] > 0]
+                self.assertLessEqual(len(np.unique(visible[:, :3], axis=0)), 16)
+                ys, xs = np.where(arr[..., 3] > 0)
+                self.assertGreaterEqual(xs.min(), 4)
+                self.assertGreaterEqual(ys.min(), 4)
+                self.assertGreaterEqual(95 - xs.max(), 4)
+                self.assertGreaterEqual(63 - ys.max(), 4)
+
+        intact = np.asarray(Image.open(ASSET / "wood_barricade_intact.png").convert("RGBA"))
+        damaged = np.asarray(Image.open(ASSET / "wood_barricade_damaged.png").convert("RGBA"))
+        destroyed = np.asarray(Image.open(ASSET / "wood_barricade_destroyed.png").convert("RGBA"))
+        self.assertLess(int((damaged[..., 3] > 0).sum()), int((intact[..., 3] > 0).sum()))
+        self.assertLess(int((destroyed[..., 3] > 0).sum()), int((damaged[..., 3] > 0).sum()))
 
     def test_recipe_mirror_exists(self):
         path = MIRROR / "provenance.json"
