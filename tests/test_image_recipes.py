@@ -11,6 +11,7 @@ EXPECTED = {
     "map_concepts": ["node_eab4g54h94", "node_rbkbem114w", "24"],
     "map_campaign_5": ["node_m5kxe6cwkh", "node_dzmvxw0td9", "node_b5zv6gn90b", "36"],
     "map_campaign_5_bright": ["node_1fp3kk67xp", "node_vg4btgqdbw", "node_w9y16brqj9", "36"],
+    "map_campaign_5_bright_v2": ["node_8xx2wjmn43", "node_3ptvj4vx3q", "node_j85zh6mcse", "60"],
 }
 
 
@@ -47,6 +48,9 @@ class ImageRecipeBackupTest(unittest.TestCase):
             "drafts/maps/campaign_5/prompt_03_rift_pass.txt": ("Rift Pass", "16:9"),
             "drafts/maps/campaign_5/prompt_04_sulfur_mire.txt": ("Sulfur Mire", "16:9"),
             "drafts/maps/campaign_5/prompt_05_elderwood.txt": ("Elderwood", "16:9"),
+            "drafts/maps/campaign_5_bright_v2/prompt_01_pale_bastion.txt": ("Pale Bastion", "16:9"),
+            "drafts/maps/campaign_5_bright_v2/prompt_02_pale_marsh.txt": ("Pale Marsh", "16:9"),
+            "drafts/maps/campaign_5_bright_v2/prompt_03_sunlit_steppe.txt": ("Sunlit Steppe", "16:9"),
             "drafts/ground_overlays/source/ember_desert/prompt.txt": ("Ember Desert", "magenta"),
             "drafts/ground_overlays/source/frostreach/prompt.txt": ("Frostreach", "magenta"),
         }

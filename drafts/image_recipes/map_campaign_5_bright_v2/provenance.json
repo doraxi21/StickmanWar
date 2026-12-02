@@ -1,0 +1,87 @@
+{
+  "schema": "stickman-war.map_campaign_5_bright_v2.provenance.v1",
+  "route": "dreamina-canvas",
+  "model": "dreamina_gpt_image_2_5_flare",
+  "mode": "t2i",
+  "ratio": "16:9",
+  "resolution": "2K",
+  "count": 1,
+  "credit_cost_total": 60,
+  "credit_breakdown": [
+    {
+      "stage": "first_pass",
+      "credits": 36,
+      "note": "Pale Bastion and Sunlit Steppe were discarded for being too dark; Pale Marsh was kept."
+    },
+    {
+      "stage": "correction",
+      "credits": 24,
+      "note": "Re-generated Pale Bastion and Sunlit Steppe with brighter early-dusk / late-afternoon prompts."
+    }
+  ],
+  "maps": [
+    {
+      "name": "pale_bastion",
+      "file": "pale_bastion.png",
+      "node_id": "node_8xx2wjmn43",
+      "submit_id": "71f68ce2-c03f-4aca-8e63-1bb1be2bc0d5",
+      "resource_id": "bfcc5b70-3b73-4e02-8510-c40cd7d3ee7c",
+      "sha256": "dd8296cbf8002b6cbdde4d13d091a814be4423c75bdb6bf2c81ed2fd434068b3",
+      "size": [2560, 1440],
+      "credits": 12,
+      "mood": "early dusk",
+      "band_luminance_75_100": 180.6,
+      "prompt_file": "drafts/maps/campaign_5_bright_v2/prompt_01_pale_bastion.txt",
+      "post_process": null
+    },
+    {
+      "name": "pale_marsh",
+      "file": "pale_marsh.png",
+      "node_id": "node_3ptvj4vx3q",
+      "submit_id": "9fab94ad-f783-4073-bd1c-d3d079301994",
+      "resource_id": "b88f91fc-d010-4a88-843b-36afe8c4c78d",
+      "sha256": "dafef3c03c4c2e1ac08791f6401d11fae1892f405d0f094075b11505a737d548",
+      "size": [2560, 1440],
+      "credits": 12,
+      "mood": "moonlit night",
+      "band_luminance_75_100": 178.7,
+      "prompt_file": "drafts/maps/campaign_5_bright_v2/prompt_02_pale_marsh.txt",
+      "post_process": null
+    },
+    {
+      "name": "sunlit_steppe",
+      "file": "sunlit_steppe.png",
+      "node_id": "node_j85zh6mcse",
+      "submit_id": "0f7d9858-4224-49c9-8eb7-e925a7e80a7c",
+      "resource_id": "516f347e-3579-4f24-a479-bd46d08afc3d",
+      "sha256": "830ab9f7848d75dc7707e80376d4ae7385a0160aeb954c23762605459b16d8d5",
+      "size": [2560, 1440],
+      "credits": 12,
+      "mood": "late-afternoon golden light",
+      "band_luminance_75_100": 165.4,
+      "prompt_file": "drafts/maps/campaign_5_bright_v2/prompt_03_sunlit_steppe.txt",
+      "post_process": {
+        "script": "drafts/maps/campaign_5_bright_v2/grade_ground.py",
+        "gamma": 0.82,
+        "feather": [0.55, 0.7],
+        "raw_file": "assets/map_campaign_5_bright_v2/raw/sunlit_steppe_v2b.png",
+        "raw_sha256": "bbb98c436127a1f1d1b930a91bea1e06ec2cdba569bd41f7404a72391df2b7b2"
+      }
+    }
+  ],
+  "discarded": [
+    {
+      "name": "pale_bastion_first_pass",
+      "node_id": "node_zgtfy0seqp",
+      "resource_id": "31d849c2-861f-484a-a25e-4574386ac85a",
+      "reason": "playable band 97/255, too dark"
+    },
+    {
+      "name": "sunlit_steppe_first_pass",
+      "node_id": "node_51kt0c6k90",
+      "resource_id": "274db95c-b7d2-4056-89be-1c5b0acf7a93",
+      "reason": "playable band 121/255, too dark"
+    }
+  ],
+  "notes": "Environment concepts only; unit-agnostic. Target playable band 165-180/255 measured at 75-100% height. Pale Bastion uses strict flat 2D side-view instructions. No characters/UI/text; not tilemaps. Generated media not committed."
+}

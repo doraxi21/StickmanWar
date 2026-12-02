@@ -22,4 +22,5 @@ Tạo ngày 02/12/2026 sau khi đo độ tương phản: 3 map cũ (`assets/map_
 - Concept đã sinh ngày 02/12/2026: `assets/map_campaign_5_bright/` (không commit), node/credit trong `STATE.md`.
 - Độ sáng dải đất chơi: Pale Bastion 195,2 / Pale Marsh 224,5 / Sunlit Steppe 190,1 — đều sáng hơn hẳn bộ cũ (62–95).
 - Đang chờ duyệt trực quan. Chưa chọn bộ cũ hay bộ sáng làm campaign chính thức.
+- **Bản kế tiếp:** `drafts/maps/campaign_5_bright_v2/` — giảm sáng vừa, mood hoàng hôn/đêm trăng/chiều muộn, Pale Bastion phẳng 2D hơn. Bộ trong thư mục này giữ làm bản so sánh.
 - Recipe backup theo rule 4: `drafts/image_recipes/map_campaign_5_bright/provenance.json`.

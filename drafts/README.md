@@ -9,7 +9,8 @@ drafts/
   maps/
     concepts/       2 background đã duyệt (Ember Desert, Frostreach)
     campaign_5/     bộ map 3-5 cũ (tối), giữ để so sánh
-    campaign_5_bright/  bộ thay thế sáng (Pale Bastion, Pale Marsh, Sunlit Steppe)
+    campaign_5_bright/  bộ sáng ban ngày (giữ để so sánh)
+    campaign_5_bright_v2/ bộ chỉnh sáng vừa, mood hoàng hôn/đêm trăng/chiều muộn
   ground_overlays/
     source/         prompt, raw và script key magenta của overlay gốc
     smooth/         bản mịn đã duyệt
