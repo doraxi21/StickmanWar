@@ -1,4 +1,4 @@
-"""Beanfx draft: low dusk dust and wind over the Pale Bastion strip (side view, seamless loop)."""
+"""Beanfx draft: a short, sparse dusk dust gust for the Pale Bastion strip (side view, one-shot, chainable)."""
 
 import math
 import sys
@@ -21,10 +21,10 @@ import pfx
 NAME = "dusk_dust_wind"
 W, H = 192, 108
 FPS = 24
-FRAMES = 48
+FRAMES = 20
 PIVOT = (0, 108)
 SEED = 520
-LOOP = True
+LOOP = False
 TAU = math.tau
 
 PALETTE = [
@@ -42,11 +42,30 @@ PALETTE = [
 
 WARM = np.array([1.0, 0.706, 0.361])  # #ffb45c
 
+# One short gust low over the ground: two thin bands, no haze sheets.
 BANDS = (
-    dict(y=90.5, h=7.0, ph=0.10, seed=3, n=0.0),
-    dict(y=80.0, h=5.2, ph=0.42, seed=11, n=0.35),
-    dict(y=70.0, h=4.0, ph=0.78, seed=29, n=0.68),
+    dict(y=100.2, h=2.3, ph=0.10, seed=3),
+    dict(y=95.4, h=1.5, ph=0.55, seed=11),
 )
+
+# The burst rises fast, peaks in the second third, and settles before the last frame.
+GUST = dict(rise=(0.02, 0.30), fall=(0.58, 0.94))
+
+# Two settled grains keep the ground readable for the whole clip, so no frame is empty.
+BASE_GRAINS = (
+    dict(x=26.0, y=103.2, tone=2),
+    dict(x=148.0, y=102.4, tone=3),
+)
+
+STATES = {"burst": [0, FRAMES - 1]}
+
+PREVIEW_GAP_S = 0.5  # only the gif adds a calm gap, so the preview reads as intermittent
+
+SEQUENCE = {
+    "burst": [0, FRAMES - 1],
+    "gap_s": [0.5, 1.6],
+    "note": "one-shot gust; trigger it again after a calm gap, or chain two bursts back to back",
+}
 
 XS = np.arange(W) + 0.5
 X = np.broadcast_to(XS[None, :], (H, W)).astype(float)
@@ -60,7 +79,15 @@ def smoothstep(a, b, v):
     return t * t * (3.0 - 2.0 * t)
 
 
-WIN = smoothstep(2.0, 18.0, XS) * smoothstep(2.0, 18.0, W - XS)
+WIN = smoothstep(2.0, 16.0, XS) * smoothstep(2.0, 16.0, W - XS)
+
+
+def envelope(f):
+    """0 at the start, 1 in the middle of the burst, 0 again at the end."""
+    u = f / (FRAMES - 1)
+    return float(smoothstep(GUST["rise"][0], GUST["rise"][1], u)
+                 * (1.0 - smoothstep(GUST["fall"][0], GUST["fall"][1], u)))
+
 
 _GRAINS = {}
 
@@ -70,43 +97,41 @@ def grains(seed):
         return _GRAINS[seed]
     rng = np.random.default_rng(seed)
     out = []
-    for _ in range(44):
+    for _ in range(14):
         out.append(dict(
-            x0=rng.uniform(0.0, W),
-            gy=rng.uniform(97.5, 104.0),
-            hop=rng.uniform(2.0, 8.5),
-            cyc=int(rng.choice((4, 6, 8))),
+            x0=rng.uniform(8.0, W - 12.0),
+            gy=rng.uniform(99.0, 104.0),
+            hop=rng.uniform(1.2, 4.5),
+            cyc=int(rng.choice((3, 4, 5))),
             ph=rng.random(),
-            size=1 if rng.random() < 0.82 else 2,
-            tone=int(rng.choice((2, 3, 3, 3, 4))),
-            trail=rng.random() < 0.5,
-            thr=0.10 + 0.45 * rng.random(),
+            size=1 if rng.random() < 0.84 else 2,
+            tone=int(rng.choice((2, 3, 3, 4))),
+            trail=rng.random() < 0.35,
+            thr=0.10 + 0.40 * rng.random(),
+            start=rng.uniform(0.02, 0.62),
+            life=rng.uniform(0.22, 0.42),
         ))
     _GRAINS[seed] = out
     return out
 
 
-def breath(f):
-    return 0.78 + 0.22 * math.cos(TAU * (f - 30) / FRAMES)
-
-
 def band_columns(f, seed):
-    """Thickness, centre and sunward light per column for every low dust band."""
-    s = X - 4.0 * f
-    n1 = fl.noise(s, Y, 30.0, seed, period=(W, 200.0))
-    n2 = fl.noise(s, Y, 11.0, seed + 7, period=(W, 200.0))
-    n3 = fl.noise(s, Y, 5.0, seed + 13, period=(W, 200.0))
-    dens = 0.62 * n1 + 0.38 * n2
-    b = breath(f)
+    """Thickness, centre and sunward light per column for both low dust bands."""
+    s = X - 3.0 * f
+    n1 = fl.noise(s, Y, 26.0, seed, period=(W, 200.0))
+    n2 = fl.noise(s, Y, 9.0, seed + 7, period=(W, 200.0))
+    n3 = fl.noise(s, Y, 4.0, seed + 13, period=(W, 200.0))
+    dens = 0.60 * n1 + 0.40 * n2
+    env = envelope(f)
     out = []
     for k, band in enumerate(BANDS):
         iy = min(H - 1, max(0, int(round(band["y"]))))
-        lit = smoothstep(0.28, 0.96, XS / W) * (0.55 + 0.45 * n2[iy])
-        gw = 0.5 + 0.5 * np.sin(TAU * (XS / W - f / FRAMES) + band["ph"] * TAU)
-        th = (band["h"] * WIN * (0.30 + 1.15 * dens[iy]) * (0.45 + 0.75 * gw) * b + 0.35)
+        lit = smoothstep(0.30, 0.95, XS / W) * (0.50 + 0.50 * n2[iy])
+        gw = 0.5 + 0.5 * np.sin(TAU * (XS / W - 1.5 * f / FRAMES) + band["ph"] * TAU)
+        th = band["h"] * WIN * (0.40 + 0.90 * dens[iy]) * (0.50 + 0.65 * gw) * env + 0.10
         cy = (band["y"]
-              + 1.6 * np.sin(TAU * (XS / 58.0 - 3.0 * f / FRAMES + k * 0.35))
-              + 0.8 * np.sin(TAU * (XS / 23.0 + 2.0 * f / FRAMES + band["ph"])))
+              + 0.8 * np.sin(TAU * (XS / 54.0 - 2.0 * f / FRAMES + k * 0.35))
+              + 0.4 * np.sin(TAU * (XS / 21.0 + 1.5 * f / FRAMES + band["ph"])))
         out.append((th, cy, lit, n3[iy]))
     return out
 
@@ -115,7 +140,7 @@ def draw_bands(m, f, seed):
     for th, cy, lit, grain in band_columns(f, seed):
         for x in range(W):
             h = th[x]
-            if h < 1.1:
+            if h < 1.0:
                 continue
             top = cy[x] - h / 2.0
             bot = top + h
@@ -126,82 +151,77 @@ def draw_bands(m, f, seed):
                 t = (yy + 0.5 - top) / span
                 if t < 0.0 or t > 1.0:
                     continue
-                if t < 0.22 and grain[yy] < 0.30:  # ragged crest, no dither on the mass
+                if t < 0.25 and grain[yy] < 0.35:  # ragged crest, no dither on the mass
                     continue
-                if t < 0.16:
-                    tone = 4 if lit[x] > 0.42 else 3
-                    if lit[x] > 0.80 and grain[yy] > 0.84:
+                if t < 0.18:
+                    tone = 4 if lit[x] > 0.45 else 3
+                    if lit[x] > 0.82 and grain[yy] > 0.86:
                         tone = 6
-                elif t < 0.44:
+                elif t < 0.50:
                     tone = 3
-                elif t < 0.76:
+                elif t < 0.82:
                     tone = 2
-                elif t < 0.93:
-                    tone = 1
                 else:
-                    tone = 0
+                    tone = 1
                 m[yy, x] = tone
 
 
 def draw_wisps(m, f, seed):
+    env = envelope(f)
+    if env < 0.15:
+        return
     for k, band in enumerate(BANDS):
-        for i in range(7):
-            x = (i * (W / 7.0) + band["ph"] * W + 4.0 * f) % W
-            r = (2.0 + 2.3 * fxkit.hsh(i + k * 17, seed)) * (0.80 + 0.45 * math.sin(TAU * (f / FRAMES) + i))
-            if r < 1.5 or x - r < 4.0 or x + r > W - 5.0:
+        for i in range(2):
+            x = (i * (W / 2.0) + band["ph"] * W + 3.0 * f) % W
+            r = (1.2 + 1.2 * fxkit.hsh(i + k * 17, seed)) * (0.55 + 0.45 * env)
+            if r < 1.4 or x - r < 4.0 or x + r > W - 5.0:
                 continue
-            y = band["y"] + 2.0 * math.sin(TAU * (i / 7.0 - f / FRAMES * 2.0 + k * 0.3))
-            fxkit.puff(m, XM, Y, W - x, y, r, (1, 2, 3), brk=0.16,
-                       seed=seed + i + k * 23, ph=TAU * (2.0 * f / FRAMES) + i * 0.4)
+            y = band["y"] + 1.4 * math.sin(TAU * (i / 2.0 - f / FRAMES * 1.5 + k * 0.3))
+            fxkit.puff(m, XM, Y, W - x, y, r, (1, 2, 3), brk=0.18,
+                       seed=seed + i + k * 23, ph=TAU * (1.5 * f / FRAMES) + i * 0.4)
 
 
 def draw_grains(m, f, seed):
-    for i, g in enumerate(grains(seed)):
-        x = (g["x0"] + 4.0 * f) % W
-        if WIN[int(x)] < g["thr"]:
+    u = f / (FRAMES - 1)
+    for g in BASE_GRAINS:
+        fl.put(m, g["x"], g["y"], g["tone"])
+    for g in grains(seed):
+        a, b = g["start"], g["start"] + g["life"]
+        if u < a or u > b:
+            continue
+        edge = float(smoothstep(a, a + 0.08, u) * (1.0 - smoothstep(b - 0.08, b, u)))
+        if edge < 0.16:
+            continue
+        x = g["x0"] + 3.0 * f
+        if x < 3.0 or x > W - 4.0 or WIN[int(x)] < g["thr"]:
             continue
         t = (f * g["cyc"] / FRAMES + g["ph"]) % 1.0
-        y = g["gy"] - g["hop"] * math.sin(math.pi * t)
-        if 0.42 < t < 0.62:
-            tone = 4
-        elif 0.22 < t < 0.82:
-            tone = 3
-        else:
-            tone = 2
-        if t < 0.08 or t > 0.92:
+        y = g["gy"] - g["hop"] * math.sin(math.pi * t) * edge
+        tone = 4 if edge > 0.72 else 3 if edge > 0.42 else 2
+        if edge < 0.26:
             tone = 1
-            fl.put(m, x + 0.5, g["gy"] + 1.0, 0)
         if g["trail"]:
-            fl.put(m, x - 1.0, y + 0.4, 1)
-            if g["size"] > 1:
-                fl.put(m, x - 2.0, y + 0.4, 1)
+            fl.put(m, x - 1.0, y + 0.3, 1)
         fl.put(m, x, y, tone)
         if g["size"] > 1:
             fl.put(m, x + 0.6, y - 0.6, 4)
 
 
 def draw_haze(m, f, seed):
-    s = X - 4.0 * f
-    n = fl.noise(s, Y, 24.0, seed + 41, period=(W, 200.0))
+    """A faint dust line right on the ground only; no high haze sheets."""
+    env = envelope(f)
+    if env < 0.10:
+        return
+    s = X - 3.0 * f
+    n = fl.noise(s, Y, 22.0, seed + 41, period=(W, 200.0))
     iy = 105
     for x in range(W):
-        if WIN[x] < 0.18:
+        if WIN[x] < 0.30:
             continue
-        if n[iy, x] > 0.58:
-            m[iy, x] = 9 if n[iy, x] < 0.78 else 7
-        if n[103, x] > 0.72 and WIN[x] > 0.40:
+        if env > 0.30 and n[iy, x] > 0.66:
+            m[iy, x] = 9
+        if env > 0.55 and n[103, x] > 0.78 and WIN[x] > 0.45:
             m[103, x] = 8
-    for i in range(6):
-        y0 = 34.0 + i * 7.0
-        length = 18 + int(14 * fxkit.hsh(i, seed))
-        x = (i * 31.0 + 4.0 * f) % W
-        if x < 6.0 or x + length > W - 7:
-            continue
-        for k in range(length):
-            xx = int(x + k)
-            yy = int(round(y0 + 0.35 * math.sin(TAU * (k / max(1, length - 1) + 2.0 * f / FRAMES) + i)))
-            if 1 <= yy <= H - 2:
-                m[yy, xx] = 8
 
 
 def shade_at(f, seed=SEED):
@@ -219,26 +239,25 @@ def light_at(f, seed=SEED):
     L = lt.buffer(C)
     cols = band_columns(f, seed)
     for k, (th, cy, lit, _) in enumerate(cols):
-        for j in range(9):
-            x = 10.0 + j * (W - 20.0) / 8.0
+        for j in range(6):
+            x = 14.0 + j * (W - 28.0) / 5.0
             h = th[int(x)]
-            if h < 1.4:
+            if h < 1.2:
                 continue
             y = cy[int(x)] - h / 2.0
-            lt.glow(L, C, x, y, 4.2, 0.13 + 0.05 * fxkit.hsh(j, seed + k))
+            lt.glow(L, C, x, y, 3.2, 0.10 + 0.04 * fxkit.hsh(j, seed + k))
     for i, g in enumerate(grains(seed)):
-        if i % 5:
+        if i % 5 or g["size"] < 2:
             continue
-        x = (g["x0"] + 4.0 * f) % W
-        if WIN[int(x)] < 0.25:
+        x = g["x0"] + 3.0 * f
+        if x < 3.0 or x > W - 4.0 or WIN[int(x)] < 0.25:
             continue
         t = (f * g["cyc"] / FRAMES + g["ph"]) % 1.0
-        if not 0.42 < t < 0.62:
+        if not 0.35 < t < 0.65:
             continue
         y = g["gy"] - g["hop"] * math.sin(math.pi * t)
         f0 = int(round((0.5 - g["ph"]) % 1.0 * FRAMES / g["cyc"]))
-        for origin in (f0, f0 - FRAMES):
-            lt.flash_at(L, C, f, origin, x, y, 1.8, 0.24, life=3)
+        lt.flash_at(L, C, f, f0, x, y, 1.4, 0.14, life=2)
     L = np.clip(L * WIN[None, :], 0.0, 1.0)
     L[[0, -1], :] = 0.0
     L[:, [0, -1]] = 0.0
@@ -273,10 +292,12 @@ def metrics(cols, lights, shades):
     seam = int((np.any(cols[-1] != cols[0], axis=-1)).sum())
     steps = [int((np.any(cols[i] != cols[i + 1], axis=-1)).sum()) for i in range(len(cols) - 1)]
     edge_ok = not any(a[[0, -1], :].any() or a[:, [0, -1]].any() for a in on)
+    peak_px = int(on[peak].sum())
     return dict(peak=peak, cover=float(np.median(cover)), mean=float(np.median(lum)),
                 light_cover=float(np.median(lcover)), light_mean=float(np.median(lmean)),
-                peak_px=int(on[peak].sum()), seam=seam,
-                step_med=int(np.median(steps)), edge_ok=edge_ok)
+                peak_px=peak_px, last_px=int(on[-1].sum()),
+                last_share=float(on[-1].sum() / max(1, peak_px)),
+                seam=seam, step_med=int(np.median(steps)), edge_ok=edge_ok)
 
 
 def build():
@@ -296,26 +317,29 @@ def build():
     Image.fromarray(finals[peak]).save(out / "peak_1x.png")
     Image.fromarray(finals[peak]).resize((W * 4, H * 4), Image.NEAREST).save(out / "peak_4x.png")
     pfx.strip(finals, out / "strip.png")
-    pfx.gif(finals, out / "preview.gif", FPS, scale=4, bg="#6e5a50")
+    gap = [np.zeros((H, W, 4), np.uint8)] * int(round(PREVIEW_GAP_S * FPS))
+    pfx.gif(finals + gap, out / "preview.gif", FPS, scale=4, bg="#6e5a50")
     pfx.contact(out / "contact.png", finals, FPS, scale=3, bg="#6e5a50")
 
     meta = {"view": "side", "directions": 1, "facing": "east", "mirror": False,
             "sheets": {"east": {"file": f"{NAME}.png"},
                        "west": {"file": f"{NAME}.png", "shared": True,
                                 "note": "weather wind is fixed to the east; this entry points at the same sheet"}},
-            "ambient": True, "tile": "horizontal", "runtime_mirror": False,
-            "note": "weather overlay, fixed wind to the east; do not mirror at runtime"}
+            "ambient": False, "trigger": "manual", "chainable": True, "gap_s": [0.5, 1.6],
+            "runtime_mirror": False,
+            "note": "one-shot gust, fixed wind to the east; trigger it again after a calm gap or chain bursts"}
     fc.check(meta)
     bad = ex.check(cols, lights, loop=LOOP, src=__file__)
     bad += ex.check_seeds(lambda f, sd: render(f, sd)[0], FRAMES)
     js = ex.write(out, NAME, finals, FPS, PIVOT, loop=LOOP, light=lights, color=cols,
-                  states={"loop": [0, FRAMES - 1]}, extra=meta)
+                  states=STATES, extra=meta)
     fc.check(js["meta"]["beanfx"])
 
-    print(f"{NAME}: {W}x{H}, {FRAMES} frames @ {FPS} fps -> {out}")
+    print(f"{NAME}: {W}x{H}, {FRAMES} frames @ {FPS} fps, one-shot -> {out}")
     print(f"peak=f{peak} colour_cover_med={m['cover']:.3f} colour_mean_med={m['mean']:.1f} "
           f"light_cover_med={m['light_cover']:.3f} light_mean_med={m['light_mean']:.3f} "
-          f"peak_px={m['peak_px']} seam={m['seam']} step_med={m['step_med']} edges_clear={m['edge_ok']}")
+          f"peak_px={m['peak_px']} last_px={m['last_px']} last_share={m['last_share']:.3f} "
+          f"seam={m['seam']} step_med={m['step_med']} edges_clear={m['edge_ok']}")
     if bad:
         print("FAIL\n" + "\n".join(bad))
         return 1

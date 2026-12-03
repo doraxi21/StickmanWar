@@ -18,7 +18,7 @@ Bộ prop phòng thủ cho chiến trường Pale Bastion. Đây là **các obje
 | 3 | `spike_barricade` | Rào chông gây sát thương khi áp sát | Chưa tạo |
 | 4 | `guard_statue` | Tượng vệ binh, aura giáp | Chưa tạo |
 | 5 | `banner_monument` | Bia/cột cờ, buff rally | Chưa tạo |
-| 6 | `dusk_dust_wind` | Hiệu ứng bụi/gió hoàng hôn | **Bản loop 48 frame đã tạo (0 credit, code-drawn)**, chờ duyệt hình |
+| 6 | `dusk_dust_wind` | Hiệu ứng bụi/gió hoàng hôn | **Bản one-shot 20 frame đã tạo (0 credit, code-drawn)**, chờ duyệt hình v2 |
 
 ## Chi phí đã dùng
 
