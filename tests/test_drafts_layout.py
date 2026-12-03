@@ -47,6 +47,7 @@ NEW_PATHS = (
     "maps/campaign_5_bright_v2/prompt_03_sunlit_steppe.txt",
     "pale_bastion_defense/README.md",
     "pale_bastion_defense/wood_barricade/brief.md",
+    "pale_bastion_defense/wood_barricade/package.json",
     "pale_bastion_defense/wood_barricade/spec.json",
     "pale_bastion_defense/wood_barricade/STATE.md",
     "pale_bastion_defense/wood_barricade/create_node.py",

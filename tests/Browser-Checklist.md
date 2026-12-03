@@ -19,4 +19,13 @@ Chạy `npm start` từ gốc repo rồi mở `http://127.0.0.1:4173`. Checklist
 - Sau khi thợ AI rút vì có địch trong vùng thủ nhà AI, đưa viện quân AI về khi vẫn còn địch trong vùng thủ: thợ AI chưa ra mỏ. Khi địch cuối cùng rời vùng thủ và lệnh tổng cho phép: thợ AI tự quay lại mỏ.
 - Bấm nút tên thợ trên thanh `#roster` rồi bấm mỏ nhà trống: hiện `Đã giao mỏ cho thợ.`. Chọn riêng kiếm sĩ: bỏ chọn thợ khỏi danh sách; bấm vị trí trên đất khi đang `Phòng thủ` hoặc `Tấn công`: hiện `Đã giao vị trí cho nhóm.`. Giữ `Shift` hoặc bật `Chọn nhóm` để chọn cùng lúc 1 thợ và 2 kiếm sĩ ở gần rồi bấm mỏ địch còn trống để kiểm tra hộ tống.
 
+## Pixel UI contract — Phase 0
+
+- Scale: canvas có art resolution `640×360`, render `2×`, hiển thị `1280×720`. Kiểm tra tại viewport `1920×1080` canvas chiếm khoảng 2/3 khung và bảng hướng dẫn vẫn đọc được.
+- DPR: kiểm tra ở `1`, `1.25`, `1.5`, `2`, `3`; pixel không bị mờ quá mức, icon SVG vẫn crisp, không có dòng kẻ đứt gãy.
+- Font: VT323 body/số tối thiểu `16px`, Tiny5 heading tối thiểu `24px`; mở `ui/font-spike.html` và soi đủ dấu tiếng Việt, nhất là `ạ`, `ắ`, `ộ`, `ợ`, `đ`, `Đ`, `Ư`.
+- Layout: thử các độ rộng `1720px`, `1440px`, `1280px`, `768px`; guide panel chuyển xuống dưới/drawer đúng breakpoint, không tràn ngang.
+- Accessibility: focus ring 2px màu vàng, touch target ≥44px, không dùng riêng màu để phân biệt đội/lệnh; keycap và label luôn là text sống.
+- Asset: mở `ui/manifest.json`, `docs/schemas/*.json` và `drafts/pale_bastion_defense/wood_barricade/package.json`; mọi path tồn tại, không có `extends`/`inherits`, icon `ready` phải có file.
+
 Khi nghiệm thu xong một mốc mới, ghi kết quả quan sát vào [PROGRESS.md](../PROGRESS.md).

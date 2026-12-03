@@ -1,0 +1,161 @@
+{
+  "schema": "stickman-war.ui-kit.v1",
+  "version": 1,
+  "grid": {
+    "artUnit": "css-px",
+    "iconSizes": [16, 24, 32],
+    "spacing": [2, 4, 8, 12, 16],
+    "touchMin": 44
+  },
+  "world": {
+    "artSize": [640, 360],
+    "renderScale": 2,
+    "cssSize": [1280, 720],
+    "canvasRendering": "pixelated"
+  },
+  "colors": {
+    "bg": "#10191e",
+    "panel": "#1a252b",
+    "line": "#334047",
+    "text": "#f3f0e6",
+    "muted": "#a5b3b8",
+    "gold": "#e8ba66",
+    "teamBlue": "#81c8cb",
+    "teamRed": "#e99981",
+    "success": "#9fd28a",
+    "outline": "#080d10"
+  },
+  "fonts": {
+    "body": {
+      "family": "VT323",
+      "files": {
+        "latin": "ui/fonts/vt323-latin.woff2",
+        "latin-ext": "ui/fonts/vt323-latin-ext.woff2",
+        "vietnamese": "ui/fonts/vt323-vietnamese.woff2"
+      },
+      "size": 16,
+      "lineHeight": 1.25,
+      "minSize": 16,
+      "license": "ui/fonts/VT323-OFL.txt"
+    },
+    "heading": {
+      "family": "Tiny5",
+      "files": {
+        "latin": "ui/fonts/tiny5-latin.woff2",
+        "latin-ext": "ui/fonts/tiny5-latin-ext.woff2",
+        "vietnamese": "ui/fonts/tiny5-vietnamese.woff2"
+      },
+      "size": 32,
+      "lineHeight": 1.1,
+      "minSize": 24,
+      "license": "ui/fonts/Tiny5-OFL.txt"
+    }
+  },
+  "icons": [
+    { "key": "resource.gold", "size": 16, "label": "Vàng", "colorRole": "gold", "status": "planned" },
+    { "key": "resource.income", "size": 16, "label": "Thu nhập", "colorRole": "gold", "status": "planned" },
+    { "key": "resource.pop", "size": 16, "label": "Quân số", "colorRole": "text", "status": "planned" },
+    { "key": "resource.cap", "size": 16, "label": "Giới hạn quân", "colorRole": "muted", "status": "planned" },
+    { "key": "order.attack", "size": 24, "label": "Tấn công", "colorRole": "teamRed", "status": "planned" },
+    { "key": "order.defend", "size": 24, "label": "Phòng thủ", "colorRole": "teamBlue", "status": "planned" },
+    { "key": "order.retreat", "size": 24, "label": "Rút lui", "colorRole": "muted", "status": "planned" },
+    { "key": "order.mine", "size": 24, "label": "Đào mỏ", "colorRole": "gold", "status": "planned" },
+    { "key": "order.hold", "size": 24, "label": "Giữ vị trí", "colorRole": "teamBlue", "status": "planned" },
+    { "key": "unit.miner", "size": 24, "label": "Thợ mỏ", "colorRole": "gold", "status": "planned" },
+    { "key": "unit.sword", "size": 24, "label": "Kiếm sĩ", "colorRole": "text", "status": "planned" },
+    { "key": "unit.archer", "size": 24, "label": "Cung thủ", "colorRole": "text", "status": "planned" },
+    { "key": "unit.shield", "size": 24, "label": "Giáo khiên", "colorRole": "teamBlue", "status": "planned" },
+    { "key": "unit.mage", "size": 24, "label": "Pháp sư", "colorRole": "gold", "status": "planned" },
+    { "key": "unit.giant", "size": 32, "label": "Khổng lồ", "colorRole": "text", "status": "planned" },
+    { "key": "state.shield", "size": 16, "label": "Khiên", "colorRole": "teamBlue", "status": "planned" },
+    { "key": "state.burn", "size": 16, "label": "Đang cháy", "colorRole": "teamRed", "status": "planned" },
+    { "key": "state.slow", "size": 16, "label": "Chậm", "colorRole": "muted", "status": "planned" },
+    { "key": "state.buff", "size": 16, "label": "Buff", "colorRole": "success", "status": "planned" },
+    { "key": "state.lowhp", "size": 16, "label": "Máu thấp", "colorRole": "teamRed", "status": "planned" },
+    { "key": "state.escort", "size": 16, "label": "Hộ tống", "colorRole": "teamBlue", "status": "planned" },
+    { "key": "control.pause", "size": 16, "label": "Tạm dừng", "colorRole": "text", "status": "planned" },
+    { "key": "control.play", "size": 16, "label": "Tiếp tục", "colorRole": "success", "status": "planned" },
+    { "key": "control.restart", "size": 16, "label": "Chơi lại", "colorRole": "gold", "status": "planned" },
+    { "key": "control.help", "size": 16, "label": "Hướng dẫn", "colorRole": "text", "status": "planned" },
+    { "key": "control.settings", "size": 16, "label": "Cài đặt", "colorRole": "muted", "status": "planned" },
+    { "key": "control.sound", "size": 16, "label": "Âm thanh", "colorRole": "text", "status": "planned" },
+    { "key": "control.close", "size": 16, "label": "Đóng", "colorRole": "muted", "status": "planned" },
+    { "key": "control.chevron", "size": 16, "label": "Mở rộng", "colorRole": "muted", "status": "planned" },
+    { "key": "result.victory", "size": 32, "label": "Chiến thắng", "colorRole": "gold", "status": "planned" },
+    { "key": "result.defeat", "size": 32, "label": "Thất bại", "colorRole": "teamRed", "status": "planned" },
+    { "key": "result.draw", "size": 32, "label": "Hòa", "colorRole": "muted", "status": "planned" },
+    { "key": "map.base", "size": 24, "label": "Căn cứ", "colorRole": "teamBlue", "status": "planned" },
+    { "key": "map.mine", "size": 24, "label": "Mỏ", "colorRole": "gold", "status": "planned" },
+    { "key": "map.rally", "size": 24, "label": "Điểm tập kết", "colorRole": "teamBlue", "status": "planned" },
+    { "key": "map.objective", "size": 24, "label": "Mục tiêu", "colorRole": "success", "status": "planned" },
+    { "key": "map.locked", "size": 24, "label": "Khóa", "colorRole": "muted", "status": "planned" },
+    { "key": "cursor.default", "size": 16, "label": "Con trỏ", "colorRole": "text", "status": "planned" },
+    { "key": "cursor.select", "size": 16, "label": "Chọn", "colorRole": "gold", "status": "planned" },
+    { "key": "cursor.attack", "size": 16, "label": "Tấn công tại điểm", "colorRole": "teamRed", "status": "planned" },
+    { "key": "cursor.defend", "size": 16, "label": "Phòng thủ tại điểm", "colorRole": "teamBlue", "status": "planned" },
+    { "key": "cursor.mine", "size": 16, "label": "Đào tại điểm", "colorRole": "gold", "status": "planned" },
+    { "key": "cursor.invalid", "size": 16, "label": "Không hợp lệ", "colorRole": "teamRed", "status": "planned" }
+  ],
+  "components": {
+    "panel": {
+      "states": ["normal", "focus"],
+      "frame": "css"
+    },
+    "button": {
+      "states": ["normal", "hover", "pressed", "disabled", "focus", "selected"],
+      "frame": "css",
+      "minSize": [44, 44]
+    },
+    "segmentBar": {
+      "states": ["normal", "low", "empty"],
+      "frame": "css"
+    },
+    "modal": {
+      "states": ["normal", "focus"],
+      "frame": "css"
+    },
+    "toast": {
+      "states": ["normal", "warning", "error"],
+      "frame": "css"
+    },
+    "keycap": {
+      "states": ["normal", "disabled"],
+      "frame": "css"
+    }
+  },
+  "screens": {
+    "battle": {
+      "regions": [
+        "scoreboard",
+        "economy",
+        "recruitment",
+        "orders",
+        "selection",
+        "toolbar",
+        "notice"
+      ]
+    },
+    "pause": {
+      "regions": ["modal", "resume", "restart"],
+      "modal": true
+    },
+    "result": {
+      "regions": ["illustration", "title", "summary", "replay"],
+      "modal": true,
+      "art": "result_pale_bastion"
+    }
+  },
+  "cursors": {
+    "default": "cursor.default",
+    "select": "cursor.select",
+    "attack": "cursor.attack",
+    "defend": "cursor.defend",
+    "mine": "cursor.mine",
+    "invalid": "cursor.invalid"
+  },
+  "resultArt": {
+    "package": "result_pale_bastion",
+    "variants": ["victory", "defeat", "draw"],
+    "note": "1 base illustration + 3 deterministic overlays, 12 credit, generated media not committed"
+  }
+}

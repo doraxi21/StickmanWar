@@ -1,0 +1,187 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stickman.local/schemas/asset-package.schema.json",
+  "title": "Stickfront asset package",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "id", "kind", "cell", "pivot", "layers", "provenance"],
+  "properties": {
+    "schema": { "const": "stickman-war.asset-package.v1" },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "kind": { "enum": ["prop", "fx", "illustration"] },
+    "version": { "type": "integer", "minimum": 1 },
+    "role": { "type": "string", "minLength": 1 },
+    "cell": { "$ref": "#/$defs/pair" },
+    "pivot": { "$ref": "#/$defs/indexPair" },
+    "baseline": { "type": "integer", "minimum": 0 },
+    "collision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "y", "w", "h"],
+      "properties": {
+        "x": { "type": "integer" },
+        "y": { "type": "integer" },
+        "w": { "type": "integer", "minimum": 0 },
+        "h": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "render": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scale": { "type": "number", "minimum": 1 },
+        "snap": { "enum": ["art-px", "device-px"] },
+        "blend": { "enum": ["normal", "add", "multiply", "screen"] }
+      }
+    },
+    "layers": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/layer" },
+      "minItems": 1
+    },
+    "anchors": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/indexPair" }
+    },
+    "palette": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/hex" },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "paletteFile": { "type": "string", "minLength": 1 },
+    "provenance": { "$ref": "#/$defs/provenance" },
+    "previews": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "textSlots": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/indexPair" }
+    },
+    "variants": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "notes": { "type": "string" }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "kind": { "const": "illustration" } },
+        "required": ["kind"]
+      },
+      "then": { "required": ["textSlots", "variants"] }
+    }
+  ],
+  "$defs": {
+    "hex": {
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "pair": {
+      "type": "array",
+      "items": { "type": "integer", "minimum": 1 },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "indexPair": {
+      "type": "array",
+      "items": { "type": "integer", "minimum": 0 },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "stateValue": {
+      "oneOf": [
+        { "type": "integer", "minimum": 0 },
+        {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 0 },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "trigger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["on"],
+      "properties": {
+        "on": { "enum": ["manual", "state", "transition", "interval", "event"] },
+        "state": { "type": "string", "minLength": 1 },
+        "from": { "type": "string", "minLength": 1 },
+        "to": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "cooldown_s": { "type": "number", "minimum": 0 },
+        "gap_s": {
+          "type": "array",
+          "items": { "type": "number", "minimum": 0 },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      }
+    },
+    "layer": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "role": { "enum": ["base", "fx", "light", "shadow"] },
+        "file": { "type": "string", "minLength": 1 },
+        "pattern": { "type": "string", "minLength": 1 },
+        "frameSize": { "$ref": "#/$defs/pair" },
+        "frames": { "type": "integer", "minimum": 1 },
+        "fps": { "type": "number", "minimum": 1 },
+        "loop": { "type": "boolean" },
+        "blend": { "enum": ["normal", "add", "multiply", "screen"] },
+        "anchor": { "$ref": "#/$defs/indexPair" },
+        "z": { "type": "number" },
+        "states": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/stateValue" }
+        },
+        "trigger": { "$ref": "#/$defs/trigger" },
+        "end": { "enum": ["loop", "hold", "remove"] },
+        "source": { "type": "string", "minLength": 1 },
+        "derived": { "type": ["string", "null"] }
+      },
+      "required": ["id", "role"],
+      "allOf": [
+        {
+          "anyOf": [
+            { "required": ["file"] },
+            { "required": ["pattern"] }
+          ]
+        },
+        {
+          "anyOf": [
+            { "required": ["frames"] },
+            { "required": ["states"] }
+          ]
+        }
+      ]
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["route", "credit"],
+      "properties": {
+        "route": { "type": "string", "minLength": 1 },
+        "model": { "type": "string", "minLength": 1 },
+        "mode": { "type": "string", "minLength": 1 },
+        "recipe": { "type": "string", "minLength": 1 },
+        "prompt": { "type": "string", "minLength": 1 },
+        "credit": { "type": "integer", "minimum": 0 },
+        "note": { "type": "string" }
+      }
+    }
+  }
+}

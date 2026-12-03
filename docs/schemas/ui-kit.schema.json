@@ -1,0 +1,195 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stickman.local/schemas/ui-kit.schema.json",
+  "title": "Stickfront UI kit manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "grid",
+    "world",
+    "colors",
+    "fonts",
+    "icons",
+    "components",
+    "screens",
+    "cursors"
+  ],
+  "properties": {
+    "schema": { "const": "stickman-war.ui-kit.v1" },
+    "version": { "type": "integer", "minimum": 1 },
+    "grid": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artUnit", "iconSizes", "spacing", "touchMin"],
+      "properties": {
+        "artUnit": { "const": "css-px" },
+        "iconSizes": {
+          "type": "array",
+          "items": { "enum": [16, 24, 32] },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "spacing": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 1 },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "touchMin": { "type": "integer", "minimum": 24 }
+      }
+    },
+    "world": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artSize", "renderScale", "cssSize", "canvasRendering"],
+      "properties": {
+        "artSize": { "$ref": "#/$defs/pair" },
+        "renderScale": { "type": "number", "minimum": 1 },
+        "cssSize": { "$ref": "#/$defs/pair" },
+        "canvasRendering": { "const": "pixelated" }
+      }
+    },
+    "colors": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/hex" }
+    },
+    "fonts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["body", "heading"],
+      "properties": {
+        "body": { "$ref": "#/$defs/fontSpec" },
+        "heading": { "$ref": "#/$defs/fontSpec" }
+      }
+    },
+    "icons": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/icon" }
+    },
+    "components": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/component" }
+    },
+    "screens": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["battle", "pause", "result"],
+      "properties": {
+        "battle": { "$ref": "#/$defs/screen" },
+        "pause": { "$ref": "#/$defs/screen" },
+        "result": { "$ref": "#/$defs/screen" }
+      }
+    },
+    "cursors": {
+      "type": "object",
+      "additionalProperties": { "type": "string", "minLength": 1 }
+    },
+    "resultArt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["package", "variants"],
+      "properties": {
+        "package": { "type": "string", "minLength": 1 },
+        "variants": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "note": { "type": "string" }
+      }
+    }
+  },
+  "$defs": {
+    "hex": {
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "pair": {
+      "type": "array",
+      "items": { "type": "integer", "minimum": 1 },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "fontSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["family", "files", "size", "lineHeight", "minSize", "license"],
+      "properties": {
+        "family": { "type": "string", "minLength": 1 },
+        "files": {
+          "type": "object",
+          "additionalProperties": { "type": "string", "minLength": 1 }
+        },
+        "size": { "type": "integer", "minimum": 8 },
+        "lineHeight": { "type": "number", "minimum": 1 },
+        "minSize": { "type": "integer", "minimum": 8 },
+        "license": { "type": "string", "minLength": 1 }
+      }
+    },
+    "icon": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "size", "label", "status"],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(\\.[a-z][a-z0-9]*)+$"
+        },
+        "size": { "enum": [16, 24, 32] },
+        "label": { "type": "string", "minLength": 1 },
+        "colorRole": { "type": "string", "minLength": 1 },
+        "status": { "enum": ["planned", "ready"] },
+        "file": { "type": "string", "minLength": 1 }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "status": { "const": "ready" } },
+            "required": ["status"]
+          },
+          "then": { "required": ["file"] }
+        },
+        {
+          "if": {
+            "properties": { "status": { "const": "planned" } },
+            "required": ["status"]
+          },
+          "then": { "not": { "required": ["file"] } }
+        }
+      ]
+    },
+    "component": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["states"],
+      "properties": {
+        "states": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "frame": { "enum": ["css", "nine-slice"] },
+        "minSize": { "$ref": "#/$defs/pair" }
+      }
+    },
+    "screen": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["regions"],
+      "properties": {
+        "regions": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "modal": { "type": "boolean" },
+        "art": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

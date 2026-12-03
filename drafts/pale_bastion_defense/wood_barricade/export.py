@@ -76,7 +76,6 @@ def build(states_dir: Path, output_dir: Path) -> dict:
         loaded[state] = frame
 
     output_dir.mkdir(parents=True, exist_ok=True)
-    frames = []
     previews = []
     state_palettes = {}
     for state, frame in loaded.items():
@@ -87,34 +86,45 @@ def build(states_dir: Path, output_dir: Path) -> dict:
             preview(frame, scale, BACKGROUND).save(output_dir / preview_name)
             previews.append(preview_name)
         state_palettes[state] = palette(frame)
-        frames.append(
-            {
-                "id": state,
-                "file": name,
-                "source": (
-                    "finish/frames/base.png"
-                    if state == "intact"
-                    else f"finish/states/{state}.png"
-                ),
-                "derived": None if state == "intact" else "deterministic, 0 credit",
-            }
-        )
 
     sheet(list(loaded.values()), 4).save(output_dir / "states_sheet_4x.png")
 
     colours = sorted({colour for values in state_palettes.values() for colour in values})
     manifest = {
-        "schema": "stickman-war.wood_barricade.v2",
-        "object": "wood_barricade",
+        "schema": "stickman-war.asset-package.v1",
+        "id": "wood_barricade",
+        "kind": "prop",
+        "version": 1,
         "role": "destructible ground barricade",
         "cell": list(CELL),
         "pivot": list(PIVOT),
-        "frames": frames,
-        "fps": None,
-        "loop": False,
-        "alpha": "binary",
+        "baseline": PIVOT[1],
+        "collision": {"x": 0, "y": 38, "w": 96, "h": 20},
+        "render": {"scale": 1, "snap": "art-px", "blend": "normal"},
+        "layers": [
+            {
+                "id": "base",
+                "role": "base",
+                "pattern": "wood_barricade_{state}.png",
+                "frameSize": list(CELL),
+                "frames": len(STATES),
+                "states": {state: index for index, state in enumerate(STATES)},
+                "loop": False,
+                "z": 0,
+                "source": "finish/frames/base.png",
+                "derived": None,
+            }
+        ],
+        "anchors": {"center": [48, 32], "smoke": [48, 10], "impact": [48, 58]},
         "palette": colours,
-        "state_palettes": state_palettes,
+        "provenance": {
+            "route": "dreamina-canvas",
+            "model": "dreamina_gpt_image_2_5_flare",
+            "mode": "t2i",
+            "recipe": "drafts/pale_bastion_defense/wood_barricade/provenance.json",
+            "credit": CREDITS,
+            "note": "intact approved master; damaged/destroyed deterministic, 0 credit",
+        },
         "previews": previews + ["states_sheet_4x.png"],
         "notes": "Standalone prop, unit-agnostic. intact is the approved still; damaged/destroyed are deterministic derivations with no extra credit.",
     }

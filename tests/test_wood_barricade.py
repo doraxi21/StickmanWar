@@ -50,6 +50,19 @@ class WoodBarricadeTest(unittest.TestCase):
         ):
             self.assertTrue((BASE / rel).exists(), rel)
 
+    def test_committed_package_matches_generic_schema(self):
+        package = json.loads((BASE / "package.json").read_text(encoding="utf-8"))
+        self.assertEqual(package["schema"], "stickman-war.asset-package.v1")
+        self.assertEqual(package["id"], "wood_barricade")
+        self.assertEqual(package["kind"], "prop")
+        self.assertEqual(package["cell"], [96, 64])
+        self.assertEqual(package["pivot"], [48, 58])
+        self.assertEqual(package["layers"][0]["states"], {"intact": 0, "damaged": 1, "destroyed": 2})
+        self.assertEqual(package["provenance"]["credit"], 12)
+        self.assertNotIn("extends", package)
+        self.assertNotIn("inherits", package)
+        self.assertEqual(len(package["palette"]), 14)
+
     def test_brief_is_standalone_and_states_are_staged(self):
         text = (BASE / "brief.md").read_text(encoding="utf-8")
         for token in (
@@ -151,10 +164,19 @@ class WoodBarricadeTest(unittest.TestCase):
             out = Path(tmp) / "out"
             manifest = mod.build(states_dir, out)
 
+            self.assertEqual(manifest["schema"], "stickman-war.asset-package.v1")
+            self.assertEqual(manifest["id"], "wood_barricade")
+            self.assertEqual(manifest["kind"], "prop")
             self.assertEqual(manifest["cell"], [96, 64])
             self.assertEqual(manifest["pivot"], [48, 58])
-            self.assertEqual([frame["id"] for frame in manifest["frames"]], ["intact", "damaged", "destroyed"])
-            self.assertIsNone(manifest["frames"][0]["derived"])
+            self.assertEqual(manifest["baseline"], 58)
+            base = manifest["layers"][0]
+            self.assertEqual(base["id"], "base")
+            self.assertEqual(base["role"], "base")
+            self.assertEqual(base["pattern"], "wood_barricade_{state}.png")
+            self.assertEqual(base["states"], {"intact": 0, "damaged": 1, "destroyed": 2})
+            self.assertNotIn("extends", manifest)
+            self.assertNotIn("inherits", manifest)
             for state in ("intact", "damaged", "destroyed"):
                 path = out / f"wood_barricade_{state}.png"
                 self.assertTrue(path.exists(), path.name)
@@ -178,19 +200,23 @@ class WoodBarricadeTest(unittest.TestCase):
         if not ASSET.exists():
             self.skipTest("assets/ is generated locally and not committed")
         manifest = json.loads((ASSET / "manifest.json").read_text(encoding="utf-8"))
-        self.assertEqual(manifest["object"], "wood_barricade")
+        self.assertEqual(manifest["schema"], "stickman-war.asset-package.v1")
+        self.assertEqual(manifest["id"], "wood_barricade")
+        self.assertEqual(manifest["kind"], "prop")
         self.assertEqual(manifest["cell"], [96, 64])
         self.assertEqual(manifest["pivot"], [48, 58])
-        self.assertFalse(manifest["loop"])
-        self.assertEqual([frame["id"] for frame in manifest["frames"]], ["intact", "damaged", "destroyed"])
+        self.assertEqual(manifest["baseline"], 58)
+        base = manifest["layers"][0]
+        self.assertEqual(base["role"], "base")
+        self.assertEqual(base["states"], {"intact": 0, "damaged": 1, "destroyed": 2})
 
-        for frame in manifest["frames"]:
-            path = ASSET / frame["file"]
-            self.assertTrue(path.exists(), frame["file"])
+        for state in ("intact", "damaged", "destroyed"):
+            path = ASSET / f"wood_barricade_{state}.png"
+            self.assertTrue(path.exists(), path.name)
             with Image.open(path) as image:
                 self.assertEqual(image.size, (96, 64))
                 self.assertEqual(image.text.get("pivot"), "48,58")
-                self.assertEqual(image.text.get("state"), frame["id"])
+                self.assertEqual(image.text.get("state"), state)
                 arr = np.asarray(image.convert("RGBA"))
                 self.assertTrue(np.all(np.isin(arr[..., 3], (0, 255))))
                 visible = arr[arr[..., 3] > 0]
