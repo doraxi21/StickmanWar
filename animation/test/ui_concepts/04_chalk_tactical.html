@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concept 04 — Bàn Chiến Lược Phấn & Than Chì (Tactical Chalk & Slate)</title>
+<style>
+  :root {
+    --bg: #eef1f4;
+    --ink: #12161c;
+    --slate: #4d5866;
+    --cyan: #0b8793;
+    --red: #d63a2f;
+    --gold: #c98614;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh;
+    background: #171b21; color: var(--ink);
+    font-family: ui-monospace, 'Cascadia Code', 'Consolas', monospace;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 16px;
+  }
+  .board {
+    position: relative; width: min(1240px, 98vw); aspect-ratio: 16 / 9;
+    background: var(--bg);
+    border: 3px solid var(--ink);
+    box-shadow: 0 26px 65px rgba(0,0,0,0.6);
+    overflow: hidden;
+  }
+  canvas#battle { width: 100%; height: 100%; display: block; cursor: crosshair; }
+
+  /* Brutalist clean floating tactical HUD */
+  .hud-top {
+    position: absolute; top: 14px; left: 16px; right: 16px;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+    pointer-events: none;
+  }
+  .chip {
+    background: rgba(255,255,255,0.92);
+    border: 2px solid var(--ink);
+    box-shadow: 4px 4px 0 var(--ink);
+    padding: 8px 12px;
+    pointer-events: auto;
+  }
+  .hp-wrap { width: 320px; }
+  .hp-lbl { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 5px; }
+  .segs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; height: 10px; }
+  .segs i { display: block; background: #d5dce3; border: 1.5px solid var(--ink); position: relative; overflow: hidden; }
+  .segs i > b { position: absolute; inset: 0; display: block; }
+  .segs.blue i > b { background: var(--cyan); }
+  .segs.red i > b { background: var(--red); }
+
+  .clock-box { text-align: center; min-width: 150px; background: var(--ink); color: #fff; box-shadow: 4px 4px 0 rgba(18,22,28,0.28); }
+  .clock-box small { display: block; font-size: 10px; color: #9fb2c7; letter-spacing: 1px; }
+  .clock-box strong { font-size: 20px; }
+
+  .hud-bottom {
+    position: absolute; left: 16px; right: 16px; bottom: 16px;
+    display: grid; grid-template-columns: 185px 1fr 225px 250px; gap: 12px; align-items: end;
+    pointer-events: none;
+  }
+  .econ strong { font-size: 24px; color: var(--gold); display: block; }
+  .econ small { font-size: 11px; color: var(--slate); }
+
+  .buy-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 8px; }
+  .t-btn {
+    background: #fff; border: 2px solid var(--ink); padding: 7px 6px;
+    cursor: pointer; text-align: left; font-family: inherit;
+    box-shadow: 2px 2px 0 var(--ink); transition: transform .07s;
+  }
+  .t-btn:hover { background: #fff7e0; transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--ink); }
+  .t-btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
+  .t-btn .top { display: flex; justify-content: space-between; font-size: 11px; font-weight: 800; }
+  .t-btn .cost { font-size: 11px; color: var(--gold); font-weight: 700; margin-top: 3px; }
+
+  canvas#minimap { width: 100%; height: 42px; display: block; border: 2px solid var(--ink); cursor: pointer; }
+  .ord-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 8px; }
+  .o-btn {
+    background: #eef1f4; border: 2px solid var(--ink); padding: 9px 4px;
+    cursor: pointer; font-family: inherit; font-weight: 800; font-size: 11px;
+  }
+  .o-btn[aria-pressed="true"] { background: var(--ink); color: #fff; }
+
+  .meta-bar {
+    width: min(1240px, 98vw); margin-top: 10px;
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    font-family: system-ui, sans-serif; font-size: 13px; color: #ced7e2;
+  }
+  .meta-bar a, .meta-bar button {
+    background: #252c36; color: #f2f5f8; border: 1px solid #455162;
+    padding: 6px 12px; border-radius: 5px; text-decoration: none; cursor: pointer; font-size: 12px;
+  }
+  .note-pill { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.22); padding: 6px 12px; border-radius: 6px; }
+</style>
+</head>
+<body>
+<div class="board">
+  <canvas id="battle" width="1280" height="720"></canvas>
+
+  <div class="hud-top">
+    <div class="chip hp-wrap">
+      <div class="hp-lbl"><span style="color:var(--cyan)">BLUE STATUE</span><span id="hp0">1600/1600</span></div>
+      <div class="segs blue" id="segs0"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
+    </div>
+    <div class="chip clock-box">
+      <small>TACTICAL SLATE</small>
+      <strong id="clock">00:00</strong>
+    </div>
+    <div class="chip hp-wrap">
+      <div class="hp-lbl"><span id="hp1">1600/1600</span><span style="color:var(--red)">RED STATUE</span></div>
+      <div class="segs red" id="segs1"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
+    </div>
+  </div>
+
+  <div class="hud-bottom">
+    <div class="chip econ">
+      <strong>◆ <span id="gold">500</span></strong>
+      <small id="meta">+27/s · POP 7/24</small>
+    </div>
+    <div class="chip buy-bar">
+      <button class="t-btn" data-buy="miner"><div class="top"><span>THỢ</span><span>[1]</span></div><div class="cost">100 ◆</div></button>
+      <button class="t-btn" data-buy="sword"><div class="top"><span>KIẾM</span><span>[2]</span></div><div class="cost">150 ◆</div></button>
+      <button class="t-btn" data-buy="archer"><div class="top"><span>CUNG</span><span>[3]</span></div><div class="cost">180 ◆</div></button>
+      <button class="t-btn" data-buy="mage"><div class="top"><span>PHÁP</span><span>[4]</span></div><div class="cost">280 ◆</div></button>
+    </div>
+    <div class="chip" style="padding:7px;">
+      <div style="font-size:10px;font-weight:700;margin-bottom:4px;display:flex;justify-content:space-between;"><span>RADAR</span><span>KÉO/A-D</span></div>
+      <canvas id="minimap" width="206" height="42"></canvas>
+    </div>
+    <div class="chip ord-row">
+      <button class="o-btn" data-ord="defend">THỦ [Q]</button>
+      <button class="o-btn" data-ord="retreat">RÚT [W]</button>
+      <button class="o-btn" data-ord="attack" aria-pressed="true">CÔNG [E]</button>
+    </div>
+  </div>
+</div>
+
+<div class="meta-bar">
+  <div class="note-pill"><strong>Hướng 04 — Bàn Chiến Lược Phấn & Than Chì:</strong> Địa hình tối giản, hiện rõ ranh giới Vùng An Toàn / Vùng Thủ / 4 vạch thưởng tượng — cực tốt cho micro chiến thuật!</div>
+  <div style="display:flex;gap:8px;">
+    <button id="fireBtn">🔥 Bắn Cầu Lửa [F]</button>
+    <button id="pauseBtn">Tạm dừng [Space]</button>
+    <button id="resetBtn">Chơi lại</button>
+    <a href="03_vector_legacy.html">← Concept 03</a>
+    <a href="index.html">Danh sách 4 Concept</a>
+    <a href="../index.html">Master Lab Hub</a>
+  </div>
+</div>
+
+<script src="./sandbox_core.js"></script>
+<script>
+function updateSegments(id, hp) {
+  const segs = document.getElementById(id).children;
+  for (let i = 0; i < 4; i++) {
+    const segHp = Math.max(0, Math.min(400, hp - i * 400));
+    segs[i].firstElementChild.style.width = `${(segHp / 400) * 100}%`;
+  }
+}
+
+const sandbox = window.createBattlefieldSandbox({
+  canvas: document.getElementById('battle'),
+  minimapCanvas: document.getElementById('minimap'),
+  themeRenderer({ ctx, viewW, viewH, worldW, groundY, camX, statueL, statueR, mines }) {
+    // Calm overcast drafting-board stone-paper backdrop
+    const sky = ctx.createLinearGradient(0, 0, 0, groundY);
+    sky.addColorStop(0, '#dfe5ec');
+    sky.addColorStop(1, '#eef2f5');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, viewW, viewH);
+
+    // Subtle architectural grid lines
+    ctx.strokeStyle = 'rgba(18, 22, 28, 0.055)';
+    ctx.lineWidth = 1;
+    const gxStart = -(camX * 0.25) % 80;
+    for (let x = gxStart; x < viewW; x += 80) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, groundY); ctx.stroke();
+    }
+    for (let y = 80; y < groundY; y += 80) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(viewW, y); ctx.stroke();
+    }
+
+    // Minimalist wireframe contour hills
+    ctx.beginPath();
+    ctx.moveTo(0, groundY);
+    for (let x = 0; x <= viewW + 40; x += 40) {
+      const wx = x + camX * 0.25;
+      const y = groundY - 95 - Math.sin(wx * 0.004) * 52 - Math.cos(wx * 0.009) * 26;
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(viewW, groundY);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(165, 178, 192, 0.30)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(60, 74, 90, 0.28)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Matte slate ground
+    ctx.fillStyle = '#c8d0d9';
+    ctx.fillRect(0, groundY, viewW, viewH - groundY);
+    ctx.strokeStyle = '#12161c';
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(0, groundY); ctx.lineTo(viewW, groundY); ctx.stroke();
+
+    // Tactical Zone Overlays in world space! (Safe Zone, Defend Zone, Midfield markers)
+    ctx.save();
+    ctx.translate(-camX, 0);
+
+    // Player Safe & Defend zones
+    ctx.fillStyle = 'rgba(11, 135, 147, 0.10)';
+    ctx.fillRect(0, groundY, 640, 26);
+    ctx.fillStyle = 'rgba(214, 58, 47, 0.10)';
+    ctx.fillRect(worldW - 640, groundY, 640, 26);
+
+    ctx.setLineDash([7, 6]);
+    ctx.strokeStyle = 'rgba(11, 135, 147, 0.55)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(640, groundY - 95); ctx.lineTo(640, groundY + 42); ctx.stroke();
+    ctx.strokeStyle = 'rgba(214, 58, 47, 0.55)';
+    ctx.beginPath(); ctx.moveTo(worldW - 640, groundY - 95); ctx.lineTo(worldW - 640, groundY + 42); ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.font = '700 11px ui-monospace, monospace';
+    ctx.fillStyle = '#0b8793'; ctx.fillText('VÙNG THỦ TA', 540, groundY + 42);
+    ctx.fillStyle = '#d63a2f'; ctx.fillText('VÙNG THỦ ĐỊCH', worldW - 630, groundY + 42);
+    ctx.fillStyle = '#4d5866'; ctx.fillText('TRUNG TUYẾN 0m', worldW / 2 - 48, groundY + 42);
+
+    // Distance ruler ticks every 100px
+    ctx.strokeStyle = 'rgba(18,22,28,0.28)'; ctx.lineWidth = 1.5;
+    for (let x = 100; x < worldW; x += 100) {
+      ctx.beginPath(); ctx.moveTo(x, groundY); ctx.lineTo(x, groundY + (x % 500 === 0 ? 14 : 7)); ctx.stroke();
+    }
+
+    // Minimal geometric gold nodes
+    for (const mx of mines) {
+      ctx.fillStyle = '#e8b63a'; ctx.strokeStyle = '#12161c'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(mx, groundY - 26); ctx.lineTo(mx + 18, groundY); ctx.lineTo(mx - 18, groundY); ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+
+    // Clean architectural monolith statues
+    for (const [sx, side] of [[statueL, 0], [statueR, 1]]) {
+      ctx.save(); ctx.translate(sx, groundY);
+      const col = side === 0 ? '#0b8793' : '#d63a2f';
+      ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#12161c'; ctx.lineWidth = 3;
+      ctx.fillRect(-38, -28, 76, 28); ctx.strokeRect(-38, -28, 76, 28);
+      ctx.fillStyle = '#12161c';
+      ctx.fillRect(-14, -120, 28, 92);
+      ctx.beginPath(); ctx.arc(0, -138, 17, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = col;
+      ctx.fillRect(-38, -28, 76, 8);
+      ctx.restore();
+    }
+
+    ctx.restore();
+
+    return {
+      inkBlue: '#11151b',
+      inkRed: '#3c1111',
+      teamBlue: '#0b8793',
+      teamRed: '#d63a2f',
+      shadow: 'rgba(18, 22, 28, 0.22)',
+      arrowCol: '#12161c',
+      miniBg: '#f6f8fa',
+      miniGround: '#c8d0d9',
+      miniViewport: '#12161c',
+    };
+  },
+  onHudUpdate(h) {
+    document.getElementById('gold').textContent = h.gold;
+    document.getElementById('meta').textContent = `+${h.income}/s · POP ${h.pop}/24`;
+    document.getElementById('hp0').textContent = `${Math.ceil(h.hp[0])}/1600`;
+    document.getElementById('hp1').textContent = `${Math.ceil(h.hp[1])}/1600`;
+    updateSegments('segs0', h.hp[0]);
+    updateSegments('segs1', h.hp[1]);
+    const m = String(Math.floor(h.time / 60)).padStart(2, '0');
+    const s = String(Math.floor(h.time % 60)).padStart(2, '0');
+    document.getElementById('clock').textContent = `${m}:${s}`;
+    document.querySelectorAll('[data-ord]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ord === h.order)));
+    document.getElementById('pauseBtn').textContent = h.paused ? 'Tiếp tục [Space]' : 'Tạm dừng [Space]';
+  },
+});
+
+document.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => sandbox.recruit(b.dataset.buy));
+document.querySelectorAll('[data-ord]').forEach(b => b.onclick = () => sandbox.setOrder(b.dataset.ord));
+document.getElementById('fireBtn').onclick = () => sandbox.castFireball();
+document.getElementById('pauseBtn').onclick = () => sandbox.togglePause();
+document.getElementById('resetBtn').onclick = () => sandbox.reset();
+</script>
+</body>
+</html>

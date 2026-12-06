@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stickman War — Test Prototype Lab</title>
+<style>
+  :root { --bg:#10141b; --card:#19202b; --line:#2c3647; --text:#eef2f7; --muted:#97a4b7; --gold:#f0be5b; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:'Segoe UI', system-ui, sans-serif; padding:28px 20px 44px; }
+  .wrap { max-width:1160px; margin:0 auto; }
+  h1 { margin:0 0 8px; font-size:28px; }
+  .sub { margin:0 0 24px; color:var(--muted); font-size:14px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:18px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:12px; }
+  .card h2 { margin:0; font-size:18px; }
+  .card p { margin:0; color:var(--muted); font-size:13.5px; line-height:1.5; }
+  .preview-box { background:#0f131a; border:1px solid #2b3444; border-radius:8px; height:150px; display:grid; place-items:center; overflow:hidden; }
+  .preview-box img { max-width:100%; max-height:142px; object-fit:contain; }
+  .links { display:flex; flex-wrap:wrap; gap:8px; margin-top:auto; }
+  a.btn { background:var(--gold); color:#181207; text-decoration:none; font-weight:700; font-size:13px; padding:8px 14px; border-radius:7px; }
+  a.ghost { background:#242e3d; color:#e6ecf5; text-decoration:none; font-size:12.5px; padding:8px 12px; border-radius:7px; border:1px solid #3a4960; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Stickman War — Phòng Thử Nghiệm Prototype (<code>animation/test</code>)</h1>
+  <p class="sub">Tổng hợp 3 hạng mục thử nghiệm độc lập: 4 hướng Giao diện &amp; Map tương tác, Animation Kiếm sĩ chạy mới (12 frames), và bộ VFX Cầu Lửa bay thẳng + Vụ Nổ tung.</p>
+
+  <div class="grid">
+    <section class="card">
+      <h2>1. 4 Giao diện &amp; Map Tương Tác</h2>
+      <div class="preview-box" style="background:linear-gradient(135deg,#f1e6d0 0%,#d97a54 45%,#89b9d1 75%,#dfe5ec 100%);color:#14181f;font-weight:800;font-size:15px;">
+        01 Giấy Dó · 02 Hoàng Hôn · 03 Vector · 04 Chiến Lược
+      </div>
+      <p>4 hướng mỹ thuật + bố cục HUD riêng biệt phù hợp stickman đen. Tất cả đều kéo pan bản đồ, tuyển quân, ra lệnh và bấm sân để bắn cầu lửa thật.</p>
+      <div class="links">
+        <a class="btn" href="ui_concepts/index.html">Mở thư viện 4 Concept →</a>
+        <a class="ghost" href="ui_concepts/01_ink_parchment.html">01</a>
+        <a class="ghost" href="ui_concepts/02_twilight_silhouette.html">02</a>
+        <a class="ghost" href="ui_concepts/03_vector_legacy.html">03</a>
+        <a class="ghost" href="ui_concepts/04_chalk_tactical.html">04</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2. Unit Sword — Run mới tinh</h2>
+      <div class="preview-box" style="background:#efe5d0;">
+        <img src="sword_run_new/run.gif" alt="Sword run animation preview">
+      </div>
+      <p>12 frames @ 16 FPS · 400×400 RGBA · IK 2 khớp chân/tay, tư thế lao người vác kiếm sau hông, tách sắc độ chi trước/sau và khăn trán bay theo nhịp chạy.</p>
+      <div class="links">
+        <a class="btn" href="sword_run_new/preview.html">Mở trình xem tương tác →</a>
+        <a class="ghost" href="sword_run_new/contact.png">Contact Sheet</a>
+        <a class="ghost" href="sword_run_new/run_sheet.png">Spritesheet</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>3A. VFX Cầu Lửa Bay Thẳng</h2>
+      <div class="preview-box">
+        <img src="vfx_fireball_straight/fireball_preview_dark.gif" alt="Straight fireball VFX preview">
+      </div>
+      <p>10 frames seamless loop @ 18 FPS · 256×128 RGBA · Đầu cầu lửa trắng-vàng nóng rực, cung sóng mũi (bow-shock), đuôi lửa uốn sóng và tia lửa tách dần.</p>
+      <div class="links">
+        <a class="btn" href="vfx_fireball_straight/preview.html">Mở trình xem bay thử →</a>
+        <a class="ghost" href="vfx_fireball_straight/contact.png">Contact Sheet</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>3B. VFX Vụ Nổ Tung (Explosion)</h2>
+      <div class="preview-box">
+        <img src="vfx_explosion_burst/explosion_preview_dark.gif" alt="Explosion burst VFX preview">
+      </div>
+      <p>14 frames one-shot @ 18 FPS · 320×256 RGBA · Tia flash va chạm, sóng xung kích, cột lửa bùng lên theo góc nhìn ngang 2D, chuyển khói than và tan sạch.</p>
+      <div class="links">
+        <a class="btn" href="vfx_explosion_burst/preview.html">Mở sandbox Cầu Lửa → Nổ →</a>
+        <a class="ghost" href="vfx_explosion_burst/contact.png">Contact Sheet</a>
+      </div>
+    </section>
+  </div>
+</div>
+</body>
+</html>

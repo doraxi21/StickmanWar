@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Explosion Burst VFX — Preview</title>
+<style>
+  body { margin:0; font-family: system-ui, sans-serif; background:#12151c; color:#f0f2f7; display:grid; place-items:center; min-height:100vh; }
+  .wrap { width:min(960px, 94vw); background:#1a1f29; border:1px solid #2e3748; border-radius:12px; padding:20px; }
+  h1 { margin:0 0 6px; font-size:20px; }
+  .sub { margin:0 0 14px; color:#9ba6b8; font-size:13px; }
+  canvas { display:block; width:100%; height:360px; border-radius:8px; border:1px solid #303a4b; cursor:crosshair; }
+  .bar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:12px; font-size:13px; }
+  button, select { background:#273040; color:#fff; border:1px solid #404e66; border-radius:6px; padding:6px 12px; cursor:pointer; }
+  button.fire { background:#b53818; border-color:#e06238; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>VFX Nổ Tung (Explosion Burst) + Test Combo Cầu Lửa → Nổ</h1>
+  <p class="sub">320×256 RGBA · 14 frames one-shot @ 18 FPS · Pivot (160, 198) · Bấm bất kỳ điểm nào trên canvas để bắn cầu lửa & nổ!</p>
+  <canvas id="cv" width="900" height="360"></canvas>
+  <div class="bar">
+    <button id="boomBtn" class="fire">Kích nổ giữa sân</button>
+    <button id="comboBtn">Bắn Cầu Lửa → Nổ</button>
+    <button id="loopBtn">Auto-loop: BẬT</button>
+    <label>FPS: <input id="fps" type="range" min="6" max="30" value="18"><span id="fpsVal">18</span></label>
+    <label>Nền:
+      <select id="bg">
+        <option value="dusk">Hoàng hôn (Dusk)</option>
+        <option value="parchment">Giấy sáng (Parchment)</option>
+        <option value="dark">Tối (Dark)</option>
+      </select>
+    </label>
+    <span id="info" style="margin-left:auto;color:#ffbc63">Sẵn sàng</span>
+  </div>
+</div>
+<script>
+const EXP_N = 14, FB_N = 10;
+const expImg = new Image(); expImg.src = 'explosion_sheet.png';
+const fbImg = new Image(); fbImg.src = '../vfx_fireball_straight/fireball_sheet.png';
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+let fps = 18, autoLoop = true, last = performance.now(), autoTimer = 0.2;
+const blasts = [];
+const fireballs = [];
+const bgSel = document.getElementById('bg'), info = document.getElementById('info');
+
+function spawnBlast(x, y) { blasts.push({ x, y, frame: 0, acc: 0 }); }
+function spawnCombo(tx) { fireballs.push({ x: 60, y: 235, tx: Math.max(220, tx), frame: 0, acc: 0 }); }
+
+document.getElementById('boomBtn').onclick = () => spawnBlast(450, 275);
+document.getElementById('comboBtn').onclick = () => spawnCombo(640);
+document.getElementById('loopBtn').onclick = e => { autoLoop = !autoLoop; e.target.textContent = 'Auto-loop: ' + (autoLoop ? 'BẬT' : 'TẮT'); };
+document.getElementById('fps').oninput = e => { fps = Number(e.target.value); document.getElementById('fpsVal').textContent = fps; };
+cv.onclick = e => {
+  const r = cv.getBoundingClientRect();
+  const x = (e.clientX - r.left) * cv.width / r.width;
+  spawnCombo(x);
+};
+
+function loop(now) {
+  const dt = Math.min((now - last)/1000, 0.1); last = now;
+  if (autoLoop) {
+    autoTimer -= dt;
+    if (autoTimer <= 0 && blasts.length === 0 && fireballs.length === 0) {
+      spawnBlast(450, 275);
+      autoTimer = 0.45;
+    }
+  }
+  if (bgSel.value === 'parchment') {
+    ctx.fillStyle = '#efe5d0'; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.fillStyle = '#c4b18c'; ctx.fillRect(0, 275, cv.width, 85);
+  } else if (bgSel.value === 'dusk') {
+    const g = ctx.createLinearGradient(0, 0, 0, cv.height);
+    g.addColorStop(0, '#221c33'); g.addColorStop(0.76, '#9c4e52'); g.addColorStop(0.76, '#34262d'); g.addColorStop(1, '#1a1217');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, cv.width, cv.height);
+  } else {
+    ctx.fillStyle = '#14171f'; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.fillStyle = '#202632'; ctx.fillRect(0, 275, cv.width, 85);
+  }
+
+  for (let i = fireballs.length - 1; i >= 0; i--) {
+    const f = fireballs[i];
+    f.x += 580 * dt;
+    f.acc += dt;
+    while (f.acc >= 1/18) { f.acc -= 1/18; f.frame = (f.frame + 1) % FB_N; }
+    if (fbImg.complete && fbImg.naturalWidth) {
+      ctx.drawImage(fbImg, f.frame * 256, 0, 256, 128, f.x - 196, f.y - 64, 256, 128);
+    }
+    if (f.x >= f.tx) {
+      spawnBlast(f.tx, 275);
+      fireballs.splice(i, 1);
+    }
+  }
+
+  for (let i = blasts.length - 1; i >= 0; i--) {
+    const b = blasts[i];
+    if (expImg.complete && expImg.naturalWidth) {
+      ctx.drawImage(expImg, b.frame * 320, 0, 320, 256, b.x - 160, b.y - 206, 320, 256);
+    }
+    b.acc += dt;
+    while (b.acc >= 1/fps) { b.acc -= 1/fps; b.frame++; }
+    if (b.frame >= EXP_N) blasts.splice(i, 1);
+  }
+  info.textContent = blasts.length ? `Exploding f${String(blasts[0].frame).padStart(2,'0')} / ${EXP_N}` : (fireballs.length ? 'Fireball flying...' : 'Bấm canvas để bắn!');
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

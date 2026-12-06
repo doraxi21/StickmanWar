@@ -46,3 +46,11 @@ drafts/pale_bastion_defense/*/master/
 drafts/pale_bastion_defense/*/frames/
 drafts/pale_bastion_defense/*/finish/
 drafts/pale_bastion_defense/*/takes/
+
+# Generated prototype media in animation/test (regenerated from drafts/test_prototypes/)
+animation/test/sword_run_new/*.png
+animation/test/sword_run_new/*.gif
+animation/test/vfx_fireball_straight/*.png
+animation/test/vfx_fireball_straight/*.gif
+animation/test/vfx_explosion_burst/*.png
+animation/test/vfx_explosion_burst/*.gif

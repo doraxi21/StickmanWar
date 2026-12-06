@@ -1,0 +1,58 @@
+{
+  "schema": "stickman-war.prototype-recipes.v1",
+  "route": "procedural-python-canvas",
+  "credit": 0,
+  "note": "All generated PNG/GIF outputs in animation/test/ are excluded from git and reproduced deterministically via scripts in drafts/test_prototypes/.",
+  "items": [
+    {
+      "id": "ui_concepts",
+      "kind": "interactive_html_prototypes",
+      "output_dir": "animation/test/ui_concepts",
+      "hub": "animation/test/index.html",
+      "files": [
+        "animation/test/ui_concepts/index.html",
+        "animation/test/ui_concepts/sandbox_core.js",
+        "animation/test/ui_concepts/01_ink_parchment.html",
+        "animation/test/ui_concepts/02_twilight_silhouette.html",
+        "animation/test/ui_concepts/03_vector_legacy.html",
+        "animation/test/ui_concepts/04_chalk_tactical.html"
+      ]
+    },
+    {
+      "id": "sword_run_new",
+      "kind": "unit_animation",
+      "script": "drafts/test_prototypes/generate_sword_run.py",
+      "output_dir": "animation/test/sword_run_new",
+      "canvas": [400, 400],
+      "frames": 12,
+      "fps": 16,
+      "pivot": [200, 330],
+      "facing": "right",
+      "loop": true
+    },
+    {
+      "id": "vfx_fireball_straight",
+      "kind": "vfx_projectile",
+      "script": "drafts/test_prototypes/generate_fireball_straight.py",
+      "output_dir": "animation/test/vfx_fireball_straight",
+      "canvas": [256, 128],
+      "frames": 10,
+      "fps": 18,
+      "pivot": [196, 64],
+      "facing": "right",
+      "loop": true
+    },
+    {
+      "id": "vfx_explosion_burst",
+      "kind": "vfx_impact",
+      "script": "drafts/test_prototypes/generate_explosion_burst.py",
+      "output_dir": "animation/test/vfx_explosion_burst",
+      "canvas": [320, 256],
+      "frames": 14,
+      "fps": 18,
+      "pivot": [160, 206],
+      "view": "2d_side_view",
+      "loop": false
+    }
+  ]
+}

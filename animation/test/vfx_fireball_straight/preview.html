@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Fireball Straight VFX — Preview</title>
+<style>
+  body { margin:0; font-family: system-ui, sans-serif; background:#12151c; color:#f0f2f7; display:grid; place-items:center; min-height:100vh; }
+  .wrap { width:min(960px, 94vw); background:#1a1f29; border:1px solid #2e3748; border-radius:12px; padding:20px; }
+  h1 { margin:0 0 6px; font-size:20px; }
+  .sub { margin:0 0 14px; color:#9ba6b8; font-size:13px; }
+  canvas { display:block; width:100%; height:300px; border-radius:8px; border:1px solid #303a4b; }
+  .bar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:12px; font-size:13px; }
+  button, select { background:#273040; color:#fff; border:1px solid #404e66; border-radius:6px; padding:6px 12px; cursor:pointer; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>VFX Cầu Lửa Bay Thẳng (Straight Fireball)</h1>
+  <p class="sub">256×128 RGBA · 10 frames loop @ 18 FPS · Pivot (196, 64) · 2D Side-View</p>
+  <canvas id="cv" width="900" height="300"></canvas>
+  <div class="bar">
+    <button id="playBtn">Tạm dừng</button>
+    <label>FPS: <input id="fps" type="range" min="6" max="30" value="18"><span id="fpsVal">18</span></label>
+    <label>Nền:
+      <select id="bg">
+        <option value="dusk">Hoàng hôn tối (Dusk)</option>
+        <option value="parchment">Giấy sáng (Parchment)</option>
+        <option value="dark">Tối thuần (Dark)</option>
+      </select>
+    </label>
+    <label><input id="fly" type="checkbox" checked> Bay ngang màn hình</label>
+    <label><input id="flip" type="checkbox"> Lật trái (flipX)</label>
+    <span id="info" style="margin-left:auto;color:#ffbc63">f00 / 10</span>
+  </div>
+</div>
+<script>
+const COUNT = 10;
+const sheet = new Image(); sheet.src = 'fireball_sheet.png';
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+let playing = true, fps = 18, frame = 0, acc = 0, last = performance.now(), px = 120;
+document.getElementById('playBtn').onclick = e => { playing = !playing; e.target.textContent = playing ? 'Tạm dừng' : 'Phát'; };
+document.getElementById('fps').oninput = e => { fps = Number(e.target.value); document.getElementById('fpsVal').textContent = fps; };
+const bgSel = document.getElementById('bg'), flyCb = document.getElementById('fly'), flipCb = document.getElementById('flip'), info = document.getElementById('info');
+
+function loop(now) {
+  const dt = Math.min((now - last)/1000, 0.1); last = now;
+  if (playing) {
+    acc += dt;
+    while (acc >= 1/fps) { acc -= 1/fps; frame = (frame + 1) % COUNT; }
+    if (flyCb.checked) {
+      px += (flipCb.checked ? -480 : 480) * dt;
+      if (px > 1060) px = -140;
+      if (px < -140) px = 1060;
+    } else px = 480;
+  }
+  if (bgSel.value === 'parchment') {
+    ctx.fillStyle = '#efe5d0'; ctx.fillRect(0, 0, cv.width, cv.height);
+  } else if (bgSel.value === 'dusk') {
+    const g = ctx.createLinearGradient(0, 0, 0, cv.height);
+    g.addColorStop(0, '#221c33'); g.addColorStop(0.75, '#763b47'); g.addColorStop(1, '#d68959');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, cv.width, cv.height);
+  } else {
+    ctx.fillStyle = '#14171f'; ctx.fillRect(0, 0, cv.width, cv.height);
+  }
+  if (sheet.complete && sheet.naturalWidth) {
+    ctx.save();
+    ctx.translate(px, 150);
+    if (flipCb.checked) ctx.scale(-1, 1);
+    ctx.drawImage(sheet, frame * 256, 0, 256, 128, -196, -64, 256, 128);
+    ctx.restore();
+  }
+  info.textContent = `f${String(frame).padStart(2,'0')} / ${COUNT}`;
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

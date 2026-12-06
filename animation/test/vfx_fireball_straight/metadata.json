@@ -1,0 +1,36 @@
+{
+  "effect": "vfx_fireball_straight",
+  "kind": "projectile",
+  "frames": 10,
+  "fps": 18,
+  "frame_ms": 55.56,
+  "canvas": [
+    256,
+    128
+  ],
+  "pivot": [
+    196,
+    64
+  ],
+  "facing": "right",
+  "loop": true,
+  "files": {
+    "frames": [
+      "fireball_00.png",
+      "fireball_01.png",
+      "fireball_02.png",
+      "fireball_03.png",
+      "fireball_04.png",
+      "fireball_05.png",
+      "fireball_06.png",
+      "fireball_07.png",
+      "fireball_08.png",
+      "fireball_09.png"
+    ],
+    "sheet": "fireball_sheet.png",
+    "gif": "fireball.gif",
+    "gif_dark": "fireball_preview_dark.gif",
+    "contact": "contact.png",
+    "preview": "preview.html"
+  }
+}
