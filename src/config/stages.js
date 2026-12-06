@@ -9,7 +9,7 @@ export const BASE_MINER_GOLD_PER_SEC = 35;
 export const STAGES = {
   1: {
     title: 'MÀN 1 · KIẾM SĨ',
-    mapId: '03_frost',
+    mapId: '01_meadow_dawn',
     focus: 'sword',
     botBurstMode: 'timed',
     botExtraPassive: 0,
@@ -20,7 +20,7 @@ export const STAGES = {
   },
   2: {
     title: 'MÀN 2 · CUNG THỦ',
-    mapId: '03_frost',
+    mapId: '02_canyon_dusk',
     focus: 'archer',
     botBurstMode: 'timed',
     botExtraPassive: 3,
@@ -42,7 +42,7 @@ export const STAGES = {
   },
   4: {
     title: 'MÀN 4 · PHÁP SƯ',
-    mapId: '03_frost',
+    mapId: '04_arcane_ruins',
     focus: 'mage',
     botBurstMode: 'timed',
     botExtraPassive: 7,
@@ -53,7 +53,7 @@ export const STAGES = {
   },
   5: {
     title: 'MÀN 5 · KHỔNG LỒ',
-    mapId: '03_frost',
+    mapId: '05_volcanic_citadel',
     focus: 'giant',
     botBurstMode: 'timed',
     botExtraPassive: 9,

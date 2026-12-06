@@ -19,7 +19,8 @@ export function createRenderer({ canvas, minimapCanvas, sim, packs = ['order', '
 
   const p0 = PACKS[packs[0]] || PACKS.order;
   const p1 = PACKS[packs[1]] || PACKS.chaos;
-  const mapCfg = getMapConfig(sim.state.mapId, sim.state.mode);
+  let mapCfg = getMapConfig(sim.state.mapId, sim.state.mode);
+  let loadedMapId = mapCfg.id;
 
   const mapLayers = {
     sky: loadImg(mapCfg.layers.sky),
@@ -27,6 +28,17 @@ export function createRenderer({ canvas, minimapCanvas, sim, packs = ['order', '
     trees: loadImg(mapCfg.layers.trees),
     ground: loadImg(mapCfg.layers.ground),
   };
+
+  function setMap(mapId) {
+    const nextCfg = getMapConfig(mapId, sim.state.mode);
+    if (nextCfg.id === loadedMapId) return;
+    mapCfg = nextCfg;
+    loadedMapId = nextCfg.id;
+    mapLayers.sky = loadImg(mapCfg.layers.sky);
+    mapLayers.mtns = loadImg(mapCfg.layers.mtns);
+    mapLayers.trees = loadImg(mapCfg.layers.trees);
+    mapLayers.ground = loadImg(mapCfg.layers.ground);
+  }
 
   const props = {
     mineBase: loadImg('./assets/props/common/gold_mine_2x/gold_mine_2x_base.png'),
@@ -199,16 +211,19 @@ export function createRenderer({ canvas, minimapCanvas, sim, packs = ['order', '
 
   function render(dt = 0) {
     const state = sim.state;
+    if (!backdropMode && state.mapId !== loadedMapId) setMap(state.mapId);
     const maxCam = WORLD_W - VIEW_W;
+    const riseWeather = mapCfg.weather === 'embers' || mapCfg.weather === 'mana';
     if (backdropMode) {
       backdropPhase += dt * 0.14;
       targetCamX = 1280 + Math.sin(backdropPhase) * 580;
       camX += (targetCamX - camX) * 0.06;
       for (const sf of state.snowflakes) {
         sf.x += sf.vx * dt;
-        sf.y += sf.vy * dt;
+        sf.y += (riseWeather ? -sf.vy : sf.vy) * dt;
         if (sf.x < 0) sf.x += VIEW_W;
         if (sf.y > VIEW_H) { sf.y -= VIEW_H; sf.x = (sf.x + 97) % VIEW_W; }
+        if (sf.y < 0) { sf.y += VIEW_H; sf.x = (sf.x + 97) % VIEW_W; }
       }
     } else {
       if (keys.has('a') || keys.has('arrowleft')) targetCamX -= 460 * dt;
@@ -248,7 +263,7 @@ export function createRenderer({ canvas, minimapCanvas, sim, packs = ['order', '
     }
 
     if (backdropMode) {
-      ctx.fillStyle = 'rgba(232, 250, 255, 0.78)';
+      ctx.fillStyle = mapCfg.particleColor || 'rgba(232, 250, 255, 0.78)';
       for (const sf of state.snowflakes) ctx.fillRect(Math.round(sf.x), Math.round(sf.y), sf.sz, sf.sz);
       ctx.restore();
       return;
@@ -494,8 +509,8 @@ export function createRenderer({ canvas, minimapCanvas, sim, packs = ['order', '
 
     ctx.restore(); // end world transform
 
-    // Ambient Frost snowfall
-    ctx.fillStyle = 'rgba(232, 250, 255, 0.72)';
+    // Ambient biome weather particles (petals / dust / snow / mana / embers)
+    ctx.fillStyle = mapCfg.particleColor || 'rgba(232, 250, 255, 0.72)';
     for (const sf of state.snowflakes) ctx.fillRect(Math.round(sf.x), Math.round(sf.y), sf.sz, sf.sz);
 
     if (dragBox) {
@@ -650,5 +665,5 @@ export function createRenderer({ canvas, minimapCanvas, sim, packs = ['order', '
   window.addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
 
   updateCursor();
-  return { render, updateCursor, resetCamera, setPacks, setBackdropMode };
+  return { render, updateCursor, resetCamera, setPacks, setBackdropMode, setMap };
 }

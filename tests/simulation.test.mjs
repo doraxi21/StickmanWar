@@ -10,9 +10,10 @@ import {
   BOT_FREE_WAVES,
 } from '../src/engine/bot_ai.js';
 import { SPECS, GIANT_H, SWORD_BODY } from '../src/config/units.js';
-import { createPackSelection } from '../src/config/packs.js';
-import { getMapConfig } from '../src/config/maps.js';
+import { PACKS, getPlayablePackIds, createPackSelection } from '../src/config/packs.js';
+import { MAPS, getMapConfig } from '../src/config/maps.js';
 import {
+  STAGES,
   getStartingGold,
   getStatueMaxHp,
   getUnitCost,
@@ -389,4 +390,16 @@ test('audio settings clamp BGM/SFX volumes, support mute toggles, and persist ac
   assert.equal(a2.get().sfxVolume, 60);
   assert.equal(a2.effectiveBgmGain(), 0.4);
   assert.equal(a2.effectiveSfxGain(), 0.6);
+});
+
+test('all 5 campaign stages map to 5 distinct biomes and 4 packs are registered cleanly', () => {
+  const stageMaps = [1, 2, 3, 4, 5].map(s => STAGES[s].mapId);
+  assert.equal(new Set(stageMaps).size, 5, 'All 5 stages must have unique mapIds');
+  for (const mapId of stageMaps) {
+    assert.ok(MAPS[mapId], `Missing map config for ${mapId}`);
+    const cfg = getMapConfig(mapId, 'online');
+    assert.equal(cfg.activeMines[0].x + cfg.activeMines[4].x, 3200);
+  }
+  assert.deepEqual(Object.keys(PACKS), ['order', 'chaos', 'sylvan', 'inferno']);
+  assert.deepEqual(getPlayablePackIds(), ['order', 'chaos']);
 });

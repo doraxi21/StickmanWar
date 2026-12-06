@@ -1,0 +1,61 @@
+{
+  "schema": "stickman-war.image-recipe.v1",
+  "group": "concepts_expansion",
+  "created_at": "2026-12-07",
+  "note": "Committed provenance for the 6 HD Hi-Bit concept boards (2 Home UI/Backgrounds, 4 Campaign Maps, 2 Expansion Packs) and the procedural HD 6400x720 map generator.",
+  "procedural_generator": "scripts/maps/generate_campaign_maps.py",
+  "outputs_runtime_gitignored": [
+    "assets/maps/01_meadow_dawn/{layer_sky,layer_mountains_3840,layer_trees_4800,layer_ground_6400,plate_6400}.png",
+    "assets/maps/01_meadow_dawn/{map.offline,map.online}.json",
+    "assets/maps/02_canyon_dusk/{layer_sky,layer_mountains_3840,layer_trees_4800,layer_ground_6400,plate_6400}.png",
+    "assets/maps/02_canyon_dusk/{map.offline,map.online}.json",
+    "assets/maps/04_arcane_ruins/{layer_sky,layer_mountains_3840,layer_trees_4800,layer_ground_6400,plate_6400}.png",
+    "assets/maps/04_arcane_ruins/{map.offline,map.online}.json",
+    "assets/maps/05_volcanic_citadel/{layer_sky,layer_mountains_3840,layer_trees_4800,layer_ground_6400,plate_6400}.png",
+    "assets/maps/05_volcanic_citadel/{map.offline,map.online}.json"
+  ],
+  "concepts": [
+    {
+      "id": "home_ui_concept_a_midnight_citadel",
+      "tool": "image-generator",
+      "aspect_ratio": "16:9",
+      "prompt": "16:9 HD Hi-Bit 2D pixel-art game Title Screen & UI concept for STICKFRONT — Concept A: Midnight Citadel Siege. Dark midnight-blue fortress silhouettes on cliffs, glowing golden braziers, twin banners on misty stone bridge, dark slate-steel and gold Hi-Bit UI with STICKFRONT logo, OFFLINE / ONLINE / CHỌN PACK buttons, top-right gear icon.",
+      "artifact_file": "stickfront_concept_a_midnight_citadel_siege_1796590755372.jpg"
+    },
+    {
+      "id": "home_ui_concept_b_golden_dawn",
+      "tool": "image-generator",
+      "aspect_ratio": "16:9",
+      "prompt": "16:9 HD Hi-Bit 2D pixel-art game Title Screen & UI concept for STICKFRONT — Concept B: Golden Dawn Warfront. Golden-amber sunrise over wide war-torn plains, silhouetted facing armies, weathered bronze/wood/gold Hi-Bit UI with STICKFRONT logo, OFFLINE / ONLINE / CHỌN PACK buttons, top-right gear icon.",
+      "artifact_file": "stickfront_concept_b_golden_dawn_1796590755367.jpg"
+    },
+    {
+      "id": "maps_01_02_meadow_canyon",
+      "tool": "image-generator",
+      "aspect_ratio": "16:9",
+      "prompt": "16:9 HD Hi-Bit 2D side-view environment concept sheet split horizontally: Top = Map 1 Sunlit Meadow Dawn (azure sky, emerald hills, stone keep, wooden towers, wide flat dirt-grass combat lane); Bottom = Map 2 Sunset Canyon (amber dusk sky, red sandstone mesas, natural arches, desert outposts, dusty-ochre lane).",
+      "artifact_file": "game_env_concept_meadow_canyon_1796590756378.jpg"
+    },
+    {
+      "id": "maps_04_05_arcane_volcanic",
+      "tool": "image-generator",
+      "aspect_ratio": "16:9",
+      "prompt": "16:9 HD Hi-Bit 2D side-view environment concept sheet split horizontally: Top = Map 4 Arcane Ruins Twilight (indigo eclipse sky, mossy pillars, broken aqueducts, levitating cyan-purple rune obelisks, pale-slate courtyard lane); Bottom = Map 5 Volcanic Obsidian Citadel (crimson ash sky, basalt volcanic peaks, lava falls, iron chains, horned obsidian gates, dark-ash cracked lane).",
+      "artifact_file": "map4_map5_environment_concept_sheet_1796590755789.jpg"
+    },
+    {
+      "id": "pack_03_sylvan_emerald_guard",
+      "tool": "image-generator",
+      "aspect_ratio": "16:9",
+      "prompt": "16:9 HD Hi-Bit 2D side-view stickman-warrior army pack concept lineup: SYLVAN EMERALD GUARD — oak-emerald crystal statue + 6 units (Miner, leaf-blade Swordsman, hooded willow Archer, antler kite-shield Spearman, emerald druid Mage, mossy treant-golem Giant ~2x tall).",
+      "artifact_file": "sylvan_emerald_guard_lineup_1796590757738.jpg"
+    },
+    {
+      "id": "pack_04_inferno_magma_legion",
+      "tool": "image-generator",
+      "aspect_ratio": "16:9",
+      "prompt": "16:9 HD Hi-Bit 2D side-view stickman-warrior army pack concept lineup: INFERNO MAGMA LEGION — volcanic-basalt flame altar statue + 6 units (forged-iron Miner, molten falchion Swordsman, blackened-steel fire Archer, scorched tower-shield Spearman, ash-cowl solar Mage, obsidian-armored magma Giant ~2x tall).",
+      "artifact_file": "inferno_magma_legion_lineup_1796590759658.jpg"
+    }
+  ]
+}

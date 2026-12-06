@@ -358,27 +358,31 @@ canvas#stageUnitPreview {
   font-family: 'Tiny5', monospace; font-size: 36px; letter-spacing: 3px;
   color: #e8fcff; text-shadow: 0 4px 0 var(--outline);
 }
-.pack-grid { display: flex; gap: 22px; align-items: stretch; }
+.pack-grid { display: flex; gap: 16px; align-items: stretch; }
 .pack-card {
-  width: 248px; padding: 16px;
-  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  width: 236px; padding: 14px;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
 }
 .pack-card.selected {
   box-shadow: inset 0 0 0 2px var(--gold), 5px 5px 0 rgba(8,13,16,0.8);
 }
-.pack-card.locked { opacity: 0.58; }
+.pack-card.locked { opacity: 0.72; }
 .pack-card canvas {
-  width: 220px; height: 132px;
+  width: 204px; height: 124px;
   background: rgba(11, 25, 44, 0.85);
   border: 2px solid var(--outline);
   image-rendering: pixelated;
 }
 .pack-lock-box {
-  width: 220px; height: 132px;
+  width: 204px; height: 124px;
   background: rgba(11, 25, 44, 0.72);
   border: 2px solid var(--outline);
   display: grid; place-items: center; font-size: 42px;
 }
+.sylvan-box { background: linear-gradient(180deg, rgba(24,62,42,0.85), rgba(12,26,20,0.92)); }
+.inferno-box { background: linear-gradient(180deg, rgba(78,28,18,0.85), rgba(24,10,12,0.92)); }
+.sylvan-val { color: #6fd48a; }
+.inferno-val { color: #ff8a47; }
 .pack-name { font-family: 'Tiny5', monospace; font-size: 22px; letter-spacing: 1px; }
 .pack-pick-btn {
   width: 100%; height: 42px;

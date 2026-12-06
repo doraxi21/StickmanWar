@@ -45,12 +45,51 @@ export const ONLINE_MINES = [
 ];
 
 export const MAPS = {
+  '01_meadow_dawn': {
+    id: '01_meadow_dawn',
+    name: 'Thảo Nguyên Bình Minh',
+    skyFill: '#4092d6',
+    weather: 'petals',
+    particleColor: 'rgba(255, 248, 206, 0.80)',
+    plate: './assets/maps/01_meadow_dawn/plate_6400.png',
+    layers: {
+      sky: './assets/maps/01_meadow_dawn/layer_sky.png',
+      mtns: './assets/maps/01_meadow_dawn/layer_mountains_3840.png',
+      trees: './assets/maps/01_meadow_dawn/layer_trees_4800.png',
+      ground: './assets/maps/01_meadow_dawn/layer_ground_6400.png',
+    },
+    templates: {
+      offline: './assets/maps/01_meadow_dawn/map.offline.json',
+      online: './assets/maps/01_meadow_dawn/map.online.json',
+    },
+    mines: { offline: OFFLINE_MINES, online: ONLINE_MINES },
+  },
+  '02_canyon_dusk': {
+    id: '02_canyon_dusk',
+    name: 'Hẻm Núi Hoàng Hôn',
+    skyFill: '#441e38',
+    weather: 'dust',
+    particleColor: 'rgba(248, 210, 152, 0.68)',
+    plate: './assets/maps/02_canyon_dusk/plate_6400.png',
+    layers: {
+      sky: './assets/maps/02_canyon_dusk/layer_sky.png',
+      mtns: './assets/maps/02_canyon_dusk/layer_mountains_3840.png',
+      trees: './assets/maps/02_canyon_dusk/layer_trees_4800.png',
+      ground: './assets/maps/02_canyon_dusk/layer_ground_6400.png',
+    },
+    templates: {
+      offline: './assets/maps/02_canyon_dusk/map.offline.json',
+      online: './assets/maps/02_canyon_dusk/map.online.json',
+    },
+    mines: { offline: OFFLINE_MINES, online: ONLINE_MINES },
+  },
   '03_frost': {
     id: '03_frost',
-    name: 'Đêm Băng Giá (Frost Night)',
+    name: 'Đêm Băng Giá',
     skyFill: '#0b192c',
     weather: 'snow',
-    mapBuff: { id: 'frost_chill', note: 'Bản đồ chuẩn mẫu 7 khu (6400×720 HD)' },
+    particleColor: 'rgba(232, 250, 255, 0.78)',
+    plate: './assets/maps/03_frost/plate_frost_6400.png',
     layers: {
       sky: './assets/maps/03_frost/layer_sky_moon.png',
       mtns: './assets/maps/03_frost/layer_mountains_3840.png',
@@ -61,10 +100,45 @@ export const MAPS = {
       offline: './assets/maps/03_frost/map.offline.json',
       online: './assets/maps/03_frost/map.online.json',
     },
-    mines: {
-      offline: OFFLINE_MINES,
-      online: ONLINE_MINES,
+    mines: { offline: OFFLINE_MINES, online: ONLINE_MINES },
+  },
+  '04_arcane_ruins': {
+    id: '04_arcane_ruins',
+    name: 'Tàn Tích Huyền Bí',
+    skyFill: '#100e2a',
+    weather: 'mana',
+    particleColor: 'rgba(136, 232, 255, 0.82)',
+    plate: './assets/maps/04_arcane_ruins/plate_6400.png',
+    layers: {
+      sky: './assets/maps/04_arcane_ruins/layer_sky.png',
+      mtns: './assets/maps/04_arcane_ruins/layer_mountains_3840.png',
+      trees: './assets/maps/04_arcane_ruins/layer_trees_4800.png',
+      ground: './assets/maps/04_arcane_ruins/layer_ground_6400.png',
     },
+    templates: {
+      offline: './assets/maps/04_arcane_ruins/map.offline.json',
+      online: './assets/maps/04_arcane_ruins/map.online.json',
+    },
+    mines: { offline: OFFLINE_MINES, online: ONLINE_MINES },
+  },
+  '05_volcanic_citadel': {
+    id: '05_volcanic_citadel',
+    name: 'Pháo Đài Dung Nham',
+    skyFill: '#1c0a0e',
+    weather: 'embers',
+    particleColor: 'rgba(255, 168, 72, 0.86)',
+    plate: './assets/maps/05_volcanic_citadel/plate_6400.png',
+    layers: {
+      sky: './assets/maps/05_volcanic_citadel/layer_sky.png',
+      mtns: './assets/maps/05_volcanic_citadel/layer_mountains_3840.png',
+      trees: './assets/maps/05_volcanic_citadel/layer_trees_4800.png',
+      ground: './assets/maps/05_volcanic_citadel/layer_ground_6400.png',
+    },
+    templates: {
+      offline: './assets/maps/05_volcanic_citadel/map.offline.json',
+      online: './assets/maps/05_volcanic_citadel/map.online.json',
+    },
+    mines: { offline: OFFLINE_MINES, online: ONLINE_MINES },
   },
 };
 

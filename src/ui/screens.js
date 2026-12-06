@@ -3,15 +3,7 @@
 import { STAGES } from '../config/stages.js';
 import { SPECS, UNIT_CLIPS } from '../config/units.js';
 import { PACKS } from '../config/packs.js';
-
-// Distinct scenic crop offsets on plate_frost_6400.png (0%..100%) for each stage preview card
-const STAGE_PREVIEWS = {
-  1: { posX: '10%', tint: 'rgba(56, 130, 178, 0.14)', tag: 'KIẾM SĨ' },
-  2: { posX: '28%', tint: 'rgba(72, 168, 152, 0.14)', tag: 'CUNG THỦ' },
-  3: { posX: '50%', tint: 'rgba(129, 200, 203, 0.10)', tag: 'GIÁO KHIÊN' },
-  4: { posX: '72%', tint: 'rgba(138, 108, 210, 0.16)', tag: 'PHÁP SƯ' },
-  5: { posX: '90%', tint: 'rgba(210, 96, 82, 0.16)', tag: 'KHỔNG LỒ' },
-};
+import { getMapConfig } from '../config/maps.js';
 
 const STAGE_COUNT = 5;
 
@@ -113,14 +105,16 @@ export function bindScreens({ sim, renderer, audio }) {
 
   function renderStageCard() {
     const stg = STAGES[selectedStage] || STAGES[3];
-    const meta = STAGE_PREVIEWS[selectedStage] || STAGE_PREVIEWS[3];
+    const mapCfg = getMapConfig(stg.mapId, 'offline');
     const focusSpec = SPECS[stg.focus];
     stageTitleBadge.textContent = stg.title;
-    stagePreviewBg.style.backgroundPosition = `${meta.posX} center`;
-    stagePreviewBg.style.boxShadow = `inset 0 0 0 999px ${meta.tint}`;
-    stageFocusLabel.textContent = `★ ${focusSpec.name}`;
+    stagePreviewBg.style.backgroundImage = `url('${mapCfg.plate}')`;
+    stagePreviewBg.style.backgroundPosition = '50% center';
+    stagePreviewBg.style.boxShadow = 'none';
+    stageFocusLabel.textContent = `★ ${focusSpec.name} · ${mapCfg.name}`;
     stageHpLabel.textContent = `🏛 TƯỢNG ${stg.enemyStatueHp} HP`;
     stageIndexLabel.textContent = `${selectedStage}/${STAGE_COUNT}`;
+    renderer.setMap(stg.mapId);
     drawStageFocusSprite(stg.focus);
 
     if (stageDots) {
@@ -164,10 +158,12 @@ export function bindScreens({ sim, renderer, audio }) {
 
   function startOfflineBattle() {
     const enemyPack = playerPack === 'order' ? 'chaos' : 'order';
+    const stg = STAGES[selectedStage] || STAGES[3];
     renderer.setPacks([playerPack, enemyPack]);
+    renderer.setMap(stg.mapId);
     const leftTag = document.getElementById('leftSideTag');
     if (leftTag) leftTag.textContent = `PHE 1 · ${PACKS[playerPack].name.toUpperCase()}`;
-    sim.reset(selectedStage, 'offline');
+    sim.reset(selectedStage, 'offline', stg.mapId);
     renderer.resetCamera();
     setScreen('battle');
     sim.state.paused = false;

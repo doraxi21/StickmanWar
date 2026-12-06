@@ -24,31 +24,39 @@ class MainProjectAssetsTest(unittest.TestCase):
         self.assertIn("old/legacy_assets/", gitignore)
 
     def test_runtime_assets_units_maps_props_and_vfx(self):
-        # 1. Map 03 Frost HD 6400x720 layers + dual Offline/Online map JSON
-        m = ASSETS / "maps" / "03_frost"
-        for lf in (
-            "layer_sky_moon.png",
-            "layer_mountains_3840.png",
-            "layer_trees_4800.png",
-            "layer_ground_6400.png",
-            "plate_frost_6400.png",
-            "map.offline.json",
-            "map.online.json",
-        ):
-            self.assertTrue((m / lf).exists(), lf)
-        with Image.open(m / "plate_frost_6400.png") as im:
-            self.assertEqual(im.size, (6400, 720))
+        # 1. All 5 Campaign Maps HD 6400x720 layers + dual Offline/Online map JSON
+        map_checks = (
+            ("01_meadow_dawn", "layer_sky.png", "plate_6400.png"),
+            ("02_canyon_dusk", "layer_sky.png", "plate_6400.png"),
+            ("03_frost", "layer_sky_moon.png", "plate_frost_6400.png"),
+            ("04_arcane_ruins", "layer_sky.png", "plate_6400.png"),
+            ("05_volcanic_citadel", "layer_sky.png", "plate_6400.png"),
+        )
+        for map_id, sky_file, plate_file in map_checks:
+            m = ASSETS / "maps" / map_id
+            for lf in (
+                sky_file,
+                "layer_mountains_3840.png",
+                "layer_trees_4800.png",
+                "layer_ground_6400.png",
+                plate_file,
+                "map.offline.json",
+                "map.online.json",
+            ):
+                self.assertTrue((m / lf).exists(), f"{map_id}/{lf}")
+            with Image.open(m / plate_file) as im:
+                self.assertEqual(im.size, (6400, 720), map_id)
 
-        off_map = json.loads((m / "map.offline.json").read_text(encoding="utf-8"))
-        on_map = json.loads((m / "map.online.json").read_text(encoding="utf-8"))
-        self.assertEqual(off_map["mode"], "offline")
-        self.assertFalse(off_map["symmetric"])
-        self.assertEqual(off_map["mine_slots"][4]["zone"], "safe")
-        self.assertEqual(on_map["mode"], "online")
-        self.assertTrue(on_map["symmetric"])
-        self.assertTrue(on_map["pack_exclusivity"])
-        self.assertEqual(on_map["mine_slots"][4]["zone"], "behind_statue")
-        self.assertEqual(on_map["mine_slots"][0]["x"] + on_map["mine_slots"][4]["x"], 3200)
+            off_map = json.loads((m / "map.offline.json").read_text(encoding="utf-8"))
+            on_map = json.loads((m / "map.online.json").read_text(encoding="utf-8"))
+            self.assertEqual(off_map["mode"], "offline")
+            self.assertFalse(off_map["symmetric"])
+            self.assertEqual(off_map["mine_slots"][4]["zone"], "safe")
+            self.assertEqual(on_map["mode"], "online")
+            self.assertTrue(on_map["symmetric"])
+            self.assertTrue(on_map["pack_exclusivity"])
+            self.assertEqual(on_map["mine_slots"][4]["zone"], "behind_statue")
+            self.assertEqual(on_map["mine_slots"][0]["x"] + on_map["mine_slots"][4]["x"], 3200)
 
         # 2. Common & Frost props + Statues
         for rel in (
