@@ -1,0 +1,277 @@
+// Front-End Screen Controller: Home, Offline Stage Select (Hình 2), Pack Select, Setting Modal, Pause/Result Modal
+
+import { STAGES } from '../config/stages.js';
+import { SPECS, UNIT_CLIPS } from '../config/units.js';
+import { PACKS } from '../config/packs.js';
+
+// Distinct scenic crop offsets on plate_frost_6400.png (0%..100%) for each stage preview card
+const STAGE_PREVIEWS = {
+  1: { posX: '10%', tint: 'rgba(56, 130, 178, 0.14)', tag: 'KIẾM SĨ' },
+  2: { posX: '28%', tint: 'rgba(72, 168, 152, 0.14)', tag: 'CUNG THỦ' },
+  3: { posX: '50%', tint: 'rgba(129, 200, 203, 0.10)', tag: 'GIÁO KHIÊN' },
+  4: { posX: '72%', tint: 'rgba(138, 108, 210, 0.16)', tag: 'PHÁP SƯ' },
+  5: { posX: '90%', tint: 'rgba(210, 96, 82, 0.16)', tag: 'KHỔNG LỒ' },
+};
+
+const STAGE_COUNT = 5;
+
+function loadSprite(src, onLoad) {
+  const im = new Image();
+  im.onload = () => onLoad(im);
+  im.src = src;
+}
+
+export function bindScreens({ sim, renderer, audio }) {
+  let activeScreen = 'home'; // 'home' | 'stages' | 'packs' | 'battle'
+  let selectedStage = sim.state.stage || 3;
+  let playerPack = 'order';
+  let settingOpen = false;
+  let resultShown = false;
+
+  const battleHud = document.getElementById('battleHud');
+  const screenHome = document.getElementById('screenHome');
+  const screenStages = document.getElementById('screenStages');
+  const screenPacks = document.getElementById('screenPacks');
+  const modalSetting = document.getElementById('modalSetting');
+  const modalPause = document.getElementById('modalPause');
+
+  const stageTitleBadge = document.getElementById('stageSelectBadge');
+  const stagePreviewBg = document.getElementById('stagePreviewBg');
+  const stageFocusLabel = document.getElementById('stageFocusLabel');
+  const stageHpLabel = document.getElementById('stageHpLabel');
+  const stageIndexLabel = document.getElementById('stageIndexLabel');
+  const stageDots = document.getElementById('stageDots');
+  const stageUnitCanvas = document.getElementById('stageUnitPreview');
+
+  const bgmSlider = document.getElementById('bgmSlider');
+  const sfxSlider = document.getElementById('sfxSlider');
+  const bgmVal = document.getElementById('bgmVal');
+  const sfxVal = document.getElementById('sfxVal');
+  const bgmMuteBtn = document.getElementById('bgmMuteBtn');
+  const sfxMuteBtn = document.getElementById('sfxMuteBtn');
+
+  const pauseTitle = document.getElementById('pauseTitle');
+  const resumeBtn = document.getElementById('resumeBtn');
+
+  function setScreen(next) {
+    activeScreen = next;
+    const inBattle = next === 'battle';
+    battleHud.classList.toggle('hidden', !inBattle);
+    screenHome.classList.toggle('hidden', next !== 'home');
+    screenStages.classList.toggle('hidden', next !== 'stages');
+    screenPacks.classList.toggle('hidden', next !== 'packs');
+    modalPause.classList.add('hidden');
+    resultShown = false;
+
+    renderer.setBackdropMode(!inBattle);
+    if (!inBattle) {
+      sim.state.paused = true;
+    }
+    if (next === 'stages') renderStageCard();
+    if (next === 'packs') renderPackCards();
+  }
+
+  function syncAudioUI() {
+    const a = audio.get();
+    bgmSlider.value = a.bgmVolume;
+    sfxSlider.value = a.sfxVolume;
+    bgmVal.textContent = a.bgmMuted ? 'TẮT' : `${a.bgmVolume}%`;
+    sfxVal.textContent = a.sfxMuted ? 'TẮT' : `${a.sfxVolume}%`;
+    bgmMuteBtn.textContent = a.bgmMuted ? '🔇' : '🔊';
+    sfxMuteBtn.textContent = a.sfxMuted ? '🔇' : '🔊';
+    bgmMuteBtn.classList.toggle('muted', a.bgmMuted);
+    sfxMuteBtn.classList.toggle('muted', a.sfxMuted);
+  }
+
+  function openSettings(open) {
+    settingOpen = open;
+    modalSetting.classList.toggle('hidden', !open);
+    if (open) syncAudioUI();
+  }
+
+  function drawStageFocusSprite(unitType) {
+    if (!stageUnitCanvas) return;
+    const ctx = stageUnitCanvas.getContext('2d');
+    ctx.clearRect(0, 0, stageUnitCanvas.width, stageUnitCanvas.height);
+    const cfg = UNIT_CLIPS[unitType];
+    if (!cfg) return;
+    const packObj = PACKS[playerPack] || PACKS.order;
+    const act = cfg.actions.idle ? 'idle' : Object.keys(cfg.actions)[0];
+    loadSprite(`${packObj.unitRoot}/${unitType}/${act}/${act}_sheet_1x.png`, im => {
+      if (STAGES[selectedStage].focus !== unitType) return;
+      ctx.clearRect(0, 0, stageUnitCanvas.width, stageUnitCanvas.height);
+      ctx.imageSmoothingEnabled = false;
+      const [cw, ch] = cfg.cell;
+      const sc = unitType === 'giant' ? 0.85 : 1.05;
+      const dw = Math.round(cw * sc);
+      const dh = Math.round(ch * sc);
+      const dx = Math.round((stageUnitCanvas.width - dw) / 2);
+      const dy = Math.round(stageUnitCanvas.height - dh + (unitType === 'giant' ? 16 : 8));
+      ctx.drawImage(im, 0, 0, cw, ch, dx, dy, dw, dh);
+    });
+  }
+
+  function renderStageCard() {
+    const stg = STAGES[selectedStage] || STAGES[3];
+    const meta = STAGE_PREVIEWS[selectedStage] || STAGE_PREVIEWS[3];
+    const focusSpec = SPECS[stg.focus];
+    stageTitleBadge.textContent = stg.title;
+    stagePreviewBg.style.backgroundPosition = `${meta.posX} center`;
+    stagePreviewBg.style.boxShadow = `inset 0 0 0 999px ${meta.tint}`;
+    stageFocusLabel.textContent = `★ ${focusSpec.name}`;
+    stageHpLabel.textContent = `🏛 TƯỢNG ${stg.enemyStatueHp} HP`;
+    stageIndexLabel.textContent = `${selectedStage}/${STAGE_COUNT}`;
+    drawStageFocusSprite(stg.focus);
+
+    if (stageDots) {
+      stageDots.querySelectorAll('.s-dot').forEach(dot => {
+        dot.classList.toggle('active', Number(dot.dataset.stageDot) === selectedStage);
+      });
+    }
+  }
+
+  function drawPackPreview(canvasId, packId) {
+    const cv = document.getElementById(canvasId);
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    const pack = PACKS[packId];
+    if (!pack) return;
+    ctx.imageSmoothingEnabled = false;
+
+    loadSprite(pack.statue, im => {
+      ctx.drawImage(im, 0, 0, im.width, im.height, 14, 16, 72, 108);
+    });
+    loadSprite(`${pack.unitRoot}/sparta/idle/idle_sheet_1x.png`, im => {
+      ctx.drawImage(im, 0, 0, 192, 160, 56, 14, 128, 106);
+    });
+    loadSprite(`${pack.unitRoot}/sword/idle/idle_sheet_1x.png`, im => {
+      ctx.drawImage(im, 0, 0, 192, 160, 110, 18, 122, 102);
+    });
+  }
+
+  function renderPackCards() {
+    drawPackPreview('packPreviewOrder', 'order');
+    drawPackPreview('packPreviewChaos', 'chaos');
+    document.querySelectorAll('[data-pick-pack]').forEach(btn => {
+      const id = btn.dataset.pickPack;
+      const isSelected = id === playerPack;
+      btn.textContent = isSelected ? 'ĐANG DÙNG' : 'CHỌN';
+      btn.classList.toggle('picked', isSelected);
+      btn.closest('.pack-card')?.classList.toggle('selected', isSelected);
+    });
+  }
+
+  function startOfflineBattle() {
+    const enemyPack = playerPack === 'order' ? 'chaos' : 'order';
+    renderer.setPacks([playerPack, enemyPack]);
+    const leftTag = document.getElementById('leftSideTag');
+    if (leftTag) leftTag.textContent = `PHE 1 · ${PACKS[playerPack].name.toUpperCase()}`;
+    sim.reset(selectedStage, 'offline');
+    renderer.resetCamera();
+    setScreen('battle');
+    sim.state.paused = false;
+    sim.notifyHud();
+  }
+
+  function syncBattleOverlay(h) {
+    if (activeScreen !== 'battle') return;
+    if (h.winner !== null && !resultShown) {
+      resultShown = true;
+      pauseTitle.textContent = h.winner === 0 ? 'CHIẾN THẮNG!' : 'THẤT BẠI!';
+      pauseTitle.classList.toggle('win', h.winner === 0);
+      pauseTitle.classList.toggle('lose', h.winner !== 0);
+      resumeBtn.classList.add('hidden');
+      modalPause.classList.remove('hidden');
+      return;
+    }
+    if (h.winner === null) {
+      pauseTitle.classList.remove('win', 'lose');
+      pauseTitle.textContent = 'TẠM DỪNG';
+      resumeBtn.classList.remove('hidden');
+      modalPause.classList.toggle('hidden', !h.paused);
+    }
+  }
+
+  // Home buttons
+  document.getElementById('btnOffline').onclick = () => { audio.playUiBlip(620); setScreen('stages'); };
+  document.getElementById('btnOnline').onclick = () => { audio.playUiBlip(320, 0.08); };
+  document.getElementById('btnPacks').onclick = () => { audio.playUiBlip(580); setScreen('packs'); };
+
+  // Stage Select controls (Hình 2)
+  document.getElementById('prevStageBtn').onclick = () => {
+    audio.playUiBlip(500);
+    selectedStage = selectedStage <= 1 ? STAGE_COUNT : selectedStage - 1;
+    renderStageCard();
+  };
+  document.getElementById('nextStageBtn').onclick = () => {
+    audio.playUiBlip(560);
+    selectedStage = selectedStage >= STAGE_COUNT ? 1 : selectedStage + 1;
+    renderStageCard();
+  };
+  if (stageDots) {
+    stageDots.querySelectorAll('.s-dot').forEach(dot => {
+      dot.onclick = () => {
+        audio.playUiBlip(540);
+        selectedStage = Number(dot.dataset.stageDot);
+        renderStageCard();
+      };
+    });
+  }
+  document.getElementById('stageHomeBtn').onclick = () => { audio.playUiBlip(460); setScreen('home'); };
+  document.getElementById('stageStartBtn').onclick = () => { audio.playUiBlip(740, 0.09); startOfflineBattle(); };
+
+  // Pack Select controls
+  document.querySelectorAll('[data-pick-pack]').forEach(btn => {
+    btn.onclick = () => {
+      audio.playUiBlip(640);
+      playerPack = btn.dataset.pickPack;
+      const enemyPack = playerPack === 'order' ? 'chaos' : 'order';
+      renderer.setPacks([playerPack, enemyPack]);
+      renderPackCards();
+    };
+  });
+  document.getElementById('packHomeBtn').onclick = () => { audio.playUiBlip(460); setScreen('home'); };
+
+  // Shared Gear (Setting) triggers
+  document.querySelectorAll('[data-open-settings]').forEach(btn => {
+    btn.onclick = () => { audio.playUiBlip(520); openSettings(true); };
+  });
+  document.getElementById('closeSettingBtn').onclick = () => { audio.playUiBlip(440); openSettings(false); };
+  modalSetting.addEventListener('click', e => { if (e.target === modalSetting) openSettings(false); });
+
+  bgmSlider.oninput = e => { audio.set({ bgmVolume: e.target.value, bgmMuted: false }); syncAudioUI(); };
+  sfxSlider.oninput = e => { audio.set({ sfxVolume: e.target.value, sfxMuted: false }); syncAudioUI(); audio.playUiBlip(600, 0.04); };
+  bgmMuteBtn.onclick = () => { const a = audio.get(); audio.set({ bgmMuted: !a.bgmMuted }); syncAudioUI(); audio.playUiBlip(480); };
+  sfxMuteBtn.onclick = () => { const a = audio.get(); audio.set({ sfxMuted: !a.sfxMuted }); syncAudioUI(); audio.playUiBlip(520); };
+
+  // Battle Pause / Result modal buttons
+  resumeBtn.onclick = () => { audio.playUiBlip(580); sim.togglePause(); };
+  document.getElementById('pauseRestartBtn').onclick = () => { audio.playUiBlip(520); startOfflineBattle(); };
+  document.getElementById('pauseHomeBtn').onclick = () => { audio.playUiBlip(440); setScreen('home'); };
+
+  // Menu keyboard shortcuts
+  window.addEventListener('keydown', e => {
+    if (settingOpen) {
+      if (e.key === 'Escape') openSettings(false);
+      return;
+    }
+    if (activeScreen === 'stages') {
+      if (e.key === 'ArrowLeft') { selectedStage = selectedStage <= 1 ? STAGE_COUNT : selectedStage - 1; renderStageCard(); }
+      else if (e.key === 'ArrowRight') { selectedStage = selectedStage >= STAGE_COUNT ? 1 : selectedStage + 1; renderStageCard(); }
+      else if (e.key === 'Enter') startOfflineBattle();
+      else if (e.key === 'Escape') setScreen('home');
+    } else if (activeScreen === 'packs' && e.key === 'Escape') {
+      setScreen('home');
+    }
+  });
+
+  syncAudioUI();
+  setScreen('home');
+
+  return {
+    get activeScreen() { return activeScreen; },
+    setScreen,
+    syncBattleOverlay,
+  };
+}

@@ -108,6 +108,21 @@ class MainProjectAssetsTest(unittest.TestCase):
         self.assertIn('UNIT <b id="pop">0/24</b>', html)
         self.assertIn('UNIT <b id="enemyPop">0/24</b>', html)
         self.assertIn('id="rightSideTag"', html)
+        for screen_id in (
+            'id="screenHome"',
+            'id="screenStages"',
+            'id="screenPacks"',
+            'id="modalSetting"',
+            'id="modalPause"',
+            'id="btnOffline"',
+            'id="btnOnline"',
+            'id="btnPacks"',
+            'id="stageStartBtn"',
+            'id="stageHomeBtn"',
+            'id="bgmSlider"',
+            'id="sfxSlider"',
+        ):
+            self.assertIn(screen_id, html, screen_id)
         for sp in ("shield", "statueShield", "slow", "lightning", "explosion"):
             self.assertIn(f'data-spell="{sp}"', html)
 

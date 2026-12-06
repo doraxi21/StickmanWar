@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { createSimulation } from '../src/engine/simulation.js';
+import { createAudioSettings } from '../src/ui/audio_settings.js';
 import {
   BOT_TRAIN_INTERVAL_NORMAL,
   BOT_TRAIN_INTERVAL_RICH,
@@ -363,4 +364,29 @@ test('Bot HP-tier free reinforcement waves spawn exact counts per tier, bypass 2
       assert.equal(sim.state.units.filter(u => u.side === 1).length, 14);
     }
   }
+});
+
+test('audio settings clamp BGM/SFX volumes, support mute toggles, and persist across reloads', () => {
+  const mem = new Map();
+  const fakeStorage = {
+    getItem: k => (mem.has(k) ? mem.get(k) : null),
+    setItem: (k, v) => mem.set(k, String(v)),
+  };
+
+  const a1 = createAudioSettings(fakeStorage);
+  assert.equal(a1.get().bgmVolume, 70);
+  assert.equal(a1.get().sfxVolume, 85);
+
+  a1.set({ bgmVolume: 145, sfxVolume: -10, bgmMuted: true });
+  assert.equal(a1.get().bgmVolume, 100);
+  assert.equal(a1.get().sfxVolume, 0);
+  assert.equal(a1.effectiveBgmGain(), 0);
+  assert.equal(a1.effectiveSfxGain(), 0);
+
+  a1.set({ bgmMuted: false, bgmVolume: 40, sfxVolume: 60 });
+  const a2 = createAudioSettings(fakeStorage);
+  assert.equal(a2.get().bgmVolume, 40);
+  assert.equal(a2.get().sfxVolume, 60);
+  assert.equal(a2.effectiveBgmGain(), 0.4);
+  assert.equal(a2.effectiveSfxGain(), 0.6);
 });

@@ -11,100 +11,225 @@
 <div class="stage-wrap">
   <canvas id="battle" width="1280" height="720"></canvas>
 
-  <!-- Top Split Scoreboard: Symmetric 2-Side Layout -->
-  <div class="top-split">
-    <div class="px-panel side-card side-left">
-      <span class="side-badge blue" id="leftSideTag">PHE 1 · ORDER</span>
-      <span class="gold-pill">◆ <b id="gold">500</b></span>
-      <span>UNIT <b id="pop">0/24</b></span>
-      <span>LỰC <b class="blue-val" id="pPow">0</b></span>
+  <!-- ==================== BATTLE HUD ==================== -->
+  <div id="battleHud" class="battle-hud hidden">
+    <div class="top-split">
+      <div class="px-panel side-card side-left">
+        <span class="side-badge blue" id="leftSideTag">PHE 1 · ORDER</span>
+        <span class="gold-pill">◆ <b id="gold">500</b></span>
+        <span>UNIT <b id="pop">0/24</b></span>
+        <span>LỰC <b class="blue-val" id="pPow">0</b></span>
+      </div>
+
+      <div class="px-panel match-core">
+        <div class="mc-top">
+          <span class="st-title" id="stageTag">MÀN 3 · GIÁO KHIÊN</span>
+        </div>
+        <div class="mc-bot">
+          <span id="clock">00:00</span>
+          <span class="mc-dot">·</span>
+          <span class="crate-tag" id="crateTag">THÍNH: 30s</span>
+          <button class="mc-act" id="pauseBtn" title="Tạm dừng [Space]">Ⅱ</button>
+          <button class="mc-act" id="resetBtn" title="Chơi lại">↻</button>
+        </div>
+      </div>
+
+      <div class="px-panel side-card side-right">
+        <span>LỰC <b class="red-val" id="bPow">0</b></span>
+        <span>UNIT <b id="enemyPop">0/24</b></span>
+        <span class="phase-pill" id="enemyPhaseWrap">THỢ <b id="enemyMiners">1/4</b> · <b id="botPhase">P1</b></span>
+        <span class="side-badge red" id="rightSideTag">PHE 2 · BOT</span>
+      </div>
     </div>
 
-    <div class="px-panel match-core">
-      <div class="mc-top">
-        <span class="st-title" id="stageTag">MÀN 3 · GIÁO KHIÊN</span>
+    <div class="action-row">
+      <div class="build-col">
+        <div class="px-panel dock-row">
+          <button class="u-btn" data-buy="miner" title="Thợ mỏ [1]">
+            <span class="cap" id="minerCap">1/4</span><span class="ic">⛏</span><span class="c">150</span>
+          </button>
+          <button class="u-btn" data-buy="sword" title="Kiếm sĩ [2]"><span class="ic">⚔</span><span class="c">125</span></button>
+          <button class="u-btn" data-buy="archer" title="Cung thủ [3]"><span class="ic">🏹</span><span class="c">300</span></button>
+          <button class="u-btn" data-buy="sparta" title="Giáo khiên [4]"><span class="ic">🛡</span><span class="c">500</span></button>
+          <button class="u-btn" data-buy="mage" title="Pháp sư [5]"><span class="ic">🔥</span><span class="c">1200</span></button>
+          <button class="u-btn" data-buy="giant" title="Khổng lồ [6]"><span class="ic">🗿</span><span class="c">1500</span></button>
+        </div>
+
+        <div class="px-panel dock-row">
+          <div class="spell-slot" data-spell="shield" title="Khiên Quân [Z]">
+            <button class="s-buy" data-buy-spell="shield" title="Mua">+</button>
+            <span class="s-ic">🛡</span><span class="s-cost">275</span>
+            <span class="s-cnt" id="sp-shield">0</span>
+          </div>
+          <div class="spell-slot" data-spell="statueShield" title="Khiên Tượng [G]">
+            <button class="s-buy" data-buy-spell="statueShield" title="Mua">+</button>
+            <span class="s-ic">🏛</span><span class="s-cost">300</span>
+            <span class="s-cnt" id="sp-statueShield">0</span>
+          </div>
+          <div class="spell-slot" data-spell="slow" title="Băng Gai [X]">
+            <button class="s-buy" data-buy-spell="slow" title="Mua">+</button>
+            <span class="s-ic">❄</span><span class="s-cost">225</span>
+            <span class="s-cnt" id="sp-slow">0</span>
+          </div>
+          <div class="spell-slot" data-spell="lightning" title="Sét Đánh [V]">
+            <button class="s-buy" data-buy-spell="lightning" title="Mua">+</button>
+            <span class="s-ic">⚡</span><span class="s-cost">350</span>
+            <span class="s-cnt" id="sp-lightning">0</span>
+          </div>
+          <div class="spell-slot" data-spell="explosion" title="Bom Nấm [B]">
+            <button class="s-buy" data-buy-spell="explosion" title="Mua">+</button>
+            <span class="s-ic">💥</span><span class="s-cost">500</span>
+            <span class="s-cnt" id="sp-explosion">0</span>
+          </div>
+        </div>
       </div>
-      <div class="mc-bot">
-        <span id="clock">00:00</span>
-        <span class="mc-dot">·</span>
-        <span class="crate-tag" id="crateTag">THÍNH: 30s</span>
-        <button class="mc-act" id="pauseBtn" title="Tạm dừng [Space]">Ⅱ</button>
-        <button class="mc-act" id="resetBtn" title="Chơi lại">↻</button>
+
+      <div class="cmd-col">
+        <div class="px-panel ord-cluster">
+          <button class="ord-btn" data-ord="retreat">RÚT [W]</button>
+          <button class="ord-btn" data-ord="defend" aria-pressed="true">THỦ [Q]</button>
+          <button class="ord-btn" data-ord="attack">CÔNG [E]</button>
+          <button class="ord-btn" id="microBtn">CHỌN [C]</button>
+        </div>
+        <div class="px-panel micro-bar" id="microBar">
+          <span class="m-lbl" id="selLbl">CHỌN: 0</span>
+          <button class="m-btn" data-micro="attack">ĐIỂM CÔNG</button>
+          <button class="m-btn" data-micro="defend">ĐIỂM THỦ</button>
+          <button class="m-btn" data-micro="mine">ÉP ĐÀO</button>
+          <button class="m-btn" id="clearSelBtn">BỎ [Esc]</button>
+        </div>
       </div>
     </div>
 
-    <div class="px-panel side-card side-right">
-      <span>LỰC <b class="red-val" id="bPow">0</b></span>
-      <span>UNIT <b id="enemyPop">0/24</b></span>
-      <span class="phase-pill" id="enemyPhaseWrap">THỢ <b id="enemyMiners">1/4</b> · <b id="botPhase">P1</b></span>
-      <span class="side-badge red" id="rightSideTag">PHE 2 · BOT</span>
+    <div class="px-panel radar-pod">
+      <span>RADAR</span>
+      <canvas id="minimap" width="320" height="28"></canvas>
+      <span>A-D</span>
     </div>
   </div>
 
-  <!-- Action Docks Row: Left = 2 Stacked Rows (Units / Spells), Right = Orders & Micro -->
-  <div class="action-row">
-    <div class="build-col">
-      <div class="px-panel dock-row">
-        <button class="u-btn" data-buy="miner" title="Thợ mỏ [1]">
-          <span class="cap" id="minerCap">1/4</span><span class="ic">⛏</span><span class="c">150</span>
+  <!-- ==================== SCREEN 1: HOME ==================== -->
+  <section id="screenHome" class="menu-overlay">
+    <button class="px-panel gear-btn" data-open-settings title="Cài đặt">⚙</button>
+
+    <div class="home-center">
+      <div class="logo-wrap">
+        <h1 class="game-logo">STICKFRONT</h1>
+        <div class="logo-rule"></div>
+      </div>
+
+      <nav class="home-menu">
+        <button class="menu-btn primary" id="btnOffline">OFFLINE</button>
+        <button class="menu-btn locked" id="btnOnline" disabled>
+          <span>ONLINE</span>
+          <span class="soon-tag">SOON</span>
         </button>
-        <button class="u-btn" data-buy="sword" title="Kiếm sĩ [2]"><span class="ic">⚔</span><span class="c">125</span></button>
-        <button class="u-btn" data-buy="archer" title="Cung thủ [3]"><span class="ic">🏹</span><span class="c">300</span></button>
-        <button class="u-btn" data-buy="sparta" title="Giáo khiên [4]"><span class="ic">🛡</span><span class="c">500</span></button>
-        <button class="u-btn" data-buy="mage" title="Pháp sư [5]"><span class="ic">🔥</span><span class="c">1200</span></button>
-        <button class="u-btn" data-buy="giant" title="Khổng lồ [6]"><span class="ic">🗿</span><span class="c">1500</span></button>
+        <button class="menu-btn" id="btnPacks">CHỌN PACK</button>
+      </nav>
+    </div>
+  </section>
+
+  <!-- ==================== SCREEN 2: STAGE SELECT (HÌNH 2) ==================== -->
+  <section id="screenStages" class="menu-overlay hidden">
+    <button class="px-panel gear-btn" data-open-settings title="Cài đặt">⚙</button>
+
+    <div class="stage-select-wrap">
+      <button class="tri-btn left" id="prevStageBtn" aria-label="Màn trước">◀</button>
+
+      <div class="stage-card-shell">
+        <div class="px-panel stage-badge" id="stageSelectBadge">MÀN 3 · GIÁO KHIÊN</div>
+
+        <div class="stage-card">
+          <div class="stage-preview-bg" id="stagePreviewBg"></div>
+          <canvas id="stageUnitPreview" width="220" height="220"></canvas>
+          <div class="stage-card-foot">
+            <span id="stageFocusLabel">★ Giáo khiên</span>
+            <span id="stageHpLabel">🏛 TƯỢNG 2700 HP</span>
+            <span class="stage-idx" id="stageIndexLabel">3/5</span>
+          </div>
+        </div>
+
+        <div class="stage-dots" id="stageDots">
+          <button class="s-dot" data-stage-dot="1" aria-label="Màn 1"></button>
+          <button class="s-dot" data-stage-dot="2" aria-label="Màn 2"></button>
+          <button class="s-dot active" data-stage-dot="3" aria-label="Màn 3"></button>
+          <button class="s-dot" data-stage-dot="4" aria-label="Màn 4"></button>
+          <button class="s-dot" data-stage-dot="5" aria-label="Màn 5"></button>
+        </div>
       </div>
 
-      <div class="px-panel dock-row">
-        <div class="spell-slot" data-spell="shield" title="Khiên Quân [Z]">
-          <button class="s-buy" data-buy-spell="shield" title="Mua">+</button>
-          <span class="s-ic">🛡</span><span class="s-cost">275</span>
-          <span class="s-cnt" id="sp-shield">0</span>
+      <button class="tri-btn right" id="nextStageBtn" aria-label="Màn sau">▶</button>
+    </div>
+
+    <button class="px-panel home-corner-btn" id="stageHomeBtn">HOME</button>
+    <button class="start-arrow-btn" id="stageStartBtn">
+      <span>START</span>
+    </button>
+  </section>
+
+  <!-- ==================== SCREEN 3: PACK SELECT ==================== -->
+  <section id="screenPacks" class="menu-overlay hidden">
+    <button class="px-panel gear-btn" data-open-settings title="Cài đặt">⚙</button>
+
+    <div class="pack-select-wrap">
+      <h2 class="screen-heading">CHỌN PACK</h2>
+      <div class="pack-grid">
+        <div class="px-panel pack-card selected">
+          <canvas id="packPreviewOrder" width="220" height="132"></canvas>
+          <div class="pack-name blue-val">ORDER</div>
+          <button class="pack-pick-btn picked" data-pick-pack="order">ĐANG DÙNG</button>
         </div>
-        <div class="spell-slot" data-spell="statueShield" title="Khiên Tượng [G]">
-          <button class="s-buy" data-buy-spell="statueShield" title="Mua">+</button>
-          <span class="s-ic">🏛</span><span class="s-cost">300</span>
-          <span class="s-cnt" id="sp-statueShield">0</span>
+
+        <div class="px-panel pack-card">
+          <canvas id="packPreviewChaos" width="220" height="132"></canvas>
+          <div class="pack-name red-val">CHAOS</div>
+          <button class="pack-pick-btn" data-pick-pack="chaos">CHỌN</button>
         </div>
-        <div class="spell-slot" data-spell="slow" title="Băng Gai [X]">
-          <button class="s-buy" data-buy-spell="slow" title="Mua">+</button>
-          <span class="s-ic">❄</span><span class="s-cost">225</span>
-          <span class="s-cnt" id="sp-slow">0</span>
-        </div>
-        <div class="spell-slot" data-spell="lightning" title="Sét Đánh [V]">
-          <button class="s-buy" data-buy-spell="lightning" title="Mua">+</button>
-          <span class="s-ic">⚡</span><span class="s-cost">350</span>
-          <span class="s-cnt" id="sp-lightning">0</span>
-        </div>
-        <div class="spell-slot" data-spell="explosion" title="Bom Nấm [B]">
-          <button class="s-buy" data-buy-spell="explosion" title="Mua">+</button>
-          <span class="s-ic">💥</span><span class="s-cost">500</span>
-          <span class="s-cnt" id="sp-explosion">0</span>
+
+        <div class="px-panel pack-card locked">
+          <div class="pack-lock-box">🔒</div>
+          <div class="pack-name">PACK MỚI</div>
+          <button class="pack-pick-btn" disabled>SOON</button>
         </div>
       </div>
     </div>
 
-    <div class="cmd-col">
-      <div class="px-panel ord-cluster">
-        <button class="ord-btn" data-ord="retreat">RÚT [W]</button>
-        <button class="ord-btn" data-ord="defend" aria-pressed="true">THỦ [Q]</button>
-        <button class="ord-btn" data-ord="attack">CÔNG [E]</button>
-        <button class="ord-btn" id="microBtn">CHỌN [C]</button>
+    <button class="px-panel home-corner-btn" id="packHomeBtn">HOME</button>
+  </section>
+
+  <!-- ==================== MODAL: SETTING ==================== -->
+  <div id="modalSetting" class="modal-backdrop hidden">
+    <div class="px-panel modal-box">
+      <div class="modal-head">
+        <span>CÀI ĐẶT</span>
+        <button class="modal-close" id="closeSettingBtn">✕</button>
       </div>
-      <div class="px-panel micro-bar" id="microBar">
-        <span class="m-lbl" id="selLbl">CHỌN: 0</span>
-        <button class="m-btn" data-micro="attack">ĐIỂM CÔNG</button>
-        <button class="m-btn" data-micro="defend">ĐIỂM THỦ</button>
-        <button class="m-btn" data-micro="mine">ÉP ĐÀO</button>
-        <button class="m-btn" id="clearSelBtn">BỎ [Esc]</button>
+      <div class="audio-row">
+        <span class="audio-lbl">NHẠC NỀN</span>
+        <button class="mute-btn" id="bgmMuteBtn">🔊</button>
+        <input type="range" id="bgmSlider" min="0" max="100" value="70">
+        <span class="audio-val" id="bgmVal">70%</span>
+      </div>
+      <div class="audio-row">
+        <span class="audio-lbl">HIỆU ỨNG</span>
+        <button class="mute-btn" id="sfxMuteBtn">🔊</button>
+        <input type="range" id="sfxSlider" min="0" max="100" value="85">
+        <span class="audio-val" id="sfxVal">85%</span>
       </div>
     </div>
   </div>
 
-  <div class="px-panel radar-pod">
-    <span>RADAR</span>
-    <canvas id="minimap" width="320" height="28"></canvas>
-    <span>A-D</span>
+  <!-- ==================== MODAL: PAUSE / RESULT ==================== -->
+  <div id="modalPause" class="modal-backdrop hidden">
+    <div class="px-panel modal-box pause-box">
+      <button class="px-panel gear-btn small-gear" data-open-settings title="Cài đặt">⚙</button>
+      <div class="pause-title" id="pauseTitle">TẠM DỪNG</div>
+      <div class="pause-actions">
+        <button class="menu-btn primary" id="resumeBtn">TIẾP TỤC</button>
+        <button class="menu-btn" id="pauseRestartBtn">CHƠI LẠI</button>
+        <button class="menu-btn" id="pauseHomeBtn">TRANG CHỦ</button>
+      </div>
+    </div>
   </div>
 </div>
 

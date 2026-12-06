@@ -43,16 +43,6 @@ export function createRenderer({ canvas, minimapCanvas, sim, packs = ['order', '
     spearEnemy: loadImg(p1.spear),
   };
 
-  const sheets = { 0: {}, 1: {} };
-  for (const [unit, cfg] of Object.entries(UNIT_CLIPS)) {
-    sheets[0][unit] = {};
-    sheets[1][unit] = {};
-    for (const act of Object.keys(cfg.actions)) {
-      sheets[0][unit][act] = loadImg(`${p0.unitRoot}/${unit}/${act}/${act}_sheet_1x.png`);
-      sheets[1][unit][act] = loadImg(`${p1.unitRoot}/${unit}/${act}/${act}_sheet_1x.png`);
-    }
-  }
-
   const vfx = {
     mageFireball: loadImg('./assets/vfx/mage_fireball/sheet.png'),
     mageExplosion: loadImg('./assets/vfx/mage_explosion/sheet.png'),
@@ -63,6 +53,48 @@ export function createRenderer({ canvas, minimapCanvas, sim, packs = ['order', '
     statueShieldEnemy: loadImg(p1.shieldVfx),
     chestOpen: loadImg('./assets/vfx/chest_open/sheet.png'),
   };
+
+  const sheets = { 0: {}, 1: {} };
+  function loadPackAssets(nextPacks) {
+    const np0 = PACKS[nextPacks[0]] || PACKS.order;
+    const np1 = PACKS[nextPacks[1]] || PACKS.chaos;
+    props.statuePlayer = loadImg(np0.statue);
+    props.statueEnemy = loadImg(np1.statue);
+    props.arrowPlayer = loadImg(np0.arrow);
+    props.arrowEnemy = loadImg(np1.arrow);
+    props.spearPlayer = loadImg(np0.spear);
+    props.spearEnemy = loadImg(np1.spear);
+    vfx.statueShieldPlayer = loadImg(np0.shieldVfx);
+    vfx.statueShieldEnemy = loadImg(np1.shieldVfx);
+    for (const [unit, cfg] of Object.entries(UNIT_CLIPS)) {
+      sheets[0][unit] = {};
+      sheets[1][unit] = {};
+      for (const act of Object.keys(cfg.actions)) {
+        sheets[0][unit][act] = loadImg(`${np0.unitRoot}/${unit}/${act}/${act}_sheet_1x.png`);
+        sheets[1][unit][act] = loadImg(`${np1.unitRoot}/${unit}/${act}/${act}_sheet_1x.png`);
+      }
+    }
+  }
+  loadPackAssets(packs);
+
+  let backdropMode = false;
+  let backdropPhase = 0;
+
+  function setPacks(nextPacks) {
+    loadPackAssets(nextPacks);
+  }
+
+  function setBackdropMode(enabled) {
+    backdropMode = !!enabled;
+    if (backdropMode) {
+      draggingCam = false;
+      dragBox = null;
+      keys.clear();
+      canvas.style.cursor = 'default';
+    } else {
+      updateCursor();
+    }
+  }
 
   let camX = 80;
   let targetCamX = 80;
@@ -167,12 +199,23 @@ export function createRenderer({ canvas, minimapCanvas, sim, packs = ['order', '
 
   function render(dt = 0) {
     const state = sim.state;
-    if (keys.has('a') || keys.has('arrowleft')) targetCamX -= 460 * dt;
-    if (keys.has('d') || keys.has('arrowright')) targetCamX += 460 * dt;
-
     const maxCam = WORLD_W - VIEW_W;
-    targetCamX = Math.max(0, Math.min(maxCam, targetCamX));
-    camX += (targetCamX - camX) * 0.16;
+    if (backdropMode) {
+      backdropPhase += dt * 0.14;
+      targetCamX = 1280 + Math.sin(backdropPhase) * 580;
+      camX += (targetCamX - camX) * 0.06;
+      for (const sf of state.snowflakes) {
+        sf.x += sf.vx * dt;
+        sf.y += sf.vy * dt;
+        if (sf.x < 0) sf.x += VIEW_W;
+        if (sf.y > VIEW_H) { sf.y -= VIEW_H; sf.x = (sf.x + 97) % VIEW_W; }
+      }
+    } else {
+      if (keys.has('a') || keys.has('arrowleft')) targetCamX -= 460 * dt;
+      if (keys.has('d') || keys.has('arrowright')) targetCamX += 460 * dt;
+      targetCamX = Math.max(0, Math.min(maxCam, targetCamX));
+      camX += (targetCamX - camX) * 0.16;
+    }
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.imageSmoothingEnabled = false;
@@ -202,6 +245,13 @@ export function createRenderer({ canvas, minimapCanvas, sim, packs = ['order', '
     }
     if (mapLayers.ground.complete && mapLayers.ground.naturalWidth) {
       ctx.drawImage(mapLayers.ground, -Math.round(camX), 0, WORLD_W, VIEW_H);
+    }
+
+    if (backdropMode) {
+      ctx.fillStyle = 'rgba(232, 250, 255, 0.78)';
+      for (const sf of state.snowflakes) ctx.fillRect(Math.round(sf.x), Math.round(sf.y), sf.sz, sf.sz);
+      ctx.restore();
+      return;
     }
 
     ctx.save();
@@ -469,17 +519,6 @@ export function createRenderer({ canvas, minimapCanvas, sim, packs = ['order', '
       ctx.restore();
     }
 
-    if (state.winner !== null) {
-      ctx.save();
-      ctx.fillStyle = 'rgba(8, 13, 18, 0.72)'; ctx.fillRect(0, 0, VIEW_W, VIEW_H);
-      ctx.font = 'bold 28px monospace'; ctx.textAlign = 'center';
-      ctx.fillStyle = state.winner === 0 ? '#9fd28a' : '#ff6b5e';
-      ctx.fillText(state.winner === 0 ? 'CHIẾN THẮNG!' : 'THẤT BẠI!', VIEW_W / 2, VIEW_H / 2 - 8);
-      ctx.font = '13px monospace'; ctx.fillStyle = '#eef3f8';
-      ctx.fillText('Bấm [Chơi lại] hoặc chọn màn mới bên dưới để đấu tiếp.', VIEW_W / 2, VIEW_H / 2 + 20);
-      ctx.restore();
-    }
-
     ctx.restore(); // end shake + scale
 
     if (mctx && minimapCanvas) {
@@ -519,7 +558,7 @@ export function createRenderer({ canvas, minimapCanvas, sim, packs = ['order', '
   });
 
   canvas.addEventListener('mousedown', e => {
-    if (e.button !== 0) return;
+    if (backdropMode || e.button !== 0) return;
     const st = sim.state;
     const pt = getViewCoords(e);
     const wx = pt.x + camX, wy = pt.y;
@@ -582,6 +621,7 @@ export function createRenderer({ canvas, minimapCanvas, sim, packs = ['order', '
   }
 
   window.addEventListener('keydown', e => {
+    if (backdropMode) return;
     const k = e.key.toLowerCase();
     keys.add(k);
     const st = sim.state;
@@ -610,5 +650,5 @@ export function createRenderer({ canvas, minimapCanvas, sim, packs = ['order', '
   window.addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
 
   updateCursor();
-  return { render, updateCursor, resetCamera };
+  return { render, updateCursor, resetCamera, setPacks, setBackdropMode };
 }

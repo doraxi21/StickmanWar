@@ -3,8 +3,13 @@
 import { createSimulation } from './engine/simulation.js';
 import { createRenderer } from './engine/renderer.js';
 import { bindHud } from './ui/hud.js';
+import { createAudioSettings } from './ui/audio_settings.js';
+import { bindScreens } from './ui/screens.js';
 
 let hudUpdater = null;
+let screenController = null;
+
+const audio = createAudioSettings();
 
 const sim = createSimulation({
   stage: 3,
@@ -12,6 +17,7 @@ const sim = createSimulation({
   mapId: '03_frost',
   onHudUpdate(h) {
     if (hudUpdater) hudUpdater(h);
+    if (screenController) screenController.syncBattleOverlay(h);
   },
 });
 
@@ -24,6 +30,7 @@ const renderer = createRenderer({
 
 const hud = bindHud({ sim, renderer });
 hudUpdater = hud.updateHud;
+screenController = bindScreens({ sim, renderer, audio });
 sim.notifyHud();
 
 let last = performance.now();
@@ -32,7 +39,9 @@ let hudAcc = 0;
 function loop(now) {
   const dt = Math.min((now - last) / 1000, 0.05);
   last = now;
-  sim.step(dt);
+  if (screenController.activeScreen === 'battle') {
+    sim.step(dt);
+  }
   renderer.render(dt);
   hudAcc += dt;
   if (hudAcc >= 0.14) {
