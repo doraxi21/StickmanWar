@@ -80,6 +80,22 @@ class MainProjectAssetsTest(unittest.TestCase):
             "props/03_frost/fallen_axe_log.png",
             "props/03_frost/battle_relics.png",
             "props/03_frost/winter_oak.png",
+            "props/01_meadow_dawn/stone_keep.png",
+            "props/01_meadow_dawn/wood_watchtower.png",
+            "props/01_meadow_dawn/stone_bridge_arch.png",
+            "props/01_meadow_dawn/oak_tree.png",
+            "props/02_canyon_dusk/canyon_arch.png",
+            "props/02_canyon_dusk/archer_outpost.png",
+            "props/02_canyon_dusk/mesa_totem.png",
+            "props/02_canyon_dusk/saguaro_cactus.png",
+            "props/04_arcane_ruins/floating_obelisk.png",
+            "props/04_arcane_ruins/broken_aqueduct.png",
+            "props/04_arcane_ruins/mossy_archway.png",
+            "props/04_arcane_ruins/astral_orrery.png",
+            "props/05_volcanic_citadel/horned_bastion_gate.png",
+            "props/05_volcanic_citadel/chained_iron_pylon.png",
+            "props/05_volcanic_citadel/obsidian_spire.png",
+            "props/05_volcanic_citadel/forged_anvil_shrine.png",
         ):
             self.assertTrue((ASSETS / rel).exists(), rel)
 

@@ -19,6 +19,35 @@ from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[2]
 MAPS_ROOT = ROOT / "assets" / "maps"
+PROPS_ROOT = ROOT / "assets" / "props"
+
+
+def paste_biome_props(
+    canvas: Image.Image,
+    biome: str,
+    placements: list[tuple[str, int, int, float, bool]],
+    shadow_col: tuple[int, int, int, int],
+) -> None:
+    pdir = PROPS_ROOT / biome
+    if not pdir.is_dir():
+        return
+    cache: dict[str, Image.Image] = {}
+    d = ImageDraw.Draw(canvas)
+    for name, cx_log, by_log, sc, flip_x in placements:
+        if name not in cache:
+            p = pdir / f"{name}.png"
+            if not p.exists():
+                continue
+            cache[name] = Image.open(p).convert("RGBA")
+        im = cache[name]
+        if flip_x:
+            im = im.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+        if abs(sc - 1.0) > 1e-3:
+            im = im.resize((max(16, round(im.width * sc)), max(16, round(im.height * sc))), Image.Resampling.NEAREST)
+        cx, by = cx_log * SCALE, by_log * SCALE
+        px, py = int(cx - im.width // 2), int(by - im.height)
+        d.ellipse((px + 10, by - 7, px + im.width - 10, by + 6), fill=shadow_col)
+        canvas.alpha_composite(im, (px, py))
 
 SCALE = 2
 VIEW_W = 640 * SCALE      # 1280
@@ -166,14 +195,23 @@ def build_map_01_meadow() -> None:
     dg.rectangle((0, 242 * SCALE, WORLD_W, 326 * SCALE), fill=(230, 214, 166, 255))
     for rx in range(90, 3140, 190):
         dg.ellipse((rx * SCALE, 266 * SCALE, (rx + 96) * SCALE, 276 * SCALE), fill=(206, 184, 130, 255))
-    # Horizon landmarks: timber towers, stone milestones, banner posts
-    for lx in (220, 780, 1420, 1780, 2420, 2980):
-        x = lx * SCALE
-        dg.rectangle((x - 16, 152 * SCALE, x + 16, 214 * SCALE), fill=(112, 76, 46, 255), outline=(28, 20, 14, 255), width=2)
-        dg.polygon([(x - 24, 156 * SCALE), (x, 134 * SCALE), (x + 24, 156 * SCALE)], fill=(154, 72, 48, 255), outline=(28, 20, 14, 255))
     for fx in range(60, 3180, 74):
         dg.rectangle((fx * SCALE, 218 * SCALE, fx * SCALE + 4, 222 * SCALE), fill=(252, 238, 120, 255))
         dg.rectangle(((fx + 14) * SCALE, 344 * SCALE, (fx + 14) * SCALE + 4, 348 * SCALE), fill=(250, 180, 140, 255))
+
+    paste_biome_props(ground, "01_meadow_dawn", [
+        ("stone_keep", 170, 212, 1.0, False), ("medieval_banner", 295, 215, 0.95, False),
+        ("oak_tree", 475, 213, 1.0, False), ("hay_cart", 605, 217, 0.96, False),
+        ("wood_watchtower", 770, 212, 0.98, False), ("wildflower_bush", 915, 218, 1.0, False),
+        ("milestone_sign", 1060, 216, 0.96, False), ("oak_tree", 1225, 213, 0.94, True),
+        ("stone_bridge_arch", 1410, 216, 1.02, False), ("medieval_banner", 1545, 215, 0.92, False),
+        ("stone_keep", 1600, 211, 0.92, False), ("wildflower_bush", 1720, 218, 0.95, True),
+        ("hay_cart", 1860, 217, 0.94, True), ("wood_watchtower", 2010, 212, 0.96, True),
+        ("oak_tree", 2160, 213, 0.98, False), ("milestone_sign", 2310, 216, 0.95, True),
+        ("stone_bridge_arch", 2465, 216, 0.96, True), ("wildflower_bush", 2640, 218, 1.0, False),
+        ("hay_cart", 2770, 217, 0.92, False), ("medieval_banner", 2925, 215, 0.95, True),
+        ("stone_keep", 3040, 212, 1.0, True),
+    ], shadow_col=(118, 168, 72, 255))
 
     save_map_bundle("01_meadow_dawn", "Màn 1 · Thảo Nguyên Bình Minh", sky, mtns, trees, ground)
 
@@ -219,12 +257,19 @@ def build_map_02_canyon() -> None:
     dg.rectangle((0, 232 * SCALE, WORLD_W, 342 * SCALE), fill=(230, 188, 134, 255))
     for rx in range(70, 3140, 175):
         dg.polygon([(rx * SCALE, 286 * SCALE), ((rx + 105) * SCALE, 278 * SCALE), ((rx + 92) * SCALE, 294 * SCALE)], fill=(198, 146, 94, 255))
-    # Wooden archer watchposts & desert cacti silhouettes on upper rim
-    for px in (240, 860, 1560, 2340, 2940):
-        x = px * SCALE
-        dg.rectangle((x - 4, 150 * SCALE, x + 4, 214 * SCALE), fill=(86, 52, 34, 255))
-        dg.rectangle((x + 24, 150 * SCALE, x + 32, 214 * SCALE), fill=(86, 52, 34, 255))
-        dg.rectangle((x - 14, 156 * SCALE, x + 46, 168 * SCALE), fill=(118, 74, 44, 255), outline=(36, 20, 14, 255), width=2)
+    paste_biome_props(ground, "02_canyon_dusk", [
+        ("archer_outpost", 175, 213, 1.0, False), ("desert_banner", 295, 215, 0.96, False),
+        ("saguaro_cactus", 475, 214, 1.0, False), ("sun_bleached_bones", 605, 218, 0.96, False),
+        ("canyon_arch", 775, 214, 1.0, False), ("rock_cairn", 925, 218, 0.98, False),
+        ("supply_tent", 1070, 215, 0.96, False), ("saguaro_cactus", 1225, 214, 0.94, True),
+        ("mesa_totem", 1405, 214, 1.0, False), ("sun_bleached_bones", 1510, 218, 0.94, True),
+        ("canyon_arch", 1600, 213, 1.04, False), ("desert_banner", 1720, 215, 0.92, True),
+        ("rock_cairn", 1855, 218, 0.96, True), ("archer_outpost", 2005, 213, 0.96, True),
+        ("supply_tent", 2165, 215, 0.98, True), ("saguaro_cactus", 2315, 214, 0.96, False),
+        ("mesa_totem", 2465, 214, 0.96, True), ("rock_cairn", 2645, 218, 0.98, False),
+        ("supply_tent", 2775, 215, 0.92, False), ("desert_banner", 2925, 215, 0.96, True),
+        ("archer_outpost", 3040, 213, 1.0, True),
+    ], shadow_col=(168, 108, 62, 255))
 
     save_map_bundle("02_canyon_dusk", "Màn 2 · Hẻm Núi Hoàng Hôn", sky, mtns, trees, ground)
 
@@ -277,11 +322,19 @@ def build_map_04_arcane() -> None:
     dg.rectangle((0, 232 * SCALE, WORLD_W, 342 * SCALE), fill=(168, 180, 206, 255))
     for gx in range(0, WORLD_W, 96):
         dg.line([(gx, 232 * SCALE), (gx - 28, 342 * SCALE)], fill=(136, 148, 176, 255), width=2)
-    # Floating rune obelisks along upper edge
-    for ox in (280, 920, 1600, 2280, 2920):
-        x = ox * SCALE
-        dg.polygon([(x, 126 * SCALE), (x + 22, 166 * SCALE), (x, 202 * SCALE), (x - 22, 166 * SCALE)], fill=(78, 74, 124, 255), outline=(22, 18, 44, 255))
-        dg.polygon([(x, 146 * SCALE), (x + 8, 166 * SCALE), (x, 186 * SCALE), (x - 8, 166 * SCALE)], fill=(128, 240, 255, 255))
+    paste_biome_props(ground, "04_arcane_ruins", [
+        ("broken_aqueduct", 175, 213, 1.0, False), ("rune_brazier", 295, 215, 0.96, False),
+        ("arcane_pillar", 475, 214, 1.0, False), ("mana_crystal_cluster", 605, 218, 0.96, False),
+        ("mossy_archway", 775, 213, 1.0, False), ("ancient_statue_ruin", 925, 214, 0.98, False),
+        ("floating_obelisk", 1070, 213, 0.96, False), ("mana_crystal_cluster", 1225, 218, 0.98, True),
+        ("astral_orrery", 1405, 214, 1.0, False), ("rune_brazier", 1515, 215, 0.94, True),
+        ("floating_obelisk", 1600, 212, 1.08, False), ("arcane_pillar", 1720, 214, 0.95, True),
+        ("ancient_statue_ruin", 1855, 214, 0.96, True), ("mossy_archway", 2005, 213, 0.96, True),
+        ("broken_aqueduct", 2165, 213, 0.95, True), ("mana_crystal_cluster", 2315, 218, 0.98, False),
+        ("astral_orrery", 2465, 214, 0.96, True), ("arcane_pillar", 2645, 214, 0.98, False),
+        ("ancient_statue_ruin", 2775, 214, 0.92, False), ("rune_brazier", 2925, 215, 0.96, True),
+        ("broken_aqueduct", 3040, 213, 1.0, True),
+    ], shadow_col=(104, 114, 144, 255))
 
     save_map_bundle("04_arcane_ruins", "Màn 4 · Tàn Tích Huyền Bí", sky, mtns, trees, ground)
 
@@ -330,12 +383,19 @@ def build_map_05_volcanic() -> None:
     dg.rectangle((0, 214 * SCALE, WORLD_W, 219 * SCALE), fill=(244, 112, 36, 220))
     for rx in range(80, 3140, 185):
         dg.polygon([(rx * SCALE, 282 * SCALE), ((rx + 84) * SCALE, 274 * SCALE), ((rx + 70) * SCALE, 290 * SCALE)], fill=(134, 116, 108, 255))
-    # Horned iron gates & ember braziers along upper horizon
-    for gx in (260, 920, 1600, 2280, 2940):
-        x = gx * SCALE
-        dg.rectangle((x - 24, 142 * SCALE, x - 10, 214 * SCALE), fill=(52, 30, 32, 255), outline=(18, 8, 10, 255), width=2)
-        dg.rectangle((x + 10, 142 * SCALE, x + 24, 214 * SCALE), fill=(52, 30, 32, 255), outline=(18, 8, 10, 255), width=2)
-        dg.ellipse((x - 10, 174 * SCALE, x + 10, 192 * SCALE), fill=(255, 164, 52, 255))
+    paste_biome_props(ground, "05_volcanic_citadel", [
+        ("horned_bastion_gate", 175, 213, 0.96, False), ("lava_brazier", 295, 215, 0.96, False),
+        ("chained_iron_pylon", 475, 214, 1.0, False), ("magma_vent", 605, 218, 0.98, False),
+        ("obsidian_spire", 775, 213, 1.0, False), ("forged_anvil_shrine", 925, 216, 0.98, False),
+        ("war_cage_post", 1070, 214, 0.96, False), ("magma_vent", 1225, 218, 0.96, True),
+        ("chained_iron_pylon", 1405, 214, 1.0, False), ("cracked_skull_banner", 1515, 215, 0.96, False),
+        ("horned_bastion_gate", 1600, 212, 1.04, False), ("lava_brazier", 1720, 215, 0.94, True),
+        ("forged_anvil_shrine", 1855, 216, 0.96, True), ("obsidian_spire", 2005, 213, 0.98, True),
+        ("war_cage_post", 2165, 214, 0.96, True), ("magma_vent", 2315, 218, 0.98, False),
+        ("chained_iron_pylon", 2465, 214, 0.98, True), ("cracked_skull_banner", 2645, 215, 0.98, True),
+        ("forged_anvil_shrine", 2775, 216, 0.94, False), ("lava_brazier", 2925, 215, 0.96, True),
+        ("horned_bastion_gate", 3040, 213, 0.96, True),
+    ], shadow_col=(104, 78, 70, 255))
 
     save_map_bundle("05_volcanic_citadel", "Màn 5 · Pháo Đài Dung Nham", sky, mtns, trees, ground)
 
