@@ -1,14 +1,16 @@
-// Stickfront v3 — Full Upgraded Hi-Bit Frost Gameplay Engine (1920x360)
+// Stickfront v3 — Full Upgraded Hi-Bit Frost Gameplay Engine (3200x360 = 5.0 viewports)
 // - Dedicated Player (./) & Enemy (./enemy/) Hi-Bit unit folders & independent Statues (ZERO runtime tint hacks!)
-// - 7-zone layout: __|........|>>>>>>>>>>|-------------|<<<<<<<<<<|........|__
-//   Half-width Safe Zones (-120..105 / 1815..2040) bordered by Wooden Palisade Stakes (no dashed lines/flags!)
+// - 7-zone layout (3200px): an toan____|-----thu------|>>>>>cong>>>>>|.....giao tranh (960px).....|<<<<<cong<<<<<|-----thu-----|____an toan
+//   Half-width Safe Zones (-160..120 / 3080..3360) bordered by 2D Side-View Wooden Palisade Stakes
 // - Asymmetric Offline Mines: Player mine #1 behind Statue in Defense Zone; Bot mine #1 sheltered in Safe Zone
 // - Stick War Legacy balanced stats & Pop Cap = 24 (weighted pop slots: 1/2/4)
 // - Non-stacking 4-Tier Bot HP Milestone Buffs + Detailed Rule-Based Purchased Spell AI (isInActiveCombat check)
-// - Custom Hi-Bit Spell VFX: Shield (30s cyan bar only, no circle), Ice Spikes (Slow+DoT), Sky Lightning, Mushroom Explosion
-// - Single closest eligible (sword/sparta/archer) Supply Drop collector
-// - True Ballistic Parabolic Arrows (Quadrant I arc for backline sniping, flat close-range, 5s ground-sticking misses)
-// - Diagonal Echelon Defense/Staging Formation (spread from Statue center to mid-Attack, never a flat vertical column)
+// - 5 Stockpilable Support Spells powered by patch-gg/pixelfx:
+//   1. Shield (275g, cyan bar above unit HP — zero clutter), 2. Statue Shield (300g, 360° divine-shield dome on Statue),
+//   3. Ice Spikes (225g, Slow+DoT), 4. Sky Lightning (350g), 5. X-Stem Mushroom Explosion (500g)
+// - Single closest eligible (sword/sparta/archer) Supply Drop collector + Side-View Parachute Crate + pixelfx Chest Open
+// - High-contrast #0b0f17-outlined Ballistic Parabolic War Arrows (Order emerald-cyan vs Chaos crimson) with wind trail
+// - Diagonal Echelon Defense/Staging Formation & reliable Defense/Statue combat targeting
 
 window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanvas, onHudUpdate }) {
   const ctx = canvas.getContext('2d');
@@ -16,36 +18,37 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
 
   const VIEW_W = 640;
   const VIEW_H = 360;
-  const WORLD_W = 1920;
-  const CENTER_X = 960;
+  const WORLD_W = 3200;
+  const CENTER_X = 1600;
   const GROUND_TOP = 224;
   const GROUND_BOT = 346;
 
-  // 7-Zone Geometry: __|........|>>>>>>>>>>|-------------|<<<<<<<<<<|........|__
-  const SAFE_L = 105;    // Wooden palisade stakes border (half of old 210!)
-  const DEF_L = 475;     // Player Defense Zone: [105..475], Statue centered @ 290
-  const STATUE_L = 290;
-  const ATK_L = 810;     // Central Clash & Thính Zone: [810..1110]
-  const ATK_R = 1110;
-  const DEF_R = 1445;    // Bot Defense Zone: [1445..1815], Statue centered @ 1630
-  const STATUE_R = 1630;
-  const SAFE_R = 1815;
+  // 7-Zone Geometry (3200px = 5 full viewports, 960px wide-open Central Clash Zone!):
+  const SAFE_L = 120;    // Wooden palisade stakes border
+  const STATUE_L = 380;  // Player Defense Zone: [120..640], Statue centered @ 380
+  const DEF_L = 640;
+  const ATK_L = 1120;    // Central Clash & Thính Zone: [1120..2080] (960px = 1.5 screens!)
+  const ATK_R = 2080;
+  const DEF_R = 2560;    // Bot Defense Zone: [2560..3080], Statue centered @ 2820
+  const STATUE_R = 2820;
+  const SAFE_R = 3080;
 
   const MAX_STATUE_HP = 2500;
+  const MAX_STATUE_SHIELD = 600;
   const MAX_MINERS = 4;
-  const MAX_POP = 24;    // Reduced from 40 -> 24 (weighted slots!)
+  const MAX_POP = 24;
   const ARROW_GRAVITY = 380;
 
   // Offline Mine Layout (Player #1 behind Statue in Defense; Bot #1 sheltered in Safe Zone for challenge!)
   const MINES = [
-    { side: 0, zone: 'behind_statue', x: 202,  y: 266 },
-    { side: 0, zone: 'border',        x: 455,  y: 314 },
-    { side: 0, zone: 'attack',        x: 600,  y: 254 },
-    { side: 0, zone: 'attack',        x: 735,  y: 318 },
-    { side: 1, zone: 'safe',          x: 1860, y: 258 },
-    { side: 1, zone: 'border',        x: 1465, y: 314 },
-    { side: 1, zone: 'attack',        x: 1320, y: 254 },
-    { side: 1, zone: 'attack',        x: 1185, y: 318 },
+    { side: 0, zone: 'behind_statue', x: 265,  y: 268 },
+    { side: 0, zone: 'border',        x: 625,  y: 318 },
+    { side: 0, zone: 'attack',        x: 825,  y: 256 },
+    { side: 0, zone: 'attack',        x: 1020, y: 320 },
+    { side: 1, zone: 'safe',          x: 3138, y: 262 },
+    { side: 1, zone: 'border',        x: 2575, y: 318 },
+    { side: 1, zone: 'attack',        x: 2375, y: 256 },
+    { side: 1, zone: 'attack',        x: 2180, y: 320 },
   ];
 
   // Stick War Legacy balanced unit specs (cost, HP, damage, weighted pop slot, power score)
@@ -58,12 +61,13 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
     giant:  { name: 'Khổng lồ',   cost: 1500, hp: 1050, speed: 34, range: 52,  dmg: 42, pop: 4, power: 75, ranged: false, moveAct: 'walk' },
   };
 
-  // 4 Directional Stockpilable Support Spells (Shield 30s bar-only, Ice Spikes Slow+DoT, Sky Lightning, Mushroom Explosion)
+  // 5 Stockpilable Support Spells (Unit Shield bar-only, Statue Shield 360° dome, Ice Spikes, Sky Lightning, X-Stem Mushroom)
   const SPELLS = {
-    shield:    { name: 'Tạo Khiên',  cost: 275, radius: 80, color: '#6ef2ff', key: 'Z' },
-    slow:      { name: 'Băng Giá',   cost: 225, radius: 92, color: '#78d2ff', key: 'X' },
-    lightning: { name: 'Sét Đánh',   cost: 350, radius: 58, color: '#fff380', key: 'V' },
-    explosion: { name: 'Vụ Nổ Nấm',  cost: 500, radius: 102, color: '#ff8a3d', key: 'B' },
+    shield:       { name: 'Khiên Quân',  cost: 275, radius: 86,  color: '#6ef2ff', key: 'Z', instant: false },
+    statueShield: { name: 'Khiên Tượng', cost: 300, radius: 0,   color: '#38bdf8', key: 'G', instant: true },
+    slow:         { name: 'Băng Gai',    cost: 225, radius: 105, color: '#78d2ff', key: 'X', instant: false },
+    lightning:    { name: 'Sét Đánh',    cost: 350, radius: 66,  color: '#fff380', key: 'V', instant: false },
+    explosion:    { name: 'Bom Nấm',     cost: 500, radius: 115, color: '#ff8a3d', key: 'B', instant: false },
   };
 
   const STAGES = {
@@ -82,9 +86,9 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
 
   const mapLayers = {
     sky: loadImg('./map_frost_wide/layer_sky_moon.png'),
-    mtns: loadImg('./map_frost_wide/layer_mountains_1280.png'),
-    trees: loadImg('./map_frost_wide/layer_trees_1600.png'),
-    ground: loadImg('./map_frost_wide/layer_ground_1920.png'),
+    mtns: loadImg('./map_frost_wide/layer_mountains_1920.png'),
+    trees: loadImg('./map_frost_wide/layer_trees_2400.png'),
+    ground: loadImg('./map_frost_wide/layer_ground_3200.png'),
   };
 
   const props = {
@@ -93,6 +97,8 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
     statuePlayer: loadImg('./props/statue_default.png'),
     statueEnemy: loadImg('./enemy/props/statue_enemy.png'),
     stakes: loadImg('./props/barricade_stakes.png'),
+    supplyParachute: loadImg('./props/supply_parachute.png'),
+    supplyLanded: loadImg('./props/supply_landed.png'),
     arrowPlayer: loadImg('./archer/items/arrow.png'),
     arrowEnemy: loadImg('./enemy/archer/items/arrow.png'),
     spearPlayer: loadImg('./sparta/items/spear.png'),
@@ -181,9 +187,12 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
   const vfx = {
     mageFireball: loadImg('../v2_hibit/pixelfx_fireball/sheet.png'),
     mageExplosion: loadImg('../v2_hibit/pixelfx_explosion/sheet.png'),
-    mushroom: loadImg('./vfx/mushroom_explosion/sheet.png'),   // 14f @ 192x176
-    iceSpikes: loadImg('./vfx/ice_spikes/sheet.png'),          // 12f @ 192x112
-    lightning: loadImg('./vfx/lightning_strike/sheet.png'),    // 10f @ 128x256
+    mushroom: loadImg('./vfx/mushroom_explosion/sheet.png'),          // 24f @ 360x280 (pixelfx custom X-stem!)
+    iceSpikes: loadImg('./vfx/ice_spikes/sheet.png'),                 // 20f @ 264x112 (pixelfx ice/ice-spikes!)
+    lightning: loadImg('./vfx/lightning_strike/sheet.png'),           // 20f @ 240x264 (pixelfx lightning/lightning-strike!)
+    statueShieldPlayer: loadImg('./vfx/statue_shield/sheet.png'),     // 16f @ 88x84   (pixelfx holy/divine-shield cyan!)
+    statueShieldEnemy: loadImg('./vfx/statue_shield/sheet_enemy.png'),// 16f @ 88x84   (pixelfx holy/divine-shield crimson!)
+    chestOpen: loadImg('./vfx/chest_open/sheet.png'),                 // 18f @ 176x112 (pixelfx pickups/chest-open!)
   };
 
   let state = null;
@@ -211,6 +220,10 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       gold: 500,
       enemyGold: 500 + stg.botBonusGold,
       hp: [MAX_STATUE_HP, MAX_STATUE_HP],
+      statueShieldHp: [0, 0],
+      statueShieldTimer: [0, 0],
+      statueShieldAnimAcc: 0,
+      statueShieldFrame: 0,
       hpMilestones: [[0.75, 0.5, 0.25], [0.75, 0.5, 0.25]],
       order: 'defend',
       enemyOrder: 'defend',
@@ -227,17 +240,18 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       corpses: [],
       fireballs: [],      // Mage projectiles ONLY
       mageExplosions: [], // Mage pixelfx explosion
-      mushrooms: [],      // Support Spell: Mushroom Cloud Explosion!
+      mushrooms: [],      // Support Spell: X-Stem Mushroom Cloud Explosion!
       lightnings: [],     // Support Spell: Sky Lightning Strike!
       iceZones: [],       // Support Spell: Jagged Ice Spikes (Slow + Frost DoT!)
+      chestBursts: [],    // Supply Crate open/capture burst (pixelfx pickups/chest-open!)
       arrows: [],         // Ballistic Parabolic Arrows (fly & stick in ground for 5s!)
       spears: [],         // Thrown Spartan spears
       popups: [],
       sparks: [],
       toast: { text: `${stg.title} — 1 Thợ khởi đầu · Trần ${MAX_POP} quân · Thính mỗi 30s`, color: '#81c8cb', life: 4.0 },
 
-      spells: { shield: 0, slow: 0, lightning: 0, explosion: 0 },
-      botSpells: { shield: 0, slow: 0, lightning: 0, explosion: 0 },
+      spells: { shield: 0, statueShield: 0, slow: 0, lightning: 0, explosion: 0 },
+      botSpells: { shield: 0, statueShield: 0, slow: 0, lightning: 0, explosion: 0 },
       armedSpell: null,
 
       microMode: false,
@@ -248,12 +262,12 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       crate: null,
     };
 
-    // 1 default miner per side
-    spawn('miner', 0, 158, 266, true);
-    spawn('miner', 1, 1898, 258, true);
+    // 1 default miner per side (aligned with 3200px mine positions)
+    spawn('miner', 0, 220, 268, true);
+    spawn('miner', 1, 3182, 262, true);
 
-    camX = 40;
-    targetCamX = 40;
+    camX = 80;
+    targetCamX = 80;
     notifyHud();
   }
 
@@ -424,10 +438,16 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
   }
 
   function armSpell(key) {
-    if (!SPELLS[key]) return;
+    const sp = SPELLS[key];
+    if (!sp) return;
     if (state.armedSpell === key) { state.armedSpell = null; updateCursor(); notifyHud(); return; }
     if (state.spells[key] <= 0) {
-      setToast(`Chưa có ${SPELLS[key].name} — bấm dấu [+] góc phải trên để mua!`, '#e99981', 2.2);
+      setToast(`Chưa có ${sp.name} — bấm dấu [+] góc phải trên để mua!`, '#e99981', 2.2);
+      return;
+    }
+    // Instant self-cast spells like Khiên Tượng trigger immediately on own Statue!
+    if (sp.instant) {
+      castSpellAt(key, STATUE_L, 268, 0, false);
       return;
     }
     state.armedSpell = key;
@@ -449,7 +469,7 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
     const ty = Math.max(GROUND_TOP + 8, Math.min(GROUND_BOT - 6, wy || 286));
 
     if (key === 'shield') {
-      // Shield lasts 30s — shown ONLY as a crisp cyan bar above HP bar (NO noisy circle!)
+      // Unit Shield lasts 30s — shown ONLY as a crisp blue bar above unit HP bar (zero clutter!)
       let buffed = 0;
       for (const u of state.units) {
         if (u.side === side && u.hp > 0 && Math.hypot(u.x - tx, (u.y - ty) * 1.25) <= sp.radius) {
@@ -459,7 +479,15 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
         }
       }
       spawnSparkBurst(tx, ty - 22, 0, 10, ['#e6fdff', '#6ef2ff', '#81c8cb']);
-      addPopup(tx, ty - 10, side === 0 ? `KHIÊN 30s (+${buffed})` : 'ĐỊCH TẠO KHIÊN', '#6ef2ff');
+      addPopup(tx, ty - 10, side === 0 ? `KHIÊN QUÂN (+${buffed})` : 'ĐỊCH KHIÊN QUÂN', '#6ef2ff');
+    } else if (key === 'statueShield') {
+      // NEW Statue Shield: 360° glowing divine-shield dome around own Statue (+450 barrier, max 600, 15s)
+      const sx = side === 0 ? STATUE_L : STATUE_R;
+      state.statueShieldHp[side] = Math.min(MAX_STATUE_SHIELD, state.statueShieldHp[side] + 450);
+      state.statueShieldTimer[side] = 15.0;
+      spawnSparkBurst(sx, 240, 0, 14, side === 0 ? ['#ffffff', '#bae6fd', '#38bdf8'] : ['#ffffff', '#fecaca', '#ef4444']);
+      addPopup(sx, 250, side === 0 ? 'KHIÊN TƯỢNG +450!' : 'BOT KHIÊN TƯỢNG!', side === 0 ? '#38bdf8' : '#f87171');
+      setToast(side === 0 ? 'Đã bật KHIÊN TƯỢNG (+450 giáp / 15s)!' : 'BOT kích hoạt KHIÊN TƯỢNG bảo vệ!', side === 0 ? '#38bdf8' : '#f87171', 2.4);
     } else if (key === 'slow') {
       // Erupting Jagged Ice Spikes: slows 50% AND deals light frost DoT (8 dmg/s)!
       state.iceZones.push({ side, x: tx, y: ty, radius: sp.radius, life: 5.0, frame: 0, acc: 0, dotAcc: 0 });
@@ -552,6 +580,17 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
   function damageStatueIfNear(targetSide, x, reach, dmg) {
     const sx = targetSide === 0 ? STATUE_L : STATUE_R;
     if (Math.abs(sx - x) > reach || state.winner !== null) return false;
+    // Absorb with Statue Shield ("Khiên Tượng") first!
+    if (state.statueShieldHp[targetSide] > 0) {
+      const abs = Math.min(state.statueShieldHp[targetSide], dmg);
+      state.statueShieldHp[targetSide] -= abs;
+      dmg -= abs;
+      spawnSparkBurst(sx + (targetSide === 0 ? 18 : -18), 235, targetSide === 0 ? 1 : -1, 6, targetSide === 0 ? ['#ffffff', '#bae6fd', '#38bdf8'] : ['#ffffff', '#fecaca', '#ef4444']);
+      if (dmg <= 0) {
+        addPopup(sx, 250, 'KHIÊN TƯỢNG!', targetSide === 0 ? '#38bdf8' : '#f87171');
+        return true;
+      }
+    }
     const before = state.hp[targetSide];
     state.hp[targetSide] = Math.max(0, before - dmg);
     const dealt = before - state.hp[targetSide];
@@ -636,7 +675,7 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
         ? backliners[Math.floor(Math.random() * backliners.length)]
         : inRange[0];
       targetX = chosen ? chosen.x : enemyBaseX;
-      targetY = chosen ? chosen.y : archer.y;
+      targetY = chosen ? chosen.y : 262;
       isArc = Math.abs(targetX - startX) > 95;
     }
 
@@ -662,6 +701,8 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       side: archer.side,
       x: startX,
       y: startY,
+      prevX: startX,
+      prevY: startY,
       vx,
       vy,
       groundY: Math.max(GROUND_TOP + 12, Math.min(GROUND_BOT - 4, targetY)),
@@ -691,11 +732,11 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
 
   function spawnSupplyCrate() {
     const rewardType = Math.random() < 0.55 ? 'gold' : 'spells';
-    // Drops inside Central Clash Zone [810..1110]
-    const x = CENTER_X + Math.round((Math.random() - 0.5) * 180);
-    const y = GROUND_TOP + 42 + Math.round(Math.random() * 54);
-    state.crate = { x, y, dropY: 36, rewardType, carrierId: null };
-    setToast(`THÍNH TIẾP TẾ RƠI Ở TRUNG TÂM! (${rewardType === 'gold' ? '+1000 VÀNG' : '+2 PHÉP HỖ TRỢ'})`, '#ffe173', 4.0);
+    // Drops inside wide 960px Central Clash Zone [1120..2080]
+    const x = CENTER_X + Math.round((Math.random() - 0.5) * 440);
+    const y = GROUND_TOP + 42 + Math.round(Math.random() * 56);
+    state.crate = { x, y, dropY: 28, rewardType, carrierId: null };
+    setToast(`THÍNH TIẾP TẾ RƠI Ở KHU GIAO TRANH! (${rewardType === 'gold' ? '+1000 VÀNG' : '+2 PHÉP HỖ TRỢ'})`, '#ffe173', 4.0);
   }
 
   // Compute diagonal staggered defense/staging X spread across [Statue -> mid-Attack] (Hình 4!)
@@ -769,7 +810,11 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       const powerRatio = bPower / Math.max(18, pPower);
       const enemiesInBotDef = playerCombat.some(u => u.x >= DEF_R - 40);
 
-      for (const u of botCombat) u.botRole = 'main';
+      for (const u of botCombat) {
+        // Keep scouts committed if they're already deep in Player territory so they don't stall at Statue!
+        if (u.botRole === 'scout' && u.x <= ATK_L) continue;
+        u.botRole = 'main';
+      }
 
       if (enemiesInBotDef && state.botPhase === 4 && bPower < pPower * 0.9) {
         state.enemyOrder = 'defend';
@@ -833,9 +878,9 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
 
       // Step A: Buy spells ONLY if economy & army threshold met and Bot truly has spare gold!
       if (armyReady && state.enemyGold >= 550) {
-        const totalStock = state.botSpells.shield + state.botSpells.slow + state.botSpells.lightning + state.botSpells.explosion;
+        const totalStock = state.botSpells.shield + state.botSpells.statueShield + state.botSpells.slow + state.botSpells.lightning + state.botSpells.explosion;
         if (totalStock < 3) {
-          const buyPick = weightedPick([['slow', 30], ['lightning', 28], ['shield', 22], ['explosion', 20]]);
+          const buyPick = weightedPick([['slow', 26], ['lightning', 24], ['statueShield', 20], ['shield', 16], ['explosion', 14]]);
           buySpell(buyPick, 1);
         }
       }
@@ -845,7 +890,12 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       if (playerCombat.length >= 2) {
         const frontPlayer = [...playerCombat].sort((a, b) => b.x - a.x)[0];
         const frontBot = botCombat.length ? [...botCombat].sort((a, b) => a.x - b.x)[0] : null;
-        const playerCrowdingBot = playerCombat.filter(u => u.x >= ATK_L).length >= 3;
+        const playerCrowdingBot = playerCombat.filter(u => u.x >= ATK_R - 80).length >= 2;
+
+        // If Player threatens Bot Statue directly and Bot owns Statue Shield, pop it!
+        if (frontPlayer.x >= STATUE_R - 180 && state.statueShieldHp[1] <= 0 && state.botSpells.statueShield > 0) {
+          castSpellAt('statueShield', STATUE_R, 268, 1, false);
+        }
 
         if (state.enemyOrder === 'defend' && playerCrowdingBot) {
           // DEFENDING (never cast Shield on idle defending group!)
@@ -899,6 +949,19 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
     shake = Math.max(0, shake - dt * 20);
     if (state.toast && state.toast.life > 0) state.toast.life -= dt;
 
+    // Tick Statue Shields ("Khiên Tượng") & looping divine-shield dome animation
+    for (const s of [0, 1]) {
+      if (state.statueShieldTimer[s] > 0) {
+        state.statueShieldTimer[s] -= dt;
+        if (state.statueShieldTimer[s] <= 0) state.statueShieldHp[s] = 0;
+      }
+    }
+    state.statueShieldAnimAcc += dt;
+    while (state.statueShieldAnimAcc >= 1 / 12) {
+      state.statueShieldAnimAcc -= 1 / 12;
+      state.statueShieldFrame = (state.statueShieldFrame + 1) % 16;
+    }
+
     // Balanced Stick War economy: +12/s base + 35/s per active miner!
     state.gold += 12 * dt;
     state.enemyGold += 12 * dt;
@@ -924,11 +987,12 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
             if (carrier.side === 0) state.gold += 1000;
             else state.enemyGold += 1000;
           } else {
-            const keys = ['shield', 'slow', 'lightning', 'explosion'];
+            const keys = ['shield', 'statueShield', 'slow', 'lightning', 'explosion'];
             const bag = carrier.side === 0 ? state.spells : state.botSpells;
             bag[keys[Math.floor(Math.random() * keys.length)]]++;
             bag[keys[Math.floor(Math.random() * keys.length)]]++;
           }
+          state.chestBursts.push({ x: homeStatue, y: 274, frame: 0, acc: 0 });
           spawnSparkBurst(homeStatue, 250, 0, 14, ['#fffbe0', '#ffe173', '#81c8cb']);
           setToast(`${carrier.side === 0 ? 'BẠN' : 'BOT'} MANG THÍNH VỀ TƯỢNG! (${rw === 'gold' ? '+1000◆' : '+2 PHÉP'})`, carrier.side === 0 ? '#9fd28a' : '#e99981', 3.5);
           state.crate = null;
@@ -937,15 +1001,15 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       }
     }
 
-    // Ice Spikes Zones (Slow 50% + Frost DoT 8 dmg/s!)
+    // Ice Spikes Zones (pixelfx ice/ice-spikes 20f @ 15fps — Slow 50% + Frost DoT 8 dmg/s!)
     for (let i = state.iceZones.length - 1; i >= 0; i--) {
       const z = state.iceZones[i];
       z.life -= dt;
       z.acc += dt;
-      while (z.acc >= 1 / 14) {
-        z.acc -= 1 / 14;
-        if (z.life > 0.6) z.frame = Math.min(8, z.frame + 1);
-        else z.frame = Math.min(11, z.frame + 1);
+      while (z.acc >= 1 / 15) {
+        z.acc -= 1 / 15;
+        if (z.life > 0.65) z.frame = Math.min(9, z.frame + 1);
+        else z.frame = Math.min(19, z.frame + 1);
       }
       z.dotAcc += dt;
       const tickDmg = z.dotAcc >= 0.5;
@@ -1081,15 +1145,15 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
               hitAny = true;
             }
           }
-          if (!hitAny) damageStatueIfNear(1 - u.side, u.x, spec.range + 40, spec.dmg);
+          if (!hitAny) damageStatueIfNear(1 - u.side, u.x, spec.range + 48, spec.dmg);
         } else if (['attack', 'jab', 'slash_down', 'slash_jab'].includes(u.action) && u.frame >= 3 && !u.hitDealt) {
           u.hitDealt = true; u.lastCombatTime = state.time;
           const dmgVal = u.type === 'sparta' && u.action !== 'jab' ? 18 : spec.dmg;
-          if (foe && Math.hypot(foe.x - u.x, foe.y - u.y) <= spec.range + 18) {
+          if (foe && Math.hypot(foe.x - u.x, foe.y - u.y) <= spec.range + 20) {
             damageUnit(foe, dmgVal, u.x);
             if (u.action === 'jab') foe.slowTimer = Math.max(foe.slowTimer, 1.8);
           } else {
-            damageStatueIfNear(1 - u.side, u.x, spec.range + 34, dmgVal);
+            damageStatueIfNear(1 - u.side, u.x, spec.range + 48, dmgVal);
           }
         }
         continue;
@@ -1150,7 +1214,9 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       // 3. HALF-WIDTH SAFE ZONE SHELTER (Ranged visible at wooden stakes firing out; Melee waits deeper behind camera!)
       const inOwnSafe = u.side === 0 ? u.x <= SAFE_L : u.x >= SAFE_R;
       const botRangedMustShelter = u.side === 1 && spec.ranged && meleeOutOfSafe[1] < 1 && inOwnSafe;
+      // Only wait if NO allied melee is out on the field yet AND one is emerging from Safe Zone (never freeze archers when a new Sword spawns!)
       const playerRangedWaitMelee = u.side === 0 && spec.ranged && globalOrd !== 'retreat' && inOwnSafe &&
+        meleeOutOfSafe[0] < 1 &&
         state.units.some(m => m.side === 0 && m.type !== 'miner' && !SPECS[m.type].ranged && m.hp > 0 && m.x <= SAFE_L + 10);
 
       if (globalOrd === 'retreat' || botRangedMustShelter || playerRangedWaitMelee) {
@@ -1205,24 +1271,40 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
         setAction(u, 'leap_attack'); continue;
       }
 
-      const canHitStatue = effOrd === 'attack' && Math.abs(enemyBaseX - u.x) <= spec.range + 30;
-      if ((foe && foeDist <= spec.range) || canHitStatue) {
-        u.facing = foe && foeDist <= spec.range ? (Math.sign(foe.x - u.x) || 1) : (u.side === 0 ? 1 : -1);
-        triggerAttack(u, spec, cfg, foe, foeDist);
+      const distToStatue = Math.abs(enemyBaseX - u.x);
+      const canHitStatue = effOrd === 'attack' && distToStatue <= spec.range + 42;
+      if ((foe && foeDist <= spec.range + 6) || canHitStatue) {
+        const hitFoe = foe && foeDist <= spec.range + 6;
+        u.facing = hitFoe ? (Math.sign(foe.x - u.x) || 1) : (u.side === 0 ? 1 : -1);
+        triggerAttack(u, spec, cfg, hitFoe ? foe : null, hitFoe ? foeDist : distToStatue);
       } else {
         let gx;
+        let gy = u.y;
         if (u.side === 0 && u.microOrder && u.microOrder.x !== undefined) {
           gx = u.microOrder.x + (u.laneFrac - 0.5) * 54; // Diagonal spread even on micro points!
-          if (u.microOrder.type === 'attack' && foe && Math.abs(foe.x - u.microOrder.x) < 160) gx = foe.x;
+          if (u.microOrder.type === 'attack' && foe && Math.abs(foe.x - u.microOrder.x) < 180) { gx = foe.x; gy = foe.y; }
         } else if (effOrd === 'defend') {
-          // Spread comfortably from Statue center out to mid-Attack in a clean DIAGONAL echelon (Hình 4!)
+          // Spread comfortably from Statue center out to mid-Attack in a clean DIAGONAL echelon across 3200px map!
           const defTarget = u.side === 0
-            ? getDiagonalStagingX(u, STATUE_L + 20, 640)
-            : getDiagonalStagingX(u, STATUE_R - 20, 1280);
-          gx = (foe && Math.abs(foe.x - defTarget) < 170) ? foe.x : defTarget;
+            ? getDiagonalStagingX(u, STATUE_L + 24, 860)
+            : getDiagonalStagingX(u, STATUE_R - 24, 2340);
+          // CRITICAL FIX: ALWAYS intercept ANY enemy invading our Defense Zone (near Statue!) regardless of defTarget!
+          const foeThreateningDef = foe && (u.side === 0 ? foe.x <= DEF_L + 90 : foe.x >= DEF_R - 90);
+          if (foe && (foeThreateningDef || Math.abs(foe.x - defTarget) < 220)) {
+            gx = foe.x;
+            gy = foe.y;
+          } else {
+            gx = defTarget;
+          }
         } else {
-          // Attack advance with slight diagonal stagger so units don't stack in a vertical line
-          gx = foe ? (foe.x + (u.laneFrac - 0.5) * 24 * (u.side === 0 ? 1 : -1)) : enemyBaseX;
+          // Attack advance: engage closest enemy, or march straight into enemy Statue!
+          if (foe && Math.abs(foe.x - u.x) <= Math.abs(enemyBaseX - u.x) + 45) {
+            gx = foe.x + (u.laneFrac - 0.5) * 24 * (u.side === 0 ? 1 : -1);
+            gy = foe.y;
+          } else {
+            gx = enemyBaseX;
+            gy = 264 + (u.laneFrac - 0.5) * 32;
+          }
         }
 
         if (spec.ranged && meleeOutOfSafe[u.side] > 0 && effOrd === 'attack') {
@@ -1233,7 +1315,6 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
         if (u.side === 0) gx = Math.min(gx, enemySafeLimit);
         else gx = Math.max(gx, enemySafeLimit);
 
-        const gy = (foe && effOrd === 'attack') ? foe.y : u.y;
         const dx = gx - u.x, dy = (gy - u.y) * 0.45, d = Math.hypot(dx, dy);
         if (d > 6) {
           u.facing = Math.sign(dx) || u.facing;
@@ -1275,6 +1356,8 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
         if (a.stuckTimer <= 0) state.arrows.splice(i, 1);
         continue;
       }
+      a.prevX = a.x;
+      a.prevY = a.y;
       a.x += a.vx * dt;
       a.y += a.vy * dt;
       a.vy += ARROW_GRAVITY * dt;
@@ -1333,19 +1416,26 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       while (e.acc >= 1 / 34) { e.acc -= 1 / 34; e.frame++; }
       if (e.frame >= 112) state.mageExplosions.splice(i, 1);
     }
-    // Mushroom Explosion VFX (14f @ 16fps)
+    // X-Stem Mushroom Explosion VFX (24f @ 14fps)
     for (let i = state.mushrooms.length - 1; i >= 0; i--) {
       const m = state.mushrooms[i];
       m.acc += dt;
-      while (m.acc >= 1 / 16) { m.acc -= 1 / 16; m.frame++; }
-      if (m.frame >= 14) state.mushrooms.splice(i, 1);
+      while (m.acc >= 1 / 14) { m.acc -= 1 / 14; m.frame++; }
+      if (m.frame >= 24) state.mushrooms.splice(i, 1);
     }
-    // Sky Lightning Strike VFX (10f @ 20fps)
+    // Sky Lightning Strike VFX (20f @ 16fps)
     for (let i = state.lightnings.length - 1; i >= 0; i--) {
       const lt = state.lightnings[i];
       lt.acc += dt;
-      while (lt.acc >= 1 / 20) { lt.acc -= 1 / 20; lt.frame++; }
-      if (lt.frame >= 10) state.lightnings.splice(i, 1);
+      while (lt.acc >= 1 / 16) { lt.acc -= 1 / 16; lt.frame++; }
+      if (lt.frame >= 20) state.lightnings.splice(i, 1);
+    }
+    // Supply Crate Chest Open Burst VFX (18f @ 14fps)
+    for (let i = state.chestBursts.length - 1; i >= 0; i--) {
+      const cb = state.chestBursts[i];
+      cb.acc += dt;
+      while (cb.acc >= 1 / 14) { cb.acc -= 1 / 14; cb.frame++; }
+      if (cb.frame >= 18) state.chestBursts.splice(i, 1);
     }
     for (let i = state.popups.length - 1; i >= 0; i--) {
       state.popups[i].y -= 24 * dt;
@@ -1370,7 +1460,7 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       if (u.spearState === 0 && foe && foeDist < 22) {
         u.spearState = 1; u.cd = 0.55; u.actionLock = 8 / 14; setAction(u, 'draw_sword');
       } else if (u.spearState === 0) {
-        u.cd = 1.9; u.actionLock = 6 / 16; setAction(u, 'jab');
+        u.cd = 1.15; u.actionLock = 6 / 16; setAction(u, 'jab');
       } else {
         u.cd = 0.6;
         const act = Math.random() < 0.5 ? 'slash_down' : 'slash_jab';
@@ -1438,6 +1528,24 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       ctx.drawImage(im, -ax, -ay, dw, dh);
       ctx.restore();
     }
+    // Render 360° glowing divine-shield dome when Statue Shield ("Khiên Tượng") is active!
+    const shHp = state.statueShieldHp[side] || 0;
+    if (shHp > 0) {
+      const shIm = side === 1 ? vfx.statueShieldEnemy : vfx.statueShieldPlayer;
+      if (shIm && shIm.complete && shIm.naturalWidth) {
+        const sc = 1.92;
+        const dw = Math.round(88 * sc), dh = Math.round(84 * sc);
+        ctx.drawImage(
+          shIm,
+          state.statueShieldFrame * 88, 0, 88, 84,
+          Math.round(x - dw / 2), Math.round(y - dh + 26), dw, dh
+        );
+      }
+      // Crisp blue shield bar directly above Statue HP bar
+      ctx.fillStyle = '#080d10'; ctx.fillRect(x - 36, y - 142, 72, 6);
+      ctx.fillStyle = side === 0 ? '#38bdf8' : '#f87171';
+      ctx.fillRect(x - 35, y - 141, Math.max(2, Math.round(70 * Math.min(1, shHp / MAX_STATUE_SHIELD))), 4);
+    }
     ctx.fillStyle = '#080d10'; ctx.fillRect(x - 36, y - 134, 72, 7);
     ctx.fillStyle = side === 0 ? '#81c8cb' : '#e99981';
     ctx.fillRect(x - 35, y - 133, Math.max(0, Math.round(70 * (hp / MAX_STATUE_HP))), 5);
@@ -1447,12 +1555,13 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
 
   function drawStakes(x, y, dir) {
     if (!props.stakes.complete || !props.stakes.naturalWidth) return;
-    const sc = 0.56;
-    const dw = Math.round(112 * sc), dh = Math.round(96 * sc);
+    const sc = 0.88;
+    const dw = Math.round(props.stakes.naturalWidth * sc), dh = Math.round(props.stakes.naturalHeight * sc);
     ctx.save();
     ctx.translate(Math.round(x), Math.round(y));
+    ctx.fillStyle = 'rgba(12, 26, 38, 0.24)'; ctx.fillRect(-Math.round(dw * 0.44), -2, Math.round(dw * 0.88), 5);
     if (dir < 0) ctx.scale(-1, 1);
-    ctx.drawImage(props.stakes, -Math.round(32 * sc), -dh + 6, dw, dh);
+    ctx.drawImage(props.stakes, -Math.round(dw * 0.45), -dh + 4, dw, dh);
     ctx.restore();
   }
 
@@ -1472,17 +1581,19 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
 
     if (mapLayers.sky.complete && mapLayers.sky.naturalWidth) {
       ctx.fillStyle = '#0b192c'; ctx.fillRect(0, 0, VIEW_W, VIEW_H);
-      ctx.drawImage(mapLayers.sky, -Math.round(camX * 0.06) + 38, 0);
+      // Keep the Frost Moon framed cleanly across the 3200px world
+      const skyOff = Math.round((camX / Math.max(1, maxCam)) * 72) - 36;
+      ctx.drawImage(mapLayers.sky, -skyOff, 0);
     }
     if (mapLayers.mtns.complete && mapLayers.mtns.naturalWidth) {
-      const mOff = Math.round(camX * 0.30);
+      const mOff = Math.round(camX * 0.28) % 1920;
       ctx.drawImage(mapLayers.mtns, -mOff, 24);
-      ctx.drawImage(mapLayers.mtns, 1280 - mOff, 24);
+      ctx.drawImage(mapLayers.mtns, 1920 - mOff, 24);
     }
     if (mapLayers.trees.complete && mapLayers.trees.naturalWidth) {
-      const tOff = Math.round(camX * 0.55);
+      const tOff = Math.round(camX * 0.52) % 2400;
       ctx.drawImage(mapLayers.trees, -tOff, 100);
-      ctx.drawImage(mapLayers.trees, 1600 - tOff, 100);
+      ctx.drawImage(mapLayers.trees, 2400 - tOff, 100);
     }
     if (mapLayers.ground.complete && mapLayers.ground.naturalWidth) {
       ctx.drawImage(mapLayers.ground, -Math.round(camX), 0);
@@ -1512,46 +1623,50 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       });
     });
 
-    // Erupting Ice Spikes VFX (12f @ 192x112)
+    // Erupting Ice Spikes VFX (pixelfx ice/ice-spikes 20f @ 264x112)
     for (const z of state.iceZones) {
       queue.push({
         y: z.y + 4,
         fn() {
           if (vfx.iceSpikes.complete && vfx.iceSpikes.naturalWidth) {
-            const sc = 0.92;
-            ctx.drawImage(vfx.iceSpikes, z.frame * 192, 0, 192, 112, Math.round(z.x - 96 * sc), Math.round(z.y - 96 * sc), Math.round(192 * sc), Math.round(112 * sc));
+            const sc = 0.86;
+            ctx.drawImage(vfx.iceSpikes, z.frame * 264, 0, 264, 112, Math.round(z.x - 132 * sc), Math.round(z.y - 96 * sc), Math.round(264 * sc), Math.round(112 * sc));
           }
         },
       });
     }
 
-    // Supply Drop ("Thính") crate
+    // Supply Drop ("Thính") crate — real 2D Side-View Hi-Bit Parachute & Landed Crate!
     if (state.crate && state.crate.carrierId === null) {
       const cr = state.crate;
       queue.push({
         y: cr.y,
         fn() {
           const cx = Math.round(cr.x), cy = Math.round(cr.dropY);
-          ctx.fillStyle = 'rgba(10,20,30,0.32)'; ctx.fillRect(cx - 12, Math.round(cr.y) - 2, 24, 5);
-          if (cr.dropY < cr.y - 2) {
-            ctx.strokeStyle = '#f3f0e6'; ctx.lineWidth = 1;
-            ctx.beginPath();
-            ctx.moveTo(cx - 14, cy - 28); ctx.lineTo(cx - 5, cy - 10);
-            ctx.moveTo(cx + 14, cy - 28); ctx.lineTo(cx + 5, cy - 10);
-            ctx.stroke();
-            ctx.fillStyle = '#e8ba66'; ctx.fillRect(cx - 15, cy - 34, 30, 8);
-            ctx.strokeStyle = '#080d10'; ctx.strokeRect(cx - 15, cy - 34, 30, 8);
+          const falling = cr.dropY < cr.y - 2;
+          const sway = falling ? Math.round(Math.sin(state.time * 4.5) * 6) : 0;
+          ctx.fillStyle = 'rgba(10,20,30,0.30)'; ctx.fillRect(cx - 14, Math.round(cr.y) - 2, 28, 5);
+          if (falling && props.supplyParachute.complete && props.supplyParachute.naturalWidth) {
+            const sc = 0.92;
+            const dw = Math.round(props.supplyParachute.naturalWidth * sc);
+            const dh = Math.round(props.supplyParachute.naturalHeight * sc);
+            ctx.drawImage(props.supplyParachute, cx + sway - Math.round(dw / 2), cy - dh + 4, dw, dh);
+          } else if (props.supplyLanded.complete && props.supplyLanded.naturalWidth) {
+            const sc = 0.96;
+            const dw = Math.round(props.supplyLanded.naturalWidth * sc);
+            const dh = Math.round(props.supplyLanded.naturalHeight * sc);
+            ctx.drawImage(props.supplyLanded, cx - Math.round(dw / 2), cy - dh + 4, dw, dh);
+            const bob = Math.round(Math.sin(state.time * 6) * 3);
+            ctx.fillStyle = '#080d10'; ctx.fillRect(cx - 4, cy - dh - 10 + bob, 8, 6);
+            ctx.fillStyle = cr.rewardType === 'gold' ? '#ffe173' : '#7ae7ff';
+            ctx.fillRect(cx - 3, cy - dh - 9 + bob, 6, 4);
+            ctx.fillRect(cx - 1, cy - dh - 5 + bob, 2, 3);
           }
-          ctx.fillStyle = '#080d10'; ctx.fillRect(cx - 10, cy - 18, 20, 18);
-          ctx.fillStyle = cr.rewardType === 'gold' ? '#f2c144' : '#7ae7ff'; ctx.fillRect(cx - 9, cy - 17, 18, 16);
-          ctx.fillStyle = '#8a5216'; ctx.fillRect(cx - 9, cy - 10, 18, 3); ctx.fillRect(cx - 2, cy - 17, 4, 16);
-          const bob = Math.round(Math.sin(state.time * 6) * 3);
-          ctx.fillStyle = '#ffe173'; ctx.fillRect(cx - 3, cy - 28 + bob, 6, 4); ctx.fillRect(cx - 1, cy - 24 + bob, 2, 3);
         },
       });
     }
 
-    // Ground-stuck arrows (sorted with ground depth, fade smoothly in last 1s!)
+    // Ground-stuck arrows (sorted with ground depth, high-contrast #0b0f17 outline, fade cleanly!)
     for (const a of state.arrows) {
       if (!a.stuck) continue;
       queue.push({
@@ -1563,8 +1678,8 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
           ctx.globalAlpha = Math.min(1, a.stuckTimer);
           ctx.translate(Math.round(a.x), Math.round(a.y));
           ctx.rotate(a.angle);
-          const sc = 0.65;
-          ctx.drawImage(im, -Math.round(im.width * sc * 0.8), -Math.round(im.height * sc / 2), Math.round(im.width * sc), Math.round(im.height * sc));
+          const sc = 0.80;
+          ctx.drawImage(im, -Math.round(im.width * sc * 0.82), -Math.round(im.height * sc / 2), Math.round(im.width * sc), Math.round(im.height * sc));
           ctx.restore();
         },
       });
@@ -1588,10 +1703,10 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
           drawUnitSprite(u.type, u.side, u.action, u.frame, x, y, u.facing);
           if (u.slowTimer > 0) { ctx.fillStyle = '#9ad4ff'; ctx.fillRect(x - 6, y - 3, 12, 2); }
           if (state.crate && state.crate.carrierId === u.id) {
-            const cy = y + UNIT_CLIPS[u.type].headY - 18 + Math.round(Math.sin(state.time * 7) * 2);
-            ctx.fillStyle = '#080d10'; ctx.fillRect(x - 8, cy - 8, 16, 14);
-            ctx.fillStyle = state.crate.rewardType === 'gold' ? '#ffe173' : '#7ae7ff'; ctx.fillRect(x - 7, cy - 7, 14, 12);
-            ctx.fillStyle = '#8a5216'; ctx.fillRect(x - 7, cy - 2, 14, 2);
+            const cy = y + UNIT_CLIPS[u.type].headY - 22 + Math.round(Math.sin(state.time * 7) * 2);
+            if (props.supplyLanded.complete && props.supplyLanded.naturalWidth) {
+              ctx.drawImage(props.supplyLanded, x - 11, cy - 10, 22, 26);
+            }
           }
           drawHp(u, x, y - (u.type === 'giant' ? 114 : 62));
         },
@@ -1601,15 +1716,28 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
     queue.sort((a, b) => a.y - b.y);
     for (const item of queue) item.fn();
 
-    // Airborne Ballistic Parabolic Arrows (rotated along velocity vector!)
+    // Airborne Ballistic Parabolic Arrows (high-contrast #0b0f17-outlined sprite + crisp wind streak over snow!)
     for (const a of state.arrows) {
       if (a.stuck) continue;
+      // Crisp directional flight trail so arrows pop clearly over pure white snow!
+      const spd = Math.hypot(a.vx, a.vy) || 1;
+      const tx0 = a.x - (a.vx / spd) * 26;
+      const ty0 = a.y - (a.vy / spd) * 26;
+      ctx.save();
+      ctx.strokeStyle = a.side === 1 ? 'rgba(220, 38, 38, 0.62)' : 'rgba(13, 148, 136, 0.62)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(Math.round(tx0), Math.round(ty0));
+      ctx.lineTo(Math.round(a.x), Math.round(a.y));
+      ctx.stroke();
+      ctx.restore();
+
       const im = a.side === 1 ? props.arrowEnemy : props.arrowPlayer;
       if (im && im.complete && im.naturalWidth) {
         ctx.save();
         ctx.translate(Math.round(a.x), Math.round(a.y));
         ctx.rotate(a.angle);
-        const sc = 0.68;
+        const sc = 0.88;
         ctx.drawImage(im, -Math.round(im.width * sc / 2), -Math.round(im.height * sc / 2), Math.round(im.width * sc), Math.round(im.height * sc));
         ctx.restore();
       }
@@ -1659,19 +1787,27 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       }
     }
 
-    // Brand-new Mushroom Cloud Explosion VFX (14f @ 192x176)!
+    // X-Stem Mushroom Cloud Explosion VFX (pixelfx custom/mushroom-x 24f @ 360x280)!
     if (vfx.mushroom.complete && vfx.mushroom.naturalWidth) {
       for (const m of state.mushrooms) {
-        const sc = 1.05;
-        ctx.drawImage(vfx.mushroom, m.frame * 192, 0, 192, 176, Math.round(m.x - 96 * sc), Math.round(m.y - 154 * sc), Math.round(192 * sc), Math.round(176 * sc));
+        const sc = 0.72;
+        ctx.drawImage(vfx.mushroom, m.frame * 360, 0, 360, 280, Math.round(m.x - 180 * sc), Math.round(m.y - 250 * sc), Math.round(360 * sc), Math.round(280 * sc));
       }
     }
 
-    // Brand-new Sky-to-Ground Lightning Strike VFX (10f @ 128x256)!
+    // Sky-to-Ground Lightning Strike VFX (pixelfx lightning/lightning-strike 20f @ 240x264)!
     if (vfx.lightning.complete && vfx.lightning.naturalWidth) {
       for (const lt of state.lightnings) {
-        const sc = 1.1;
-        ctx.drawImage(vfx.lightning, lt.frame * 128, 0, 128, 256, Math.round(lt.x - 64 * sc), Math.round(lt.y - 232 * sc), Math.round(128 * sc), Math.round(256 * sc));
+        const sc = 1.04;
+        ctx.drawImage(vfx.lightning, lt.frame * 240, 0, 240, 264, Math.round(lt.x - 120 * sc), Math.round(lt.y - 236 * sc), Math.round(240 * sc), Math.round(264 * sc));
+      }
+    }
+
+    // Supply Crate Chest Open Burst VFX (pixelfx pickups/chest-open 18f @ 176x112)!
+    if (vfx.chestOpen.complete && vfx.chestOpen.naturalWidth) {
+      for (const cb of state.chestBursts) {
+        const sc = 1.05;
+        ctx.drawImage(vfx.chestOpen, cb.frame * 176, 0, 176, 112, Math.round(cb.x - 88 * sc), Math.round(cb.y - 94 * sc), Math.round(176 * sc), Math.round(112 * sc));
       }
     }
 
@@ -1878,6 +2014,7 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
     else if (k === 'e') setOrder('attack');
     else if (k === 'c') toggleMicroMode();
     else if (k === 'z') armSpell('shield');
+    else if (k === 'g') armSpell('statueShield');
     else if (k === 'x') armSpell('slow');
     else if (k === 'v') armSpell('lightning');
     else if (k === 'b') armSpell('explosion');

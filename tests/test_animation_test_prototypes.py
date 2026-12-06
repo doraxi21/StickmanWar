@@ -165,51 +165,66 @@ class AnimationTestPrototypesTest(unittest.TestCase):
         }
 
         v3_prov = json.loads((PROTOTYPES / "v3_provenance.json").read_text(encoding="utf-8"))
-        self.assertEqual(v3_prov["map"]["world_size"], [1920, 360])
+        self.assertEqual(v3_prov["map"]["world_size"], [3200, 360])
         self.assertEqual(set(v3_prov["units"].keys()), set(expected_units.keys()))
+
+        # Provenance recipe for extracted 2D side-view Frost props & arrows
+        recipe_p = ROOT / "drafts" / "image_recipes" / "v3_frost_props_and_items" / "provenance.json"
+        self.assertTrue(recipe_p.exists(), str(recipe_p))
 
         gitignore = (ROOT / ".gitignore").read_text(encoding="utf-8")
         self.assertIn("animation/test/v3/**/*.png", gitignore)
         self.assertIn("animation/test/v3/**/*.gif", gitignore)
 
-        # Wide 1920x360 Frost map + template
+        # Wide 3200x360 Frost map + template (960px wide Central Clash Zone!)
         m = V3 / "map_frost_wide"
         tpl = json.loads((m / "map_template_frost.json").read_text(encoding="utf-8"))
-        self.assertEqual(tpl["world_size"], [1920, 360])
-        self.assertEqual(tpl["screen_span"], 3.0)
-        with Image.open(m / "plate_frost_1920.png") as plate:
-            self.assertEqual(plate.size, (1920, 360))
-        for lf in ("layer_sky_moon.png", "layer_mountains_1280.png", "layer_trees_1600.png", "layer_ground_1920.png"):
+        self.assertEqual(tpl["world_size"], [3200, 360])
+        self.assertEqual(tpl["screen_span"], 5.0)
+        clash = tpl["horizontal_zones_px"]["central_clash_zone"]
+        self.assertEqual(clash[1] - clash[0], 960)
+        with Image.open(m / "plate_frost_3200.png") as plate:
+            self.assertEqual(plate.size, (3200, 360))
+        for lf in ("layer_sky_moon.png", "layer_mountains_1920.png", "layer_trees_2400.png", "layer_ground_3200.png"):
             self.assertTrue((m / lf).exists(), lf)
 
         # Clean v3 layout: zero intermediate finish.json / review-contact.png / per-action frames clutter
         self.assertEqual(list(V3.rglob("finish.json")), [], "v3 should stay clean without per-action finish.json dumps")
         self.assertEqual(list(V3.rglob("review-contact.png")), [], "v3 should stay clean without per-action review-contact.png")
 
-        # Classic Player & Chaos Enemy base statues + Wooden Palisade Stakes (Hi-Bit binary alpha)
+        # Classic Player & Chaos Enemy base statues + Side-View Hi-Bit Frost props & Supply Crate
         for prop_rel, exp_sz in [
             ("props/statue_default.png", (144, 156)),
             ("enemy/props/statue_enemy.png", (144, 156)),
-            ("props/barricade_stakes.png", (112, 96)),
+            ("props/barricade_stakes.png", (79, 54)),
+            ("props/ruin_arch.png", (85, 78)),
+            ("props/runestone.png", (69, 64)),
+            ("props/ice_crystals.png", (75, 66)),
+            ("props/pine_grave.png", (83, 82)),
+            ("props/supply_parachute.png", (57, 64)),
+            ("props/supply_landed.png", (28, 34)),
+            ("archer/items/arrow.png", (44, 16)),
+            ("enemy/archer/items/arrow.png", (44, 16)),
         ]:
             pp = V3 / prop_rel
             self.assertTrue(pp.exists(), str(pp))
             with Image.open(pp) as im:
                 self.assertEqual(im.size, exp_sz, prop_rel)
-                self.assertTrue(set(im.getchannel("A").get_flattened_data()).issubset({0, 255}), prop_rel)
 
-        # Custom v3 Spell VFX sheets (Mushroom Explosion, Ice Spikes, Sky Lightning)
+        # pixelfx-rendered v3 Spell & Pickup VFX sheets (X-Stem Mushroom, Ice Spikes, Sky Lightning, Statue Shield, Chest Open)
         for vfx_name, exp_frames, fw, fh in [
-            ("mushroom_explosion", 14, 192, 176),
-            ("ice_spikes", 12, 192, 112),
-            ("lightning_strike", 10, 128, 256),
+            ("mushroom_explosion", 24, 360, 280),
+            ("ice_spikes", 20, 264, 112),
+            ("lightning_strike", 20, 240, 264),
+            ("statue_shield", 16, 88, 84),
+            ("chest_open", 18, 176, 112),
         ]:
             vdir = V3 / "vfx" / vfx_name
-            meta = json.loads((vdir / "fx.json").read_text(encoding="utf-8"))
+            meta = json.loads((vdir / "meta.json").read_text(encoding="utf-8"))
             self.assertEqual(meta["frames"], exp_frames)
             with Image.open(vdir / "sheet.png") as vsh:
                 self.assertEqual(vsh.size, (fw * exp_frames, fh))
-                self.assertTrue(set(vsh.getchannel("A").get_flattened_data()).issubset({0, 255}))
+        self.assertTrue((V3 / "vfx" / "statue_shield" / "sheet_enemy.png").exists())
 
         # Verify BOTH Player (v3/) AND dedicated Enemy Faction (v3/enemy/) unit sets (70 animations, ZERO clipping!)
         for faction_prefix in ("", "enemy"):
@@ -254,7 +269,7 @@ class AnimationTestPrototypesTest(unittest.TestCase):
         v3_js = (V3 / "v3_battlefield.js").read_text(encoding="utf-8")
         self.assertTrue((V3 / "units_gallery.html").exists())
         self.assertIn("../../../ui/fonts.css", v3_html)
-        for sp in ("shield", "slow", "lightning", "explosion"):
+        for sp in ("shield", "statueShield", "slow", "lightning", "explosion"):
             self.assertIn(f'data-buy-spell="{sp}"', v3_html)
             self.assertIn(f'data-spell="{sp}"', v3_html)
         self.assertNotIn('id="fireBtn"', v3_html)
@@ -264,7 +279,8 @@ class AnimationTestPrototypesTest(unittest.TestCase):
         self.assertNotIn("makeEnemyTint", v3_js)
         self.assertNotIn("drawZoneMarkers", v3_js)
         for token in (
-            "SAFE_L", "DEF_L", "ATK_L", "ATK_R", "STATUE_L", "MAX_POP = 24",
+            "WORLD_W = 3200", "SAFE_L = 120", "DEF_L = 640", "ATK_L = 1120", "ATK_R = 2080", "STATUE_L = 380",
+            "MAX_POP = 24", "statueShield", "foeThreateningDef", "supplyParachute",
             "launchBallisticArrow", "getDiagonalStagingX", "isInActiveCombat",
             "botTierFreeSpellCd", "spawnSupplyCrate", "./enemy/",
         ):

@@ -1,17 +1,17 @@
 {
-  "schema": "stickman-war.map-template.v2",
-  "template_id": "frost_night_standard_7zone",
-  "note": "Standard 2D Hi-Bit 7-zone map layout (half-width Safe zones with wooden stakes + Defense + Attack + Central Clash & Supply Drop zone).",
+  "schema": "stickman-war.map-template.v3",
+  "template_id": "frost_night_standard_7zone_3200",
+  "note": "Standard 2D Hi-Bit 3200px (5-viewport) 7-zone Frost Night map with 960px Central Clash Zone, side-view Hi-Bit props, and wooden stakes borders.",
   "viewport": [
     640,
     360
   ],
   "render_scale": 2,
   "world_size": [
-    1920,
+    3200,
     360
   ],
-  "screen_span": 3.0,
+  "screen_span": 5.0,
   "vertical_bands_px": {
     "sky_and_celestial": [
       0,
@@ -23,11 +23,11 @@
     ],
     "horizon_line_y": 176,
     "edge_landmarks_strip": [
-      168,
+      140,
       220
     ],
     "open_combat_field_2_5d": [
-      222,
+      224,
       348
     ],
     "foreground_margin": [
@@ -37,37 +37,37 @@
   },
   "horizontal_zones_px": {
     "player_safe_zone": [
-      -120,
-      105
+      -160,
+      120
     ],
-    "player_stakes_x": 105,
+    "player_stakes_x": 120,
     "player_defend_zone": [
-      105,
-      475
+      120,
+      640
     ],
-    "player_statue_x": 290,
+    "player_statue_x": 380,
     "player_attack_zone": [
-      475,
-      810
+      640,
+      1120
     ],
     "central_clash_zone": [
-      810,
-      1110
+      1120,
+      2080
     ],
-    "center_line_x": 960,
+    "center_line_x": 1600,
     "enemy_attack_zone": [
-      1110,
-      1445
+      2080,
+      2560
     ],
-    "enemy_statue_x": 1630,
+    "enemy_statue_x": 2820,
     "enemy_defend_zone": [
-      1445,
-      1815
+      2560,
+      3080
     ],
-    "enemy_stakes_x": 1815,
+    "enemy_stakes_x": 3080,
     "enemy_safe_zone": [
-      1815,
-      2040
+      3080,
+      3360
     ]
   },
   "parallax_layers": [
@@ -78,34 +78,34 @@
         640,
         360
       ],
-      "parallax": 0.08,
+      "parallax": 0.06,
       "y": 0
     },
     {
       "id": "mountains",
-      "file": "layer_mountains_1280.png",
+      "file": "layer_mountains_1920.png",
       "size": [
-        1280,
+        1920,
         220
       ],
-      "parallax": 0.3,
+      "parallax": 0.28,
       "y": 24
     },
     {
       "id": "trees",
-      "file": "layer_trees_1600.png",
+      "file": "layer_trees_2400.png",
       "size": [
-        1600,
+        2400,
         120
       ],
-      "parallax": 0.55,
+      "parallax": 0.52,
       "y": 100
     },
     {
       "id": "ground",
-      "file": "layer_ground_1920.png",
+      "file": "layer_ground_3200.png",
       "size": [
-        1920,
+        3200,
         360
       ],
       "parallax": 1.0,
@@ -116,50 +116,50 @@
     {
       "side": 0,
       "zone": "behind_statue",
-      "x": 202,
-      "y": 266
+      "x": 265,
+      "y": 268
     },
     {
       "side": 0,
       "zone": "border",
-      "x": 455,
-      "y": 314
-    },
-    {
-      "side": 0,
-      "zone": "attack",
-      "x": 600,
-      "y": 254
-    },
-    {
-      "side": 0,
-      "zone": "attack",
-      "x": 735,
+      "x": 625,
       "y": 318
+    },
+    {
+      "side": 0,
+      "zone": "attack",
+      "x": 825,
+      "y": 256
+    },
+    {
+      "side": 0,
+      "zone": "attack",
+      "x": 1020,
+      "y": 320
     },
     {
       "side": 1,
       "zone": "safe",
-      "x": 1860,
-      "y": 258
+      "x": 3138,
+      "y": 262
     },
     {
       "side": 1,
       "zone": "border",
-      "x": 1465,
-      "y": 314
-    },
-    {
-      "side": 1,
-      "zone": "attack",
-      "x": 1320,
-      "y": 254
-    },
-    {
-      "side": 1,
-      "zone": "attack",
-      "x": 1185,
+      "x": 2575,
       "y": 318
+    },
+    {
+      "side": 1,
+      "zone": "attack",
+      "x": 2375,
+      "y": 256
+    },
+    {
+      "side": 1,
+      "zone": "attack",
+      "x": 2180,
+      "y": 320
     }
   ]
 }

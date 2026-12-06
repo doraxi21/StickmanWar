@@ -4,16 +4,15 @@
 
 ## Phân chia 7 khu vực bản đồ & Bố trí mỏ vàng
 
-Bản đồ chia thành **7 khu vực** (khu An toàn thu gọn bằng `1/2`, ngăn với khu Phòng thủ bằng **chông gỗ hướng về phía trước**, loại bỏ hoàn toàn vạch đứt/cờ đánh dấu nhân tạo):
+Bản đồ chuẩn rộng **`3200×360`** (`5` khung hình `640×360`), chia thành **7 khu vực** (khu An toàn thu gọn bằng `1/2`, ngăn với khu Phòng thủ bằng **chông gỗ hướng về phía trước**, loại bỏ hoàn toàn vạch đứt/cờ đánh dấu nhân tạo):
 
 ```text
-__ | ........ | >>>>>>>>>> | ------------- | <<<<<<<<<< | ........ | __
-An toàn | Phòng thủ (Tượng ở giữa) | Tấn công | Giao tranh chính & Thính | Tấn công | Phòng thủ (Tượng ở giữa) | An toàn
+an toàn____|-----thủ------|>>>>>công>>>>>|...........giao tranh (960px).............|<<<<<<công<<<<<|----thủ-----|____an toàn
 ```
 
 - **Khu An toàn (gọn 1/2 chiều rộng hiển thị)**: Địch không thể vượt qua chông gỗ để vào. Cung thủ & Pháp sư đứng sát phía sau chông gỗ có thể bắn ra ngoài; lính cận chiến & thợ rút sâu hơn về phía sau rìa camera (vẫn tồn tại sẵn trong scene để chuyển cờ là lao ra ngay không bị trễ tải).
-- **Khu Phòng thủ**: Tượng mỗi bên đặt chính giữa. Khi Thủ, quân **trải rộng theo hàng chéo (echelon)** từ tâm tượng ra tới giữa khu Tấn công thay vì xếp 1 cột dọc.
-- **Khu Giao tranh chính (ở giữa)**: Vùng đụng độ trung tuyến và là nơi **Thính tiếp tế** rơi xuống.
+- **Khu Phòng thủ (`520px`/phe)**: Tượng mỗi bên đặt chính giữa. Khi Thủ, quân **trải rộng theo hàng chéo (echelon)** từ tâm tượng ra tới giữa khu Tấn công và **luôn lập tức chặn mọi địch lọt vào khu Phòng thủ**.
+- **Khu Giao tranh chính (`960px` = 1.5 màn hình ở giữa)**: Vùng đụng độ trung tuyến rộng rãi và là nơi **Thính tiếp tế** (dù thả góc Side-View 2D) rơi xuống.
 - **Mỏ vàng (4 mỏ/phe, 1 thợ khởi đầu, tối đa 4 thợ)**:
   - **Chế độ Offline**: Phe Người chơi đặt mỏ #1 **ngay sau tượng trong khu Phòng thủ**, mỏ #2 ở ranh Phòng thủ–Tấn công, 2 mỏ ở khu Tấn công. Phe Bot giữ mỏ #1 nằm trong **khu An toàn** để tăng độ thử thách.
   - **Chế độ Online**: Cả 2 bên bố trí mỏ đối xứng hoàn toàn như nhau.
@@ -51,14 +50,15 @@ Tham khảo chuẩn **Stick War: Legacy**, giới hạn dân số tối đa **`2
   - Khi **Thủ** (đủ sức mạnh & địch tràn đông, KHÔNG dùng Khiên cho nhóm thủ rảnh): địch ở xa → ưu tiên **Băng Gai**; ở giữa → ưu tiên **Sét**; sát tượng → ưu tiên **Vụ Nổ Nấm**.
   - Khi **Công**: giao tranh căng ở giữa → ưu tiên **Khiên** (chỉ bật khi hàm `isInActiveCombat` xác nhận đang đánh nhau) > **Vụ Nổ Nấm** > **Sét** > **Băng Gai**; khi áp sát khu thủ người chơi và chết nhiều → ưu tiên **Khiên** bảo vệ + **Sét/Băng** chặn đường rút về khu An toàn.
 
-## 4 Phép hỗ trợ định hướng & Sự kiện Thính tiếp tế (`30s`)
+## 5 Phép hỗ trợ tích trữ (`patch-gg/pixelfx`) & Sự kiện Thính tiếp tế (`30s`)
 
-1. **Tạo Khiên (`275◆ · Z`)**: Thêm thanh giáp xanh ngay trên thanh máu (không vẽ vòng tròn rối quanh người), tồn tại **`30s`**.
-2. **Băng Gai (`225◆ · X`)**: Mũi nhọn băng trồi lên từ mặt đất, giảm `50%` tốc độ địch và gây sát thương băng theo thời gian (`5s`).
-3. **Sét Đánh (`350◆ · V`)**: Tia sét giáng thẳng từ trên trời xuống gây sát thương lớn + choáng ngắn.
-4. **Vụ Nổ Nấm (`500◆ · B`)**: Vụ nổ mây nấm riêng biệt (không trùng hiệu ứng nổ lửa của Pháp sư).
+1. **Khiên Quân (`275◆ · Z`)**: Thêm thanh giáp xanh ngay trên thanh máu từng lính (không vẽ vòm tròn rối mắt), tồn tại **`30s`**.
+2. **Khiên Tượng (`300◆ · G`, kích hoạt ngay)**: Bọc vòm khiên năng lượng 360° (`holy/divine-shield` của `pixelfx`) quanh Tượng nhà, cộng **`+450` giáp hấp thụ sát thương** (tối đa `600`, hiệu lực **`15s`**) kèm thanh giáp xanh trên thanh máu Tượng.
+3. **Băng Gai (`225◆ · X`)**: Mũi nhọn băng (`ice/ice-spikes`) trồi lên theo sóng từ mặt đất rồi vỡ tan, giảm `50%` tốc độ địch và gây sát thương băng theo thời gian (`5s`).
+4. **Sét Đánh (`350◆ · V`)**: Tia sét giáng thẳng từ trên trời (`lightning/lightning-strike`) gây `95` sát thương + choáng ngắn.
+5. **Bom Nấm (`500◆ · B`)**: Vụ nổ mây nấm thân chữ X dày (`custom/mushroom-x` dựng trên `pixelfx`), gây `130` sát thương diện rộng (tách biệt hoàn toàn với hiệu ứng nổ lửa của Pháp sư).
 
-- **Sự kiện Thính mỗi `30s`**: Rơi ở khu Giao tranh chính (`+1000◆` hoặc `+2` phép). Chỉ các unit **`Kiếm sĩ`, `Giáo khiên`, `Cung thủ`** được nhặt, và hệ thống chỉ chọn **duy nhất 1 lính đủ điều kiện gần thính nhất** chạy ra lấy; toàn bộ quân còn lại tiếp tục chiến đấu và bọc lót.
+- **Sự kiện Thính mỗi `30s`**: Hòm gỗ dù thả góc Side-View rơi ở khu Giao tranh chính (`+1000◆` hoặc `+2` phép); khi mang về Tượng sẽ bung hiệu ứng mở rương `pickups/chest-open`. Chỉ các unit **`Kiếm sĩ`, `Giáo khiên`, `Cung thủ`** được nhặt, và hệ thống chỉ chọn **duy nhất 1 lính đủ điều kiện gần thính nhất** chạy ra lấy; toàn bộ quân còn lại tiếp tục chiến đấu và bọc lót.
 
 ## Phe Địch độc lập (`v3/enemy/`)
 

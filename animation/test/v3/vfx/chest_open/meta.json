@@ -1,0 +1,12 @@
+{
+  "source": "pickups/chest-open",
+  "frame_w": 176,
+  "frame_h": 112,
+  "frames": 18,
+  "fps": 14,
+  "loop": false,
+  "origin": [
+    88,
+    96
+  ]
+}

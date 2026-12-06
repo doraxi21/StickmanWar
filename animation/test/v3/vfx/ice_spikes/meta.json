@@ -1,0 +1,12 @@
+{
+  "source": "ice/ice-spikes",
+  "frame_w": 264,
+  "frame_h": 112,
+  "frames": 20,
+  "fps": 15,
+  "loop": false,
+  "origin": [
+    24,
+    96
+  ]
+}

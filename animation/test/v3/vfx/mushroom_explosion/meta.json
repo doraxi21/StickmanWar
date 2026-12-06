@@ -1,0 +1,12 @@
+{
+  "source": "custom/mushroom-x",
+  "frame_w": 360,
+  "frame_h": 280,
+  "frames": 24,
+  "fps": 14,
+  "loop": false,
+  "origin": [
+    180,
+    250
+  ]
+}

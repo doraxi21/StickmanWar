@@ -159,11 +159,16 @@
 
       <div class="sep"></div>
 
-      <!-- 4 Directional Purchasable & Stockpilable Support Spells (+ top-right to buy, count bottom-right) -->
-      <div class="spell-slot" data-spell="shield" title="Tạo Khiên [Z]: +120 Giáp thanh xanh trên máu (30s)">
-        <button class="s-buy" data-buy-spell="shield" title="Mua Tạo Khiên (275◆)">+</button>
+      <!-- 5 Stockpilable Support Spells (+ top-right to buy, count bottom-right) -->
+      <div class="spell-slot" data-spell="shield" title="Khiên Quân [Z]: +120 Giáp thanh xanh trên máu (30s, gọn mắt)">
+        <button class="s-buy" data-buy-spell="shield" title="Mua Khiên Quân (275◆)">+</button>
         <span class="s-ic">🛡</span><span class="s-cost">275</span>
         <span class="s-cnt" id="sp-shield">0</span>
+      </div>
+      <div class="spell-slot" data-spell="statueShield" title="Khiên Tượng [G]: Bọc vòm khiên năng lượng 360° quanh Tượng (+450 giáp, 15s — kích hoạt ngay)">
+        <button class="s-buy" data-buy-spell="statueShield" title="Mua Khiên Tượng (300◆)">+</button>
+        <span class="s-ic">🏛</span><span class="s-cost">300</span>
+        <span class="s-cnt" id="sp-statueShield">0</span>
       </div>
       <div class="spell-slot" data-spell="slow" title="Băng Gai [X]: Làm chậm 50% + sát thương gai băng (5s)">
         <button class="s-buy" data-buy-spell="slow" title="Mua Băng Gai (225◆)">+</button>
@@ -175,8 +180,8 @@
         <span class="s-ic">⚡</span><span class="s-cost">350</span>
         <span class="s-cnt" id="sp-lightning">0</span>
       </div>
-      <div class="spell-slot" data-spell="explosion" title="Vụ Nổ Nấm [B]: Nổ mây nấm 130 sát thương diện rộng">
-        <button class="s-buy" data-buy-spell="explosion" title="Mua Vụ Nổ Nấm (500◆)">+</button>
+      <div class="spell-slot" data-spell="explosion" title="Bom Nấm [B]: Nổ mây nấm thân X 130 sát thương diện rộng">
+        <button class="s-buy" data-buy-spell="explosion" title="Mua Bom Nấm (500◆)">+</button>
         <span class="s-ic">💥</span><span class="s-cost">500</span>
         <span class="s-cnt" id="sp-explosion">0</span>
       </div>
@@ -221,7 +226,7 @@
 
 <div class="meta">
   <div class="pill">
-    <strong>v3 Gameplay:</strong> 3 khu (An toàn · Phòng thủ · Tấn công) · Phép định hướng <code>Z/X/V/B</code> (bấm <code>+</code> để tích trữ) · Chọn riêng <code>[C]</code> (click/quét khung) · Thính mỗi <code>30s</code>.
+    <strong>v3 Gameplay (3200px):</strong> 7 khu rộng rãi (Khu Giao Tranh giữa 960px) · 5 Phép tích trữ <code>Z/G/X/V/B</code> (gồm Khiên Tượng 360°) · Chọn riêng <code>[C]</code> · Thính mỗi <code>30s</code>.
   </div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
     <label>Màn Bot:
@@ -266,7 +271,7 @@ const bf = window.createV3Battlefield({
     document.getElementById('selLbl').textContent = `CHỌN: ${h.selectedCount}`;
     document.querySelectorAll('[data-micro]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.micro === h.microOrderMode)));
 
-    for (const k of ['shield', 'slow', 'lightning', 'explosion']) {
+    for (const k of ['shield', 'statueShield', 'slow', 'lightning', 'explosion']) {
       document.getElementById(`sp-${k}`).textContent = h.spells[k];
       const slot = document.querySelector(`[data-spell="${k}"]`);
       if (slot) slot.classList.toggle('armed', h.armedSpell === k);

@@ -1,16 +1,16 @@
 {
-  "schema": "stickman-war.v3-prototypes.v4",
-  "route": "procedural-hibit-pipeline + approved-assets + pixelfx",
+  "schema": "stickman-war.v3-prototypes.v5",
+  "route": "procedural-hibit-pipeline + approved-assets + pixelfx + sideview-ai-props",
   "credit": 0,
-  "ui_locked": "frost_slate (Tiny5 / VT323, top-left 6 units + 4 stockpilable spells, top-right economy+orders+micro, bottom-center 7-zone radar)",
+  "ui_locked": "frost_slate (Tiny5 / VT323, top-left 6 units + 5 stockpilable spells incl. Statue Shield, top-right economy+orders+micro, bottom-center 7-zone radar)",
   "map": {
     "id": "map_frost_wide",
     "script": "drafts/test_prototypes/generate_v3_frost_map_wide.py",
     "output_dir": "animation/test/v3/map_frost_wide",
     "template": "animation/test/v3/map_frost_wide/map_template_frost.json",
-    "world_size": [1920, 360],
+    "world_size": [3200, 360],
     "viewport": [640, 360],
-    "note": "7-zone Frost Night panoramic map with unique non-repeating landmarks and zero flags/dashed lines"
+    "note": "7-zone 3200px (5-viewport) Frost Night panoramic map with 960px Central Clash Zone, extracted 2D side-view Hi-Bit props, and zero flags/dashed lines"
   },
   "props_reused_by_request": [
     "assets/ổn/gold_mine_2x/gold_mine_2x_base.png",
@@ -30,16 +30,34 @@
       "anchor": [68, 148]
     },
     "barricade_stakes": {
-      "script": "drafts/test_prototypes/v3_units/gen_v3_vfx_and_props.py",
+      "script": "scripts/extract_v3_sideview_props.py",
+      "recipe": "drafts/image_recipes/v3_frost_props_and_items/provenance.json",
       "output": "animation/test/v3/props/barricade_stakes.png",
-      "canvas": [112, 96]
+      "canvas": [79, 54]
+    },
+    "sideview_frost_props_and_items": {
+      "script": "scripts/extract_v3_sideview_props.py",
+      "recipe": "drafts/image_recipes/v3_frost_props_and_items/provenance.json",
+      "outputs": [
+        "animation/test/v3/props/ruin_arch.png",
+        "animation/test/v3/props/runestone.png",
+        "animation/test/v3/props/ice_crystals.png",
+        "animation/test/v3/props/pine_grave.png",
+        "animation/test/v3/props/supply_parachute.png",
+        "animation/test/v3/props/supply_landed.png",
+        "animation/test/v3/archer/items/arrow.png",
+        "animation/test/v3/enemy/archer/items/arrow.png"
+      ]
     }
   },
   "vfx_custom_v3": {
-    "script": "drafts/test_prototypes/v3_units/gen_v3_vfx_and_props.py",
+    "script": "scripts/build_v3_pixelfx_vfx.mjs",
     "mushroom_explosion": "animation/test/v3/vfx/mushroom_explosion/sheet.png",
     "ice_spikes": "animation/test/v3/vfx/ice_spikes/sheet.png",
-    "lightning_strike": "animation/test/v3/vfx/lightning_strike/sheet.png"
+    "lightning_strike": "animation/test/v3/vfx/lightning_strike/sheet.png",
+    "statue_shield": "animation/test/v3/vfx/statue_shield/sheet.png",
+    "statue_shield_enemy": "animation/test/v3/vfx/statue_shield/sheet_enemy.png",
+    "chest_open": "animation/test/v3/vfx/chest_open/sheet.png"
   },
   "shared_rig_helper": "drafts/test_prototypes/v3_units/rig_math.py",
   "units": {

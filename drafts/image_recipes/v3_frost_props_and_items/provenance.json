@@ -1,0 +1,32 @@
+{
+  "asset_group": "v3_frost_props_and_items",
+  "created_at": "2026-12-07T00:19:00+07:00",
+  "generator_tool": "image-generator",
+  "note": "Reproducible AI prompt & post-processing provenance for v3 Frost Night 2D side-view map props, wooden stakes barricade, parachute supply crate ('Thinh'), and high-contrast Order/Chaos war arrows. Generated PNG/JPG binaries are never committed to Git; run scripts/extract_v3_sideview_props.py against regenerated sheets if needed.",
+  "sheets": [
+    {
+      "name": "frost_night_props_2d_sideview_v3",
+      "source_artifact": "frost_night_props_2d_sideview_v3_1796577043767.jpg",
+      "prompt": "Generate a single clean 2D Hi-Bit pixel art game asset showcase sheet in STRICT FLAT 2D SIDE-VIEW / ORTHOGRAPHIC SIDE-SCROLLER PERSPECTIVE (like Terraria, Kingdom Two Crowns, Dead Cells, Castlevania — ZERO 3/4 angle, ZERO isometric tilt, every prop sits completely flat on a straight horizontal ground line facing the camera straight-on or pure side profile!). Dark navy night background #0e1628, crisp 1px dark #0b0f17 outlines, zero blur, NO text labels. Arrange 6 distinct props cleanly spaced in 2 rows of 3: Row 1: (1) Broken ancient Nordic stone ruin pillar & archway with snow & icicles, (2) Standing carved Nordic frost runestone monolith with glowing cyan runes, (3) Jagged translucent cyan ice crystal cluster & frozen rock mound; Row 2: (4) Wooden spiked cheval-de-frise defense barricade in pure 2D side profile slanted 45deg right, (5) Gnarled snow-laden winter pine tree + flat front-facing ancient stone gravestone with hanging cyan ice lantern, (6) Pure 2D flat front-view Military Supply Drop Crate ('Thinh') hanging from a flat 2D side-view canvas parachute.",
+      "outputs": [
+        "animation/test/v3/props/ruin_arch.png",
+        "animation/test/v3/props/runestone.png",
+        "animation/test/v3/props/ice_crystals.png",
+        "animation/test/v3/props/barricade_stakes.png",
+        "animation/test/v3/props/pine_grave.png",
+        "animation/test/v3/props/supply_parachute.png"
+      ]
+    },
+    {
+      "name": "stickman_war_supply_arrows_sheet",
+      "source_artifact": "stickman_war_supply_arrows_sheet_1796576261298.jpg",
+      "prompt": "Generate a single clean 2D Hi-Bit pixel art game item & projectile showcase sheet (dark slate background #101828 so bright details and dark #0b0f17 outlines both read sharply, crisp pixel clusters, no text labels, matching a Hi-Bit stickman war game on a white snowy battlefield): (1) Left: Military wooden & iron-banded Supply Drop Crate under parachute, (2) Center: Open/landed Supply Crate with golden sparkles and frost aura burst on the ground, (3) Top-right: Order Faction War Arrow (dark iron broadhead tip, oak wooden shaft with crisp dark #0b0f17 outline, bright emerald-cyan fletching + crisp motion streak), (4) Bottom-right: Chaos Enemy Barbed Arrow (dark crimson-black obsidian barbed tip, charred shaft with dark outline, glowing crimson-red fletching + red-ember streak).",
+      "outputs": [
+        "animation/test/v3/props/supply_landed.png",
+        "animation/test/v3/archer/items/arrow.png",
+        "animation/test/v3/enemy/archer/items/arrow.png"
+      ]
+    }
+  ],
+  "extraction_script": "scripts/extract_v3_sideview_props.py"
+}
