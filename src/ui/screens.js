@@ -13,7 +13,7 @@ function loadSprite(src, onLoad) {
   im.src = src;
 }
 
-export function bindScreens({ sim, renderer, audio }) {
+export function bindScreens({ sim, renderer, audio, audioEngine = null }) {
   let activeScreen = 'home'; // 'home' | 'stages' | 'packs' | 'battle'
   let selectedStage = sim.state.stage || 3;
   let playerPack = 'order';
@@ -58,7 +58,11 @@ export function bindScreens({ sim, renderer, audio }) {
     renderer.setBackdropMode(!inBattle);
     if (!inBattle) {
       sim.state.paused = true;
+      if (audioEngine) audioEngine.setMode('menu');
+    } else if (audioEngine) {
+      audioEngine.setMode('battle');
     }
+    if (next === 'home') renderer.setMap('03_frost');
     if (next === 'stages') renderStageCard();
     if (next === 'packs') renderPackCards();
   }
@@ -238,10 +242,10 @@ export function bindScreens({ sim, renderer, audio }) {
   document.getElementById('closeSettingBtn').onclick = () => { audio.playUiBlip(440); openSettings(false); };
   modalSetting.addEventListener('click', e => { if (e.target === modalSetting) openSettings(false); });
 
-  bgmSlider.oninput = e => { audio.set({ bgmVolume: e.target.value, bgmMuted: false }); syncAudioUI(); };
-  sfxSlider.oninput = e => { audio.set({ sfxVolume: e.target.value, sfxMuted: false }); syncAudioUI(); audio.playUiBlip(600, 0.04); };
-  bgmMuteBtn.onclick = () => { const a = audio.get(); audio.set({ bgmMuted: !a.bgmMuted }); syncAudioUI(); audio.playUiBlip(480); };
-  sfxMuteBtn.onclick = () => { const a = audio.get(); audio.set({ sfxMuted: !a.sfxMuted }); syncAudioUI(); audio.playUiBlip(520); };
+  bgmSlider.oninput = e => { audio.set({ bgmVolume: e.target.value, bgmMuted: false }); if (audioEngine) { audioEngine.unlock(); audioEngine.syncVolume(); } syncAudioUI(); };
+  sfxSlider.oninput = e => { audio.set({ sfxVolume: e.target.value, sfxMuted: false }); if (audioEngine) { audioEngine.unlock(); audioEngine.syncVolume(); audioEngine.playSfx('click'); } else audio.playUiBlip(600, 0.04); syncAudioUI(); };
+  bgmMuteBtn.onclick = () => { const a = audio.get(); audio.set({ bgmMuted: !a.bgmMuted }); if (audioEngine) { audioEngine.unlock(); audioEngine.syncVolume(); } syncAudioUI(); audio.playUiBlip(480); };
+  sfxMuteBtn.onclick = () => { const a = audio.get(); audio.set({ sfxMuted: !a.sfxMuted }); if (audioEngine) { audioEngine.unlock(); audioEngine.syncVolume(); } syncAudioUI(); audio.playUiBlip(520); };
 
   // Battle Pause / Result modal buttons
   resumeBtn.onclick = () => { audio.playUiBlip(580); sim.togglePause(); };

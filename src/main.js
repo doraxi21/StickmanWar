@@ -1,15 +1,20 @@
-// Stickfront HD Hi-Bit Main Entry Point
+// StickmanWar HD Hi-Bit Main Entry Point
 
 import { createSimulation } from './engine/simulation.js';
 import { createRenderer } from './engine/renderer.js';
 import { bindHud } from './ui/hud.js';
 import { createAudioSettings } from './ui/audio_settings.js';
+import { createAudioEngine } from './ui/audio_engine.js';
 import { bindScreens } from './ui/screens.js';
 
 let hudUpdater = null;
 let screenController = null;
 
 const audio = createAudioSettings();
+const audioEngine = createAudioEngine(audio);
+
+window.addEventListener('pointerdown', () => audioEngine.unlock(), { once: true });
+window.addEventListener('keydown', () => audioEngine.unlock(), { once: true });
 
 const sim = createSimulation({
   stage: 3,
@@ -18,6 +23,11 @@ const sim = createSimulation({
   onHudUpdate(h) {
     if (hudUpdater) hudUpdater(h);
     if (screenController) screenController.syncBattleOverlay(h);
+  },
+  onEvent(type) {
+    if (screenController && screenController.activeScreen === 'battle') {
+      audioEngine.playSfx(type);
+    }
   },
 });
 
@@ -30,7 +40,7 @@ const renderer = createRenderer({
 
 const hud = bindHud({ sim, renderer });
 hudUpdater = hud.updateHud;
-screenController = bindScreens({ sim, renderer, audio });
+screenController = bindScreens({ sim, renderer, audio, audioEngine });
 sim.notifyHud();
 
 let last = performance.now();

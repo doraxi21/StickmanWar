@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 import { createSimulation } from '../src/engine/simulation.js';
 import { createAudioSettings } from '../src/ui/audio_settings.js';
+import { createAudioEngine } from '../src/ui/audio_engine.js';
 import {
   BOT_TRAIN_INTERVAL_NORMAL,
   BOT_TRAIN_INTERVAL_RICH,
@@ -402,4 +403,29 @@ test('all 5 campaign stages map to 5 distinct biomes and 4 packs are registered 
   }
   assert.deepEqual(Object.keys(PACKS), ['order', 'chaos', 'sylvan', 'inferno']);
   assert.deepEqual(getPlayablePackIds(), ['order', 'chaos', 'sylvan', 'inferno']);
+});
+
+test('simulation emits audio event hooks and audio engine operates cleanly in headless mode', () => {
+  const events = [];
+  const sim = createSimulation({ stage: 1, mode: 'offline', onEvent: type => events.push(type) });
+  sim.state.gold = 2000;
+  sim.spawn('sword', 0);
+  sim.setOrder('attack');
+  sim.buySpell('lightning');
+  sim.castSpellAt('lightning', 1000, 280, 0, false);
+  sim.damageStatueIfNear(1, 2820, 40, 2600);
+
+  assert.ok(events.includes('spawn'));
+  assert.ok(events.includes('order'));
+  assert.ok(events.includes('spell_lightning'));
+  assert.ok(events.includes('statue_hit'));
+  assert.ok(events.includes('victory'));
+
+  const audio = createAudioSettings(null);
+  const eng = createAudioEngine(audio);
+  assert.equal(eng.mode, 'menu');
+  eng.setMode('battle');
+  assert.equal(eng.mode, 'battle');
+  eng.playSfx('spawn');
+  eng.destroy();
 });

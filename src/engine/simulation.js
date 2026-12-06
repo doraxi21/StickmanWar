@@ -8,11 +8,15 @@ import { stepBotAI } from './bot_ai.js';
 
 const { SAFE_L, STATUE_L, DEF_L, ATK_L, ATK_R, DEF_R, STATUE_R, SAFE_R } = ZONES;
 
-export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_frost', onHudUpdate = null } = {}) {
+export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_frost', onHudUpdate = null, onEvent = null } = {}) {
   let state = null;
   let currentStage = stage;
   let currentMode = mode;
   let currentMapId = mapId;
+
+  function emitEvent(type, data = {}) {
+    if (onEvent) onEvent(type, data);
+  }
 
   function notifyHud() {
     if (!onHudUpdate || !state) return;
@@ -225,6 +229,7 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
       botRole: 'main',
       laneFrac: (y - GROUND_TOP) / (GROUND_BOT - GROUND_TOP),
     });
+    if (!free && side === 0) emitEvent('spawn', { type, side });
     notifyHud();
     return true;
   }
@@ -249,6 +254,7 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
       else if (u.microOrder && u.microOrder.type !== 'mine' && u.microOrder.type !== ord) u.microOrder = null;
     }
     if (ord === 'retreat') state.selectedIds.clear();
+    emitEvent('order', { order: ord });
     notifyHud();
   }
 
@@ -363,6 +369,7 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
       }
       spawnSparkBurst(tx, ty - 22, 0, 10, ['#e6fdff', '#6ef2ff', '#81c8cb']);
       addPopup(tx, ty - 10, side === 0 ? `KHIÊN QUÂN (+${buffed})` : 'ĐỊCH KHIÊN QUÂN', '#6ef2ff');
+      emitEvent('spell_shield', { side });
     } else if (key === 'statueShield') {
       const sx = side === 0 ? STATUE_L : STATUE_R;
       state.statueShieldHp[side] = Math.min(MAX_STATUE_SHIELD, state.statueShieldHp[side] + 450);
@@ -370,10 +377,12 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
       spawnSparkBurst(sx, 240, 0, 14, side === 0 ? ['#ffffff', '#bae6fd', '#38bdf8'] : ['#ffffff', '#fecaca', '#ef4444']);
       addPopup(sx, 250, side === 0 ? 'KHIÊN TƯỢNG +450!' : 'BOT KHIÊN TƯỢNG!', side === 0 ? '#38bdf8' : '#f87171');
       setToast(side === 0 ? 'Đã bật KHIÊN TƯỢNG (+450 giáp / 15s)!' : 'BOT kích hoạt KHIÊN TƯỢNG bảo vệ!', side === 0 ? '#38bdf8' : '#f87171', 2.4);
+      emitEvent('spell_shield', { side });
     } else if (key === 'slow') {
       state.iceZones.push({ side, x: tx, y: ty, radius: sp.radius, life: 5.0, frame: 0, acc: 0, dotAcc: 0 });
       spawnSparkBurst(tx, ty - 16, 0, 10, ['#ffffff', '#9ad4ff', '#4b8fe8']);
       addPopup(tx, ty - 10, side === 0 ? 'BĂNG GAI -50%' : 'ĐỊCH BĂNG GAI', '#78d2ff');
+      emitEvent('spell_ice', { side });
     } else if (key === 'lightning') {
       state.lightnings.push({ x: tx, y: ty, frame: 0, acc: 0 });
       state.shake = Math.min(8, state.shake + 5.0);
@@ -385,6 +394,7 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
         }
       }
       damageStatueIfNear(1 - side, tx, sp.radius + 14, 70);
+      emitEvent('spell_lightning', { side });
     } else if (key === 'explosion') {
       state.mushrooms.push({ x: tx, y: ty, frame: 0, acc: 0 });
       state.shake = Math.min(9, state.shake + 6.5);
@@ -394,6 +404,7 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
         }
       }
       damageStatueIfNear(1 - side, tx, sp.radius + 14, 95);
+      emitEvent('spell_nuke', { side });
     }
 
     if (side === 0) {
@@ -456,6 +467,7 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
     if (attackerSide === 0) state.gold += smallReward;
     else state.enemyGold += smallReward;
     addPopup(sx, 260, `-${dealt}`, '#ff5d4d');
+    emitEvent('statue_hit', { targetSide, dealt });
 
     const ratio = state.hp[targetSide] / state.maxHp[targetSide];
     const ms = state.hpMilestones[targetSide];
@@ -468,6 +480,7 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
     if (state.hp[targetSide] <= 0) {
       state.winner = attackerSide;
       setToast(attackerSide === 0 ? 'CHIẾN THẮNG! Tượng Bot đã sụp đổ!' : 'THẤT BẠI! Tượng của bạn đã sụp đổ!', attackerSide === 0 ? '#9fd28a' : '#e99981', 99);
+      emitEvent(attackerSide === 0 ? 'victory' : 'defeat', { winner: attackerSide });
       notifyHud();
     }
     return true;
@@ -565,17 +578,20 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
       stuck: false, stuckTimer: 1.0,
       angle: Math.atan2(vy, vx),
     });
+    emitEvent('arrow', { side: archer.side });
   }
 
   function castMageFireball(tx, ty, side, startX) {
     const dir = tx >= startX ? 1 : -1;
     const clampedTx = startX + dir * Math.min(SPECS.mage.range, Math.abs(tx - startX));
     state.fireballs.push({ side, x: startX, y: ty - 28, tx: clampedTx, ty, vx: dir * 320, frame: 0, acc: 0, dmg: 45 });
+    emitEvent('fireball', { side });
   }
 
   function spawnMageExplosion(x, y, side, dmg, radius = 72) {
     state.mageExplosions.push({ x, y, frame: 0, acc: 0 });
     state.shake = Math.min(7, state.shake + 4.0);
+    emitEvent('explosion', { side });
     if (dmg > 0) {
       for (const u of state.units) {
         if (u.side !== side && u.hp > 0 && Math.hypot(u.x - x, (u.y - y) * 1.35) <= radius) damageUnit(u, dmg, x, true);
@@ -589,6 +605,7 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
     const x = CENTER_X + Math.round((Math.random() - 0.5) * 440);
     const y = GROUND_TOP + 42 + Math.round(Math.random() * 56);
     state.crate = { x, y, dropY: 28, rewardType, carrierId: null };
+    emitEvent('crate_drop', { rewardType });
     setToast(`THÍNH TIẾP TẾ RƠI Ở KHU GIAO TRANH! (${rewardType === 'gold' ? '+1000 VÀNG' : '+2 PHÉP HỖ TRỢ'})`, '#ffe173', 4.0);
   }
 
@@ -711,6 +728,7 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
           }
           state.chestBursts.push({ x: homeStatue, y: 274, frame: 0, acc: 0 });
           spawnSparkBurst(homeStatue, 250, 0, 14, ['#fffbe0', '#ffe173', '#81c8cb']);
+          emitEvent('crate_collect', { side: carrier.side });
           setToast(`${carrier.side === 0 ? 'BẠN' : 'BOT'} MANG THÍNH VỀ TƯỢNG! (${rw === 'gold' ? '+1000◆' : '+2 PHÉP'})`, carrier.side === 0 ? '#9fd28a' : '#e99981', 3.5);
           state.crate = null;
           notifyHud();
@@ -840,6 +858,7 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
         } else if (u.type === 'sparta' && u.action === 'throw' && u.frame >= 4 && !u.hitDealt) {
           u.hitDealt = true; u.spearState = 2; u.lastCombatTime = state.time;
           state.spears.push({ x: u.x + u.facing * 20, y: u.y - 34, side: u.side, dir: u.facing, speed: 350, life: 0.68, dmg: 75 });
+          emitEvent('spear', { side: u.side });
         } else if (u.type === 'mage' && u.action === 'cast_single' && u.frame >= 4 && !u.hitDealt) {
           u.hitDealt = true; u.lastCombatTime = state.time;
           castMageFireball(foe ? foe.x : enemyBaseX, foe ? foe.y : u.y, u.side, u.x + u.facing * 22);
@@ -851,6 +870,7 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
           spawnMageExplosion(tx, foe ? foe.y : u.y, u.side, 65, 72);
         } else if (u.type === 'giant' && (u.action === 'smash' || u.action === 'stomp') && u.frame >= 5 && !u.hitDealt) {
           u.hitDealt = true; u.lastCombatTime = state.time; state.shake = Math.max(state.shake, 5.0);
+          emitEvent('smash', { side: u.side });
           const radius = u.action === 'smash' ? 74 : 62;
           let hitAny = false;
           for (const f of foes) {
@@ -865,6 +885,7 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
           const dmgVal = u.type === 'sparta' && u.action !== 'jab' ? 18 : spec.dmg;
           if (foe && Math.hypot(foe.x - u.x, foe.y - u.y) <= spec.range + 20) {
             damageUnit(foe, dmgVal, u.x);
+            emitEvent('melee', { side: u.side });
             if (u.action === 'jab') foe.slowTimer = Math.max(foe.slowTimer, 1.8);
           } else {
             damageStatueIfNear(1 - u.side, u.x, spec.range + 48, dmgVal);
