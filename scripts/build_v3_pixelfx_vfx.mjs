@@ -16,7 +16,7 @@ import { pathToFileURL } from "node:url";
 
 const ROOT = resolve(".");
 const PIXELFX = join(ROOT, ".beanfx", "pixelfx");
-const OUT_ROOT = join(ROOT, "animation", "test", "v3", "vfx");
+const OUT_ROOT = join(ROOT, "assets", "vfx");
 
 const { loadEffect, renderFrames, save } = await import(
   pathToFileURL(join(PIXELFX, "tools", "lib", "fxlib.mjs")).href

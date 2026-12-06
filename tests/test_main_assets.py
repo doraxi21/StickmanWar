@@ -1,0 +1,90 @@
+import json
+import unittest
+from pathlib import Path
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[1]
+ASSETS = ROOT / "assets"
+
+
+class MainProjectAssetsTest(unittest.TestCase):
+    def test_clean_root_structure_and_gitignore(self):
+        self.assertTrue((ROOT / "index.html").exists())
+        self.assertTrue((ROOT / "style.css").exists())
+        self.assertTrue((ROOT / "src" / "main.js").exists())
+        self.assertTrue((ROOT / "old" / "legacy_code").is_dir())
+        self.assertTrue((ROOT / "old" / "legacy_animation").is_dir())
+        self.assertTrue((ROOT / "old" / "legacy_assets").is_dir())
+        self.assertTrue((ROOT / "old" / "legacy_drafts").is_dir())
+        self.assertTrue((ROOT / "old" / "legacy_tests").is_dir())
+        self.assertFalse((ROOT / "animation").exists(), "Legacy animation/ should be archived into old/legacy_animation/")
+
+        gitignore = (ROOT / ".gitignore").read_text(encoding="utf-8")
+        self.assertIn("assets/", gitignore)
+        self.assertIn("old/legacy_assets/", gitignore)
+
+    def test_runtime_assets_units_maps_props_and_vfx(self):
+        # 1. Map 03 Frost HD 6400x720 layers
+        m = ASSETS / "maps" / "03_frost"
+        for lf in ("layer_sky_moon.png", "layer_mountains_3840.png", "layer_trees_4800.png", "layer_ground_6400.png", "plate_frost_6400.png"):
+            self.assertTrue((m / lf).exists(), lf)
+        with Image.open(m / "plate_frost_6400.png") as im:
+            self.assertEqual(im.size, (6400, 720))
+
+        # 2. Common & Frost props + Statues
+        for rel in (
+            "props/common/gold_mine_2x/gold_mine_2x_base.png",
+            "props/common/gold_mine_2x/gold_mine_2x_glint.png",
+            "props/common/barricade_stakes.png",
+            "props/common/barricade_stakes_alt.png",
+            "props/common/supply_parachute.png",
+            "props/common/supply_landed.png",
+            "props/statues/statue_order.png",
+            "props/statues/statue_chaos.png",
+            "props/03_frost/ruin_arch.png",
+            "props/03_frost/runestone.png",
+            "props/03_frost/ice_crystals.png",
+            "props/03_frost/pine_grave.png",
+            "props/03_frost/watchtower.png",
+            "props/03_frost/viking_prow.png",
+            "props/03_frost/brazier_banner.png",
+            "props/03_frost/fallen_axe_log.png",
+            "props/03_frost/battle_relics.png",
+            "props/03_frost/winter_oak.png",
+        ):
+            self.assertTrue((ASSETS / rel).exists(), rel)
+
+        # 3. Order & Chaos unit packs (all 6 units x 2 packs = 12 unit sets, 70 animations!)
+        for pack in ("order", "chaos"):
+            for unit in ("miner", "sword", "archer", "sparta", "mage", "giant"):
+                udir = ASSETS / "units" / pack / unit
+                manifest = json.loads((udir / "manifest.json").read_text(encoding="utf-8"))
+                for a in manifest["actions"]:
+                    self.assertTrue((udir / a["sheet"]).exists(), f"{pack}/{unit}/{a['sheet']}")
+            self.assertTrue((ASSETS / "units" / pack / "archer" / "items" / "arrow.png").exists())
+            self.assertTrue((ASSETS / "units" / pack / "sparta" / "items" / "spear.png").exists())
+
+        # 4. VFX sheets
+        for vfx_rel in (
+            "vfx/mushroom_explosion/sheet.png",
+            "vfx/ice_spikes/sheet.png",
+            "vfx/lightning_strike/sheet.png",
+            "vfx/statue_shield/sheet.png",
+            "vfx/statue_shield/sheet_enemy.png",
+            "vfx/chest_open/sheet.png",
+            "vfx/mage_fireball/sheet.png",
+            "vfx/mage_explosion/sheet.png",
+        ):
+            self.assertTrue((ASSETS / vfx_rel).exists(), vfx_rel)
+
+    def test_root_html_uses_clean_module_entry_and_hd_canvas(self):
+        html = (ROOT / "index.html").read_text(encoding="utf-8")
+        self.assertIn('width="1280" height="720"', html)
+        self.assertIn('<script type="module" src="./src/main.js"></script>', html)
+        self.assertIn('UNIT <b id="pop">0/24</b>', html)
+        for sp in ("shield", "statueShield", "slow", "lightning", "explosion"):
+            self.assertIn(f'data-spell="{sp}"', html)
+
+
+if __name__ == "__main__":
+    unittest.main()

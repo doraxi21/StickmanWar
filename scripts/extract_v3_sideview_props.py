@@ -22,7 +22,7 @@ import numpy as np
 from PIL import Image, ImageEnhance
 
 ROOT = Path(__file__).resolve().parents[1]
-V3 = ROOT / "animation" / "test" / "v3"
+ASSETS = ROOT / "assets"
 
 DEFAULT_PROPS_SHEET = Path(
     r"C:\Users\Admin\.gemini\antigravity\brain\270746de-9600-4783-a73b-6eda5a7bbaed\frost_night_props_2d_sideview_v3_1796577043767.jpg"
@@ -296,10 +296,12 @@ def main() -> None:
     parser.add_argument("--items-sheet", type=Path, default=DEFAULT_ITEMS_SHEET)
     args = parser.parse_args()
 
-    props_dir = V3 / "props"
-    props_dir.mkdir(parents=True, exist_ok=True)
-    (V3 / "archer" / "items").mkdir(parents=True, exist_ok=True)
-    (V3 / "enemy" / "archer" / "items").mkdir(parents=True, exist_ok=True)
+    common_dir = ASSETS / "props" / "common"
+    frost_dir = ASSETS / "props" / "03_frost"
+    common_dir.mkdir(parents=True, exist_ok=True)
+    frost_dir.mkdir(parents=True, exist_ok=True)
+    (ASSETS / "units" / "order" / "archer" / "items").mkdir(parents=True, exist_ok=True)
+    (ASSETS / "units" / "chaos" / "archer" / "items").mkdir(parents=True, exist_ok=True)
 
     # 1. Extract 6 crisp 2x HD Side-View props from 2x3 grid sheet
     ps = Image.open(args.props_sheet).convert("RGB")
@@ -308,15 +310,15 @@ def main() -> None:
     row_h = ph // 2
 
     grid_specs = [
-        ("ruin_arch.png",        (0, 0, col_w, row_h),          160, 24, False, True),
-        ("runestone.png",        (col_w, 0, col_w * 2, row_h),  132, 22, False, True),
-        ("ice_crystals.png",     (col_w * 2, 0, pw, row_h),     136, 22, False, True),
-        ("barricade_stakes.png", (0, row_h, col_w, ph),         108, 22, True,  True),
-        ("pine_grave.png",       (col_w, row_h, col_w * 2, ph), 168, 26, True,  True),
-        ("supply_parachute.png", (col_w * 2, row_h, pw, ph),    128, 20, True,  False),
+        (frost_dir,  "ruin_arch.png",        (0, 0, col_w, row_h),          160, 24, False, True),
+        (frost_dir,  "runestone.png",        (col_w, 0, col_w * 2, row_h),  132, 22, False, True),
+        (frost_dir,  "ice_crystals.png",     (col_w * 2, 0, pw, row_h),     136, 22, False, True),
+        (common_dir, "barricade_stakes.png", (0, row_h, col_w, ph),         108, 22, True,  True),
+        (frost_dir,  "pine_grave.png",       (col_w, row_h, col_w * 2, ph), 168, 26, True,  True),
+        (common_dir, "supply_parachute.png", (col_w * 2, row_h, pw, ph),    128, 20, True,  False),
     ]
     extracted: dict[str, Image.Image] = {}
-    for filename, box, target_h, n_colors, clear_holes, skip_snow in grid_specs:
+    for target_dir, filename, box, target_h, n_colors, clear_holes, skip_snow in grid_specs:
         crop = ps.crop(box)
         tol_val = 22.0 if filename == "supply_parachute.png" else 30.0
         cleaned = remove_dark_bg_floodfill(
@@ -331,20 +333,18 @@ def main() -> None:
             outline=True,
             skip_snow_bottom_outline=skip_snow,
         )
-        final.save(props_dir / filename)
+        final.save(target_dir / filename)
         extracted[filename] = final
-        print(f"[OK] props/{filename}: {final.size[0]}x{final.size[1]}")
+        print(f"[OK] {target_dir.relative_to(ASSETS)}/{filename}: {final.size[0]}x{final.size[1]}")
 
-    # 2. Build distinct 2nd barricade variant so top/bottom defense rows don't look copy-pasted!
+    # 2. Build distinct 2nd barricade variant
     alt_stakes = build_barricade_variant(extracted["barricade_stakes.png"])
-    alt_stakes.save(props_dir / "barricade_stakes_alt.png")
-    print(f"[OK] props/barricade_stakes_alt.png: {alt_stakes.size[0]}x{alt_stakes.size[1]}")
+    alt_stakes.save(common_dir / "barricade_stakes_alt.png")
+    print(f"[OK] props/common/barricade_stakes_alt.png: {alt_stakes.size[0]}x{alt_stakes.size[1]}")
 
-    # 3. Extract CLEAN 2D Side-View square Supply Crate (supply_landed.png) directly from the bottom of the
-    #    side-view parachute cell — ZERO 3/4 tilt, ZERO attached snow clump, ZERO floating specks!
+    # 3. Extract CLEAN 2D Side-View square Supply Crate (supply_landed.png)
     para_cell = ps.crop((col_w * 2, row_h, pw, ph))
     cw, ch = para_cell.size
-    # The square wooden crate sits cleanly in the bottom 36% of the parachute cell
     crate_only = para_cell.crop((int(cw * 0.22), int(ch * 0.62), int(cw * 0.78), int(ch * 0.98)))
     crate_clean = remove_dark_bg_floodfill(crate_only, tol=30.0, keep_glow=False, clear_interior_holes=True)
     crate_clean = keep_significant_components(crate_clean, min_ratio=0.05, min_pixels=40)
@@ -355,19 +355,19 @@ def main() -> None:
         outline=True,
         skip_snow_bottom_outline=False,
     )
-    crate_final.save(props_dir / "supply_landed.png")
-    print(f"[OK] props/supply_landed.png (clean 2D side-view): {crate_final.size[0]}x{crate_final.size[1]}")
+    crate_final.save(common_dir / "supply_landed.png")
+    print(f"[OK] props/common/supply_landed.png: {crate_final.size[0]}x{crate_final.size[1]}")
 
-    # 4. Build sleek slender HD arrows (48x14 -> 22x6 logical, crisp dark shaft + chevron fletching!)
+    # 4. Build sleek slender HD arrows (48x14)
     order_arrow = build_sleek_arrow(is_enemy=False, width=48, height=14)
-    order_arrow.save(V3 / "archer" / "items" / "arrow.png")
-    print(f"[OK] archer/items/arrow.png: {order_arrow.size[0]}x{order_arrow.size[1]}")
+    order_arrow.save(ASSETS / "units" / "order" / "archer" / "items" / "arrow.png")
+    print(f"[OK] units/order/archer/items/arrow.png: {order_arrow.size[0]}x{order_arrow.size[1]}")
 
     chaos_arrow = build_sleek_arrow(is_enemy=True, width=48, height=14)
-    chaos_arrow.save(V3 / "enemy" / "archer" / "items" / "arrow.png")
-    print(f"[OK] enemy/archer/items/arrow.png: {chaos_arrow.size[0]}x{chaos_arrow.size[1]}")
+    chaos_arrow.save(ASSETS / "units" / "chaos" / "archer" / "items" / "arrow.png")
+    print(f"[OK] units/chaos/archer/items/arrow.png: {chaos_arrow.size[0]}x{chaos_arrow.size[1]}")
 
-    # 5. Extract 6 brand-new Frost Night Prop Pack #2 landmarks (all 2D side-view HD Hi-Bit!)
+    # 5. Extract 6 brand-new Frost Night Prop Pack #2 landmarks
     if args.pack2_sheet.exists():
         p2 = Image.open(args.pack2_sheet).convert("RGB")
         w2, h2 = p2.size
@@ -394,8 +394,8 @@ def main() -> None:
                 outline=True,
                 skip_snow_bottom_outline=skip_snow,
             )
-            final.save(props_dir / filename)
-            print(f"[OK] props/{filename}: {final.size[0]}x{final.size[1]}")
+            final.save(frost_dir / filename)
+            print(f"[OK] props/03_frost/{filename}: {final.size[0]}x{final.size[1]}")
 
 
 if __name__ == "__main__":

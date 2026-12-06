@@ -1,28 +1,116 @@
 <!doctype html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#111b20"><title>Stickfront — Chiến trường thử nghiệm</title>
-  <link rel="icon" href="data:,"><link rel="stylesheet" href="/style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stickfront — HD Hi-Bit 2D War</title>
+<link rel="stylesheet" href="./ui/fonts.css">
+<link rel="stylesheet" href="./style.css">
 </head>
 <body>
-<main class="shell">
-  <header class="header"><a class="brand" href="/" aria-label="Stickfront trang chính"><span class="brand-mark">⚔</span><span>STICK<span class="brand-light">FRONT</span><small>CHIẾN TRƯỜNG NGƯỜI QUE</small></span></a><div class="build"><span></span> FRONTEND DEMO <b>v0.1</b></div></header>
-  <section class="title-row"><div><div class="eyebrow">CHIẾN DỊCH OFFLINE</div><h1>Màn 1 · Kiếm sĩ</h1><p>Tuyển quân. Giữ phòng tuyến. Phá căn cứ đối phương.</p></div><div class="session"><span class="pill">1 VS 1</span><span>Đối thủ giả lập · Chơi cục bộ</span></div></section>
-  <section class="arena" aria-label="Chiến trường">
-    <div class="scoreboard"><div class="team"><div><span class="team-label">◆ ĐỘI CỦA BẠN</span><span id="blue-hp">1.600 / 1.600</span></div><progress id="blue-health" max="1600" value="1600" aria-label="Máu căn cứ của bạn"></progress></div><div class="match-clock"><span>THỜI GIAN TRẬN</span><strong id="clock">00:00</strong></div><div class="team enemy"><div><span class="team-label">ĐỘI ĐỐI PHƯƠNG ◆</span><span id="red-hp">1.600 / 1.600</span></div><progress id="red-health" max="1600" value="1600" aria-label="Máu căn cứ đối phương"></progress></div></div>
-    <div class="battlefield"><canvas id="battle" width="1200" height="430" role="img" aria-label="Chiến trường người que: căn cứ của bạn bên trái, đối phương bên phải. Dùng các nút bên dưới để tuyển quân và ra lệnh."></canvas><div class="map-tag">THE ASH VALLEY <span>•</span> VÙNG GIAO TRANH</div><div id="overlay" class="overlay" hidden><div><span id="result-label">TẠM DỪNG</span><h2 id="result-title">Chiến trường đang chờ</h2><p id="result-copy">Tiếp tục khi bạn sẵn sàng.</p><button id="resume" class="primary">Tiếp tục trận</button></div></div></div>
-    <div class="battle-toolbar"><span><i class="live-dot"></i><span id="battle-state">Đang mô phỏng</span></span><div><button id="pause" aria-label="Tạm dừng trận">Ⅱ <span>Tạm dừng</span></button><button id="reset">↻ <span>Chơi lại</span></button></div></div>
-  </section>
-  <section class="command-deck" aria-label="Điều khiển quân đội">
-    <div class="economy"><div class="eyebrow">NGÂN KHỐ</div><div class="gold-value"><span>◆</span><strong id="gold">500</strong></div><span id="income">+24 vàng / giây</span><div class="population"><span>Quân số</span><strong id="population">4 / 24</strong></div><div class="population-track"><i id="population-bar"></i></div></div>
-    <div class="recruitment"><div class="section-heading"><h2>Tuyển quân</h2><span>PHÍM 2</span></div><div id="unit-cards" class="unit-cards"></div></div>
-    <div class="orders"><div class="section-heading"><h2>Toàn quân</h2><span>Q / W / E</span></div><div class="order-buttons"><button data-order="defend" aria-pressed="true"><span>♜</span>Phòng thủ<kbd>Q</kbd></button><button data-order="retreat" aria-pressed="false"><span>⚑</span>Rút lui<kbd>W</kbd></button><button data-order="attack" aria-pressed="false"><span>⚔</span>Tấn công<kbd>E</kbd></button></div></div>
-  </section>
-  <p id="selection-info" role="status">Chưa chọn đơn vị</p><button id="multi" aria-pressed="false">Chọn nhóm</button><div id="roster" aria-label="Chọn đơn vị theo số"></div><section class="battle-toolbar squad" aria-label="Lệnh cho đơn vị đã chọn"><span>Chọn đơn vị → bấm đích trên bản đồ</span><div><button data-point="attack">Công tại điểm</button><button data-point="defend">Thủ tại điểm</button><button data-point="mine">Chọn mỏ</button></div></section>
-  <footer class="footer"><p id="notice" role="status">Sẵn sàng. Tuyển thêm quân rồi chọn Tấn công để xuất trận.</p><button id="help">? Hướng dẫn</button></footer>
+<div class="stage-wrap">
+  <canvas id="battle" width="1280" height="720"></canvas>
 
-</main>
-<dialog id="guide"><div class="eyebrow">SỔ TAY CHỈ HUY</div><h2>Một đội quân. Một mục tiêu.</h2><p>Ba thợ tự đào tại bốn mỏ nhà. Tuyển kiếm sĩ bằng phím 2. Q thủ, W rút, E công. Phá tượng để thắng; mỗi vạch 75%, 50%, 25% thưởng 100 vàng.</p><p>Bấm từng đơn vị để thêm hoặc bỏ chọn. Chọn một thợ cùng hai kiếm sĩ ở gần, bấm Chọn mỏ rồi chọn mỏ địch còn trống. Khi địch vào vùng nhà, thợ rút. Chỉ định lại mỏ để ép đào. Toàn quân Rút luôn thắng lệnh riêng.</p><form method="dialog"><button class="primary">Đã hiểu</button></form></dialog>
-<script type="module" src="/src/app.mjs"></script>
-</body></html>
+  <div class="top-left-wrap">
+    <div class="px-panel top-left">
+      <button class="u-btn" data-buy="miner" title="Thợ mỏ [1] (0 unit · tối đa 4/4 thợ)">
+        <span class="cap" id="minerCap">1/4</span><span class="ic">⛏</span><span class="c">150</span>
+      </button>
+      <button class="u-btn" data-buy="sword" title="Kiếm sĩ [2] (1 unit · Lực 10)"><span class="ic">⚔</span><span class="c">125</span></button>
+      <button class="u-btn" data-buy="archer" title="Cung thủ [3] (1 unit · Tầm 3 Giant · Lực 16)"><span class="ic">🏹</span><span class="c">300</span></button>
+      <button class="u-btn" data-buy="sparta" title="Giáo khiên [4] (2 unit · Lực 30)"><span class="ic">🛡</span><span class="c">500</span></button>
+      <button class="u-btn" data-buy="mage" title="Pháp sư [5] (4 unit · Tầm 2.5 Giant · Lực 50)"><span class="ic">🔥</span><span class="c">1200</span></button>
+      <button class="u-btn" data-buy="giant" title="Khổng lồ [6] (4 unit · Lực 75)"><span class="ic">🗿</span><span class="c">1500</span></button>
+
+      <div class="sep"></div>
+
+      <div class="spell-slot" data-spell="shield" title="Khiên Quân [Z]: +120 Giáp thanh xanh trên máu (30s)">
+        <button class="s-buy" data-buy-spell="shield" title="Mua Khiên Quân (275◆)">+</button>
+        <span class="s-ic">🛡</span><span class="s-cost">275</span>
+        <span class="s-cnt" id="sp-shield">0</span>
+      </div>
+      <div class="spell-slot" data-spell="statueShield" title="Khiên Tượng [G]: Vòm khiên 360° quanh Tượng (+450 giáp, 15s — kích hoạt ngay)">
+        <button class="s-buy" data-buy-spell="statueShield" title="Mua Khiên Tượng (300◆)">+</button>
+        <span class="s-ic">🏛</span><span class="s-cost">300</span>
+        <span class="s-cnt" id="sp-statueShield">0</span>
+      </div>
+      <div class="spell-slot" data-spell="slow" title="Băng Gai [X]: Làm chậm 50% + sát thương gai băng (5s)">
+        <button class="s-buy" data-buy-spell="slow" title="Mua Băng Gai (225◆)">+</button>
+        <span class="s-ic">❄</span><span class="s-cost">225</span>
+        <span class="s-cnt" id="sp-slow">0</span>
+      </div>
+      <div class="spell-slot" data-spell="lightning" title="Sét Đánh [V]: Tia sét từ trời giáng 95 sát thương + choáng">
+        <button class="s-buy" data-buy-spell="lightning" title="Mua Sét Đánh (350◆)">+</button>
+        <span class="s-ic">⚡</span><span class="s-cost">350</span>
+        <span class="s-cnt" id="sp-lightning">0</span>
+      </div>
+      <div class="spell-slot" data-spell="explosion" title="Bom Nấm [B]: Nổ mây nấm thân X 130 sát thương diện rộng">
+        <button class="s-buy" data-buy-spell="explosion" title="Mua Bom Nấm (500◆)">+</button>
+        <span class="s-ic">💥</span><span class="s-cost">500</span>
+        <span class="s-cnt" id="sp-explosion">0</span>
+      </div>
+    </div>
+
+    <div class="px-panel status-strip">
+      <span class="st-title" id="stageTag">MÀN 3 · GIÁO KHIÊN</span>
+      <span>LỰC: <b style="color:var(--teamBlue)" id="pPow">0</b> vs <b style="color:var(--teamRed)" id="bPow">0</b> (<span id="botPhase">P1</span>)</span>
+      <span class="crate-tag" id="crateTag">THÍNH: 30s</span>
+    </div>
+  </div>
+
+  <div class="top-right">
+    <div class="px-panel stat-row">
+      <span style="color:var(--gold)">◆ <b id="gold">500</b></span>
+      <span>UNIT <b id="pop">0/24</b></span>
+      <span id="clock">00:00</span>
+    </div>
+    <div class="px-panel ord-cluster">
+      <button class="ord-btn" data-ord="retreat">RÚT [W]</button>
+      <button class="ord-btn" data-ord="defend" aria-pressed="true">THỦ [Q]</button>
+      <button class="ord-btn" data-ord="attack">CÔNG [E]</button>
+      <button class="ord-btn" id="microBtn" title="Chọn 1 unit hoặc quét khung chọn nhóm điều khiển riêng [C]">CHỌN [C]</button>
+      <button class="ord-btn" id="pauseBtn">Ⅱ</button>
+    </div>
+    <div class="px-panel micro-bar" id="microBar">
+      <span class="m-lbl" id="selLbl">CHỌN: 0</span>
+      <button class="m-btn" data-micro="attack">ĐIỂM CÔNG</button>
+      <button class="m-btn" data-micro="defend">ĐIỂM THỦ</button>
+      <button class="m-btn" data-micro="mine" title="Giữ thợ đang chọn ở lại đào khi bị đánh hoặc có địch">ÉP ĐÀO</button>
+      <button class="m-btn" id="clearSelBtn">BỎ [Esc]</button>
+    </div>
+  </div>
+
+  <div class="px-panel radar-pod">
+    <span>RADAR 7 KHU</span>
+    <canvas id="minimap" width="320" height="28"></canvas>
+    <span>KÉO / A-D</span>
+  </div>
+</div>
+
+<div class="meta">
+  <div class="pill">
+    <strong>Stickfront Main (HD 1280×720):</strong> <code>24 unit</code> (ko tính thợ) · 5 Phép <code>Z/G/X/V/B</code> · Chọn riêng <code>[C]</code> · Thính mỗi <code>30s</code>.
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+    <label>Chế độ:
+      <select id="modeSel">
+        <option value="offline" selected>Offline (Chiến dịch)</option>
+        <option value="online">Online (Map đối xứng)</option>
+      </select>
+    </label>
+    <label>Màn Bot:
+      <select id="stageSel">
+        <option value="1">Màn 1 · Kiếm sĩ</option>
+        <option value="2">Màn 2 · Cung thủ</option>
+        <option value="3" selected>Màn 3 · Giáo khiên</option>
+        <option value="4">Màn 4 · Pháp sư</option>
+        <option value="5">Màn 5 · Khổng lồ</option>
+      </select>
+    </label>
+    <button id="resetBtn">Chơi lại</button>
+  </div>
+</div>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111b20"><title>Stickfront — Chiến trường thử nghiệm</title>
+  <link rel="icon" href="data:,"><link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main class="shell">
+  <header class="header"><a class="brand" href="/" aria-label="Stickfront trang chính"><span class="brand-mark">⚔</span><span>STICK<span class="brand-light">FRONT</span><small>CHIẾN TRƯỜNG NGƯỜI QUE</small></span></a><div class="build"><span></span> FRONTEND DEMO <b>v0.1</b></div></header>
+  <section class="title-row"><div><div class="eyebrow">CHIẾN DỊCH OFFLINE</div><h1>Màn 1 · Kiếm sĩ</h1><p>Tuyển quân. Giữ phòng tuyến. Phá căn cứ đối phương.</p></div><div class="session"><span class="pill">1 VS 1</span><span>Đối thủ giả lập · Chơi cục bộ</span></div></section>
+  <section class="arena" aria-label="Chiến trường">
+    <div class="scoreboard"><div class="team"><div><span class="team-label">◆ ĐỘI CỦA BẠN</span><span id="blue-hp">1.600 / 1.600</span></div><progress id="blue-health" max="1600" value="1600" aria-label="Máu căn cứ của bạn"></progress></div><div class="match-clock"><span>THỜI GIAN TRẬN</span><strong id="clock">00:00</strong></div><div class="team enemy"><div><span class="team-label">ĐỘI ĐỐI PHƯƠNG ◆</span><span id="red-hp">1.600 / 1.600</span></div><progress id="red-health" max="1600" value="1600" aria-label="Máu căn cứ đối phương"></progress></div></div>
+    <div class="battlefield"><canvas id="battle" width="1200" height="430" role="img" aria-label="Chiến trường người que: căn cứ của bạn bên trái, đối phương bên phải. Dùng các nút bên dưới để tuyển quân và ra lệnh."></canvas><div class="map-tag">THE ASH VALLEY <span>•</span> VÙNG GIAO TRANH</div><div id="overlay" class="overlay" hidden><div><span id="result-label">TẠM DỪNG</span><h2 id="result-title">Chiến trường đang chờ</h2><p id="result-copy">Tiếp tục khi bạn sẵn sàng.</p><button id="resume" class="primary">Tiếp tục trận</button></div></div></div>
+    <div class="battle-toolbar"><span><i class="live-dot"></i><span id="battle-state">Đang mô phỏng</span></span><div><button id="pause" aria-label="Tạm dừng trận">Ⅱ <span>Tạm dừng</span></button><button id="reset">↻ <span>Chơi lại</span></button></div></div>
+  </section>
+  <section class="command-deck" aria-label="Điều khiển quân đội">
+    <div class="economy"><div class="eyebrow">NGÂN KHỐ</div><div class="gold-value"><span>◆</span><strong id="gold">500</strong></div><span id="income">+24 vàng / giây</span><div class="population"><span>Quân số</span><strong id="population">4 / 24</strong></div><div class="population-track"><i id="population-bar"></i></div></div>
+    <div class="recruitment"><div class="section-heading"><h2>Tuyển quân</h2><span>PHÍM 2</span></div><div id="unit-cards" class="unit-cards"></div></div>
+    <div class="orders"><div class="section-heading"><h2>Toàn quân</h2><span>Q / W / E</span></div><div class="order-buttons"><button data-order="defend" aria-pressed="true"><span>♜</span>Phòng thủ<kbd>Q</kbd></button><button data-order="retreat" aria-pressed="false"><span>⚑</span>Rút lui<kbd>W</kbd></button><button data-order="attack" aria-pressed="false"><span>⚔</span>Tấn công<kbd>E</kbd></button></div></div>
+  </section>
+  <p id="selection-info" role="status">Chưa chọn đơn vị</p><button id="multi" aria-pressed="false">Chọn nhóm</button><div id="roster" aria-label="Chọn đơn vị theo số"></div><section class="battle-toolbar squad" aria-label="Lệnh cho đơn vị đã chọn"><span>Chọn đơn vị → bấm đích trên bản đồ</span><div><button data-point="attack">Công tại điểm</button><button data-point="defend">Thủ tại điểm</button><button data-point="mine">Chọn mỏ</button></div></section>
+  <footer class="footer"><p id="notice" role="status">Sẵn sàng. Tuyển thêm quân rồi chọn Tấn công để xuất trận.</p><button id="help">? Hướng dẫn</button></footer>
+
+</main>
+<dialog id="guide"><div class="eyebrow">SỔ TAY CHỈ HUY</div><h2>Một đội quân. Một mục tiêu.</h2><p>Ba thợ tự đào tại bốn mỏ nhà. Tuyển kiếm sĩ bằng phím 2. Q thủ, W rút, E công. Phá tượng để thắng; mỗi vạch 75%, 50%, 25% thưởng 100 vàng.</p><p>Bấm từng đơn vị để thêm hoặc bỏ chọn. Chọn một thợ cùng hai kiếm sĩ ở gần, bấm Chọn mỏ rồi chọn mỏ địch còn trống. Khi địch vào vùng nhà, thợ rút. Chỉ định lại mỏ để ép đào. Toàn quân Rút luôn thắng lệnh riêng.</p><form method="dialog"><button class="primary">Đã hiểu</button></form></dialog>
+<script type="module" src="/src/app.mjs"></script>
+</body></html>

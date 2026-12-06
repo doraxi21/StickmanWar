@@ -3,54 +3,21 @@ __pycache__/
 *.py[cod]
 .venv/
 
-# Generated effect review artifacts
-drafts/**/out/
+# Generated runtime assets & review outputs (NEVER commit PNG/GIF/JPG binaries!)
 assets/
 dist/
+drafts/**/out/
 
-# Generated media for the gold mine object
-drafts/gold_mine/raw/
-drafts/gold_mine/master/
-drafts/gold_mine/frames/
-drafts/gold_mine/finish/
-drafts/gold_mine/takes/
-
-# Generated media for the stone stickman statue object
-drafts/stone_stickman_statue/raw/
-drafts/stone_stickman_statue/master/
-drafts/stone_stickman_statue/frames/
-drafts/stone_stickman_statue/finish/
-drafts/stone_stickman_statue/takes/
-
-# Generated media for the 2x gold mine object
-drafts/gold_mine_2x/raw/
-drafts/gold_mine_2x/master/
-drafts/gold_mine_2x/frames/
-drafts/gold_mine_2x/finish/
-drafts/gold_mine_2x/takes/
-
-# Generated media for the 2x stone stickman statue object
-drafts/stone_stickman_statue_2x/raw/
-drafts/stone_stickman_statue_2x/master/
-drafts/stone_stickman_statue_2x/frames/
-drafts/stone_stickman_statue_2x/finish/
-drafts/stone_stickman_statue_2x/takes/
-
-# Generated media for ground overlays
-drafts/ground_overlays/source/ember_desert/raw/
-drafts/ground_overlays/source/frostreach/raw/
-
-# Generated media for Pale Bastion defense props
-drafts/pale_bastion_defense/*/raw/
-drafts/pale_bastion_defense/*/master/
-drafts/pale_bastion_defense/*/frames/
-drafts/pale_bastion_defense/*/finish/
-drafts/pale_bastion_defense/*/takes/
-
-# Generated prototype media in animation/test (regenerated from drafts/test_prototypes/)
-animation/test/v1_vector/**/*.png
-animation/test/v1_vector/**/*.gif
-animation/test/v2_hibit/**/*.png
-animation/test/v2_hibit/**/*.gif
-animation/test/v3/**/*.png
-animation/test/v3/**/*.gif
+# Archived legacy media in old/ (keep repo lightweight!)
+old/legacy_assets/
+old/legacy_code/dist/
+old/legacy_animation/**/*.png
+old/legacy_animation/**/*.gif
+old/legacy_animation/**/*.jpg
+old/legacy_drafts/**/raw/
+old/legacy_drafts/**/master/
+old/legacy_drafts/**/frames/
+old/legacy_drafts/**/finish/
+old/legacy_drafts/**/takes/
+old/legacy_drafts/**/out/
+old/legacy_drafts/**/__pycache__/

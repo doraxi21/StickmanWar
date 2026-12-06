@@ -1,0 +1,56 @@
+// HUD Binding Module for Stickfront Main Project
+
+import { SPELL_KEYS } from '../config/spells.js';
+
+export function bindHud({ sim, renderer }) {
+  function updateHud(h) {
+    document.getElementById('gold').textContent = h.gold;
+    document.getElementById('pop').textContent = `${h.pop}/${h.maxPop}`;
+    document.getElementById('minerCap').textContent = `${h.miners}/${h.maxMiners}`;
+    const m = String(Math.floor(h.time / 60)).padStart(2, '0');
+    const s = String(Math.floor(h.time % 60)).padStart(2, '0');
+    document.getElementById('clock').textContent = `${m}:${s}`;
+    document.getElementById('pauseBtn').textContent = h.paused ? '▶' : 'Ⅱ';
+    document.getElementById('stageTag').textContent = h.stageTitle;
+    document.getElementById('pPow').textContent = h.playerPower;
+    document.getElementById('bPow').textContent = h.botPower;
+    document.getElementById('botPhase').textContent = `P${h.botPhase}`;
+    document.getElementById('crateTag').textContent = h.crateActive ? '📦 THÍNH ĐANG RƠI!' : `THÍNH: ${h.crateTimer}s`;
+
+    document.querySelectorAll('[data-ord]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ord === h.order)));
+    const mb = document.getElementById('microBtn');
+    mb.classList.toggle('micro-on', h.microMode);
+    const bar = document.getElementById('microBar');
+    bar.classList.toggle('show', h.microMode || h.selectedCount > 0);
+    document.getElementById('selLbl').textContent = `CHỌN: ${h.selectedCount}`;
+    document.querySelectorAll('[data-micro]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.micro === h.microOrderMode)));
+
+    for (const k of SPELL_KEYS) {
+      const cntEl = document.getElementById(`sp-${k}`);
+      if (cntEl) cntEl.textContent = h.spells[k];
+      const slot = document.querySelector(`[data-spell="${k}"]`);
+      if (slot) slot.classList.toggle('armed', h.armedSpell === k);
+    }
+  }
+
+  document.querySelectorAll('[data-buy]').forEach(b => { b.onclick = () => sim.spawn(b.dataset.buy, 0); });
+  document.querySelectorAll('[data-ord]').forEach(b => { b.onclick = () => sim.setOrder(b.dataset.ord); });
+  document.getElementById('microBtn').onclick = () => { sim.toggleMicroMode(); renderer.updateCursor(); };
+  document.getElementById('clearSelBtn').onclick = () => { sim.clearSelection(); renderer.updateCursor(); };
+  document.querySelectorAll('[data-micro]').forEach(b => { b.onclick = () => { sim.armMicroOrder(b.dataset.micro); renderer.updateCursor(); }; });
+  document.querySelectorAll('[data-buy-spell]').forEach(b => {
+    b.onclick = e => { e.stopPropagation(); sim.buySpell(b.dataset.buySpell, 0); };
+  });
+  document.querySelectorAll('[data-spell]').forEach(el => {
+    el.onclick = () => { sim.armSpell(el.dataset.spell); renderer.updateCursor(); };
+  });
+  document.getElementById('pauseBtn').onclick = () => sim.togglePause();
+  document.getElementById('resetBtn').onclick = () => { sim.reset(); renderer.resetCamera(); };
+  document.getElementById('stageSel').onchange = e => { sim.reset(Number(e.target.value)); renderer.resetCamera(); };
+  const modeSel = document.getElementById('modeSel');
+  if (modeSel) {
+    modeSel.onchange = e => { sim.reset(sim.state.stage, e.target.value); renderer.resetCamera(); };
+  }
+
+  return { updateHud };
+}
