@@ -51,11 +51,12 @@ Lấy chiều cao Khổng lồ (`GIANT_H = 96px` tọa độ logic) làm thướ
 - **Luật rút ở ngưỡng `0–50%` HP Tượng Bot**: Nếu tổng `unit` Bot `<= 12` **và** vàng `< 1500` thì Bot chủ động chuyển **`Rút`** về tái củng cố; nếu vàng `>= 1500` thì tiếp tục ra quân nhanh theo màn và đánh tiếp.
 - **Ngoại lệ độc lập cho Thính**: Khi có Thính, hệ thống vẫn chọn **1 lính đủ điều kiện gần nhất mỗi phe** (bất kể đang ở nửa sân nào); lính được chọn đi nhặt/mang Thính **không bị trói bởi luật cam kết chiến tuyến** để tự do lấy và mang Thính về Tượng.
 
-- **Buff theo 4 mốc %HP tượng Bot (tách biệt theo mốc hiện tại, KHÔNG cộng dồn, giới hạn thời lượng `15s`)**:
+- **Phản ứng khi Bot bị tấn công**: Hễ quân Người chơi tràn vào nửa sân Bot (hoặc đánh trúng Tượng Bot), Bot lập tức chuyển **tấn công liên tục, không lùi**; chỉ **Thợ mỏ** (ở mỏ ngoài Khu An Toàn) tự lùi về Khu An Toàn. Đồng thời **Cung thủ & Pháp sư** đang phòng thủ bên sân Bot tự phân bổ đều theo 3 lớp vị trí: **trước khu Thủ / ranh giao Thủ–An toàn / sau chông Khu An toàn**.
+- **Buff theo 4 mốc %HP tượng Bot (tách biệt theo mốc hiện tại, KHÔNG cộng dồn — 3 đồng hồ hồi độc lập: Vàng `45s` · Phép `40s` · Quân chi viện `60s`)**:
   1. `75%–100% HP`: Không buff thêm gì; ưu tiên Thủ, cử `2–5` quân thám thính.
-  2. `50%–75% HP`: Nhận `+350◆` tiếp tế vàng khẩn khi bị tấn công (cooldown **`45s`**).
-  3. `25%–50% HP`: Kích hoạt **`+15◆/s` trong `15s`** (cooldown **`45s`**) + tung miễn phí **1 phép ngẫu nhiên** khi bị tấn công (cooldown **`40s`**).
-  4. `0%–25% HP`: Kích hoạt **`+30◆/s` trong `15s`** (cooldown **`45s`**) + tung miễn phí **2 phép ngẫu nhiên** khi bị tấn công (cooldown **`40s`**).
+  2. `50%–75% HP`: Tiếp tế `+350◆` (`45s` CD) + gọi **chi viện miễn phí x1** `Kiếm sĩ, Cung thủ, Giáo khiên, Pháp sư` *(trừ Khổng lồ, hồi **`60s`**)*.
+  3. `25%–50% HP`: Kích hoạt `+15◆/s` trong `15s` (`45s` CD) + tung miễn phí **1 phép** (`40s` CD) + gọi **chi viện miễn phí x1 cả 5 loại quân** *(gồm cả `1` Khổng lồ, hồi **`60s`**)*.
+  4. `0%–25% HP`: Kích hoạt `+30◆/s` trong `15s` (`45s` CD) + tung miễn phí **2 phép** (`40s` CD) + gọi **chi viện tối hậu**: **`3` Cung, `3` Kiếm, `3` Giáo, `3` Pháp sư, `2` Khổng lồ** *(được phép vượt trần `24 unit`; Bot vẫn không mua thêm khi đang `>= 24 unit`, hồi **`60s`**)*.
 - **Phép Bot tự mua bằng dòng tiền thật (tách riêng với buff mốc HP)**: Bot luôn ưu tiên mua Thợ → Lính trước khi trích vàng dư mua phép; chọn phép theo xác suất trọng số:
   - Khi **Thủ** (đủ sức mạnh & địch tràn đông, KHÔNG dùng Khiên cho nhóm thủ rảnh): địch ở xa → ưu tiên **Băng Gai**; ở giữa → ưu tiên **Sét**; sát tượng → ưu tiên **Vụ Nổ Nấm**.
   - Khi **Công**: giao tranh căng ở giữa → ưu tiên **Khiên** (chỉ bật khi hàm `isInActiveCombat` xác nhận đang đánh nhau) > **Vụ Nổ Nấm** > **Sét** > **Băng Gai**; khi áp sát khu thủ người chơi và chết nhiều → ưu tiên **Khiên** bảo vệ + **Sét/Băng** chặn đường rút về khu An toàn.

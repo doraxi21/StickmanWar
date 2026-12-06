@@ -4,12 +4,34 @@
 import { SPECS, MAX_MINERS } from '../config/units.js';
 import { SPELLS } from '../config/spells.js';
 import { STAGES, getUnitCost } from '../config/stages.js';
-import { ZONES } from '../config/maps.js';
+import { ZONES, WORLD_W, GROUND_TOP, GROUND_BOT } from '../config/maps.js';
 
 const { DEF_L, ATK_L, ATK_R, DEF_R, STATUE_R } = ZONES;
 
 export const BOT_TRAIN_INTERVAL_NORMAL = 1.25;
 export const BOT_TRAIN_INTERVAL_RICH = 0.9;
+export const BOT_FREE_WAVE_CD = 60.0;
+
+// Non-stacking free reinforcement waves by Bot Statue HP phase (triggered when under attack, 60s CD, bypasses 24-unit cap)
+export const BOT_FREE_WAVES = {
+  1: null,
+  2: { sword: 1, archer: 1, sparta: 1, mage: 1 },
+  3: { sword: 1, archer: 1, sparta: 1, mage: 1, giant: 1 },
+  4: { archer: 3, sword: 3, sparta: 3, mage: 3, giant: 2 },
+};
+
+function spawnFreeWave(sim, waveMap) {
+  let idx = 0;
+  for (const [type, count] of Object.entries(waveMap)) {
+    for (let i = 0; i < count; i++) {
+      const sx = WORLD_W - 14 + (idx % 5) * 14;
+      const sy = GROUND_TOP + 18 + ((idx * 27) % (GROUND_BOT - GROUND_TOP - 32));
+      sim.spawn(type, 1, sx, sy, true, { bypassPopCap: true });
+      idx++;
+    }
+  }
+  return idx;
+}
 
 function weightedPick(weights) {
   let total = 0;
@@ -31,20 +53,31 @@ export function stepBotAI(sim, dt) {
   const bPower = sim.getPower(1);
   const botCombat = state.units.filter(u => u.side === 1 && u.type !== 'miner' && u.hp > 0);
   const playerCombat = state.units.filter(u => u.side === 0 && u.type !== 'miner' && u.hp > 0);
-  const playerPushingBot = playerCombat.some(u => u.x >= ATK_R - 40);
+  const playerPushingBot = playerCombat.some(u => u.x >= ATK_R - 40) || (state.time - state.botLastStatueHitTime <= 8.0);
+  state.botUnderAttack = playerPushingBot;
 
   if (botHpPct > 0.75) state.botPhase = 1;
   else if (botHpPct > 0.50) state.botPhase = 2;
   else if (botHpPct > 0.25) state.botPhase = 3;
   else state.botPhase = 4;
 
-  // 1. NON-STACKING HP-TIER BUFFS
+  // 1. NON-STACKING HP-TIER BUFFS (Independent cooldowns: Gold 45s | Free Spell 40s | Free Units 60s)
   state.botTierGoldCd = Math.max(0, state.botTierGoldCd - dt);
   state.botTierFreeSpellCd = Math.max(0, state.botTierFreeSpellCd - dt);
+  state.botTierFreeUnitsCd = Math.max(0, state.botTierFreeUnitsCd - dt);
   if (state.botGoldBurstTimer > 0) {
     const activeDt = Math.min(dt, state.botGoldBurstTimer);
     state.botGoldBurstTimer = Math.max(0, state.botGoldBurstTimer - dt);
     state.enemyGold += state.botGoldBurstRate * activeDt;
+  }
+
+  // Independent 60s Free Reinforcement Wave (only current phase, bypasses 24-unit cap)
+  const waveSpec = BOT_FREE_WAVES[state.botPhase];
+  if (playerPushingBot && waveSpec && state.botTierFreeUnitsCd <= 0) {
+    state.botTierFreeUnitsCd = BOT_FREE_WAVE_CD;
+    const spawned = spawnFreeWave(sim, waveSpec);
+    const label = state.botPhase === 2 ? '50–75% HP' : (state.botPhase === 3 ? '25–50% HP' : '0–25% HP');
+    sim.setToast(`BOT (${label}) gọi chi viện khẩn (+${spawned} quân miễn phí · Hồi 60s)!`, state.botPhase === 4 ? '#ff6b5e' : '#e99981', 3.4);
   }
 
   if (state.botPhase === 2) {
@@ -95,6 +128,12 @@ export function stepBotAI(sim, dt) {
   }
 
   // 2. Tactical Decision Cycle
+  // Under attack: Bot IMMEDIATELY switches to continuous attack with ZERO retreat (only Miners retreat!)
+  if (playerPushingBot) {
+    state.enemyOrder = 'attack';
+    for (const u of botCombat) u.botRole = 'main';
+  }
+
   state.botDecisionTimer -= dt;
   if (state.botDecisionTimer <= 0) {
     state.botDecisionTimer = 3.8 + Math.random() * 1.4;
@@ -103,13 +142,15 @@ export function stepBotAI(sim, dt) {
     const powerRatio = bPower / Math.max(16, pPower);
     const botDominant = (bPower >= 35 && powerRatio >= 1.15) || (botCombat.length >= playerCombat.length + 2 && botCombat.length >= 4);
     const enemiesInBotDef = playerCombat.some(u => u.x >= DEF_R - 60);
-    const lowHpShouldRetreat = (state.botPhase === 3 || state.botPhase === 4) && botPop <= 12 && state.enemyGold < 1500;
+    const lowHpShouldRetreat = !playerPushingBot && (state.botPhase === 3 || state.botPhase === 4) && botPop <= 12 && state.enemyGold < 1500;
 
     for (const u of botCombat) {
       u.botRole = 'main';
     }
 
-    if (lowHpShouldRetreat) {
+    if (playerPushingBot) {
+      state.enemyOrder = 'attack';
+    } else if (lowHpShouldRetreat) {
       state.enemyOrder = 'retreat';
     } else if (enemiesInBotDef && bPower < pPower * 0.85 && state.enemyGold < 1500) {
       state.enemyOrder = 'defend';
@@ -125,9 +166,9 @@ export function stepBotAI(sim, dt) {
       state.enemyOrder = (state.enemyGold >= 1500 || (powerRatio >= 1.0 && bPower >= 50)) ? 'attack' : 'defend';
     }
 
-    // Leave ONLY 3-5 random home-half guards; committed units across CENTER_X NEVER turn back!
+    // Leave ONLY 3-5 random home-half guards when NOT under attack; committed units across CENTER_X NEVER turn back!
     const homeEligible = botCombat.filter(u => !u.committedAcross);
-    if (state.enemyOrder !== 'retreat' && homeEligible.length >= 6) {
+    if (!playerPushingBot && state.enemyOrder !== 'retreat' && homeEligible.length >= 6) {
       const shuffled = [...homeEligible].sort(() => Math.random() - 0.5);
       const wantGuards = 3 + Math.floor(Math.random() * 3);
       if (state.enemyOrder === 'attack') {

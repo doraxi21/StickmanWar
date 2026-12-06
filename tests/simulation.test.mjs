@@ -2,7 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { createSimulation } from '../src/engine/simulation.js';
-import { BOT_TRAIN_INTERVAL_NORMAL, BOT_TRAIN_INTERVAL_RICH } from '../src/engine/bot_ai.js';
+import {
+  BOT_TRAIN_INTERVAL_NORMAL,
+  BOT_TRAIN_INTERVAL_RICH,
+  BOT_FREE_WAVE_CD,
+  BOT_FREE_WAVES,
+} from '../src/engine/bot_ai.js';
 import { SPECS, GIANT_H, SWORD_BODY } from '../src/config/units.js';
 import { createPackSelection } from '../src/config/packs.js';
 import { getMapConfig } from '../src/config/maps.js';
@@ -282,5 +287,80 @@ test('Online mode keeps Statue HP, unit costs, economy rates, and mines 100% sym
   for (const u of ['miner', 'sword', 'archer', 'sparta', 'mage', 'giant']) {
     assert.equal(getUnitCost(u, 0, 5, SPECS, 'online'), SPECS[u].cost);
     assert.equal(getUnitCost(u, 1, 5, SPECS, 'online'), SPECS[u].cost);
+  }
+});
+
+test('Bot under attack never retreats, retreats only non-safe miners, and splits ranged across front/border/safe bands', () => {
+  const sim = createSimulation({ stage: 3, mode: 'offline' });
+  sim.setOrder('attack');
+  sim.state.units.length = 0;
+  sim.state.hp[1] = 2600; // P1 (>75%, no free wave)
+  sim.state.enemyGold = 100;
+  sim.state.botTrainTimer = 999;
+  sim.state.botDecisionTimer = 0;
+
+  // Player pushes into Bot Attack Zone with a durable Giant
+  sim.spawn('giant', 0, 2120, 280, true);
+  // Bot has 2 miners (slot 0 = safe mine, slot 1 = border mine) + 3 archers with consecutive IDs (mod 3 -> 0, 1, 2)
+  sim.spawn('miner', 1, 3138, 262, true);
+  sim.spawn('miner', 1, 2610, 318, true);
+  sim.spawn('archer', 1, 2850, 260, true);
+  sim.spawn('archer', 1, 2850, 280, true);
+  sim.spawn('archer', 1, 2850, 300, true);
+
+  const nonSafeMiner = sim.state.units[2];
+  const archers = [sim.state.units[3], sim.state.units[4], sim.state.units[5]];
+
+  for (let i = 0; i < 180; i++) sim.step(1 / 30);
+  assert.equal(sim.state.botUnderAttack, true);
+  assert.equal(sim.state.enemyOrder, 'attack');
+  assert.ok(nonSafeMiner.x > 2800, `Expected non-safe Bot miner to retreat toward Safe Zone; x=${nonSafeMiner.x.toFixed(1)}`);
+
+  // Verify the 3 archers separated cleanly into Front (<2750), Border (3020..3100), and Behind Safe (>3095)
+  const xs = archers.map(a => a.x).sort((a, b) => a - b);
+  assert.ok(xs[0] < 2750, `Expected front-band archer near DEF_R; xs=${xs.map(n => n.toFixed(0))}`);
+  assert.ok(xs[1] >= 3020 && xs[1] <= 3100, `Expected border-band archer near SAFE_R; xs=${xs.map(n => n.toFixed(0))}`);
+  assert.ok(xs[2] > 3095, `Expected safe-band archer behind Safe stakes; xs=${xs.map(n => n.toFixed(0))}`);
+});
+
+test('Bot HP-tier free reinforcement waves spawn exact counts per tier, bypass 24-unit cap at 0-25%, and use independent 60s CD', () => {
+  assert.equal(BOT_FREE_WAVE_CD, 60.0);
+  assert.equal(BOT_FREE_WAVES[1], null);
+
+  // Check each phase independently: P1 (0), P2 (4, no giant), P3 (5, with 1 giant), P4 (14 units = 32 pop!)
+  const cases = [
+    { hp: 2300, phase: 1, expected: {} },
+    { hp: 1600, phase: 2, expected: { sword: 1, archer: 1, sparta: 1, mage: 1 } },
+    { hp: 1000, phase: 3, expected: { sword: 1, archer: 1, sparta: 1, mage: 1, giant: 1 } },
+    { hp: 400,  phase: 4, expected: { archer: 3, sword: 3, sparta: 3, mage: 3, giant: 2 } },
+  ];
+
+  for (const tc of cases) {
+    const sim = createSimulation({ stage: 1, mode: 'offline' }); // Enemy maxHp=2500
+    sim.state.units.length = 0;
+    sim.state.hp[1] = tc.hp;
+    sim.state.enemyGold = 5000;
+    sim.state.botTrainTimer = 999;
+    sim.state.botSpellTimer = 999;
+    sim.spawn('sword', 0, 2200, 280, true); // triggers botUnderAttack
+
+    sim.step(0.1);
+    assert.equal(sim.state.botPhase, tc.phase);
+
+    const counts = {};
+    for (const u of sim.state.units) {
+      if (u.side === 1) counts[u.type] = (counts[u.type] || 0) + 1;
+    }
+    assert.deepEqual(counts, tc.expected, `Phase ${tc.phase} free wave mismatch`);
+
+    if (tc.phase === 4) {
+      assert.equal(sim.getPopUsed(1), 32, 'Phase 4 free wave (32 units) must bypass 24-unit cap');
+      // Normal purchase must still be blocked while >= 24 units!
+      assert.equal(sim.spawn('sword', 1, 3180, 280, false), false);
+      // Cooldown must be 60s and must NOT re-trigger before 60s elapse
+      assert.ok(sim.state.botTierFreeUnitsCd > 59.5);
+      sim.step(10.0);
+      assert.equal(sim.state.units.filter(u => u.side === 1).length, 14);
+    }
   }
 });

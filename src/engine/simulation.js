@@ -77,11 +77,14 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
       order: 'defend',
       enemyOrder: 'defend',
       botPhase: 1,
+      botUnderAttack: false,
+      botLastStatueHitTime: -99,
       botBurstMode: stg.botBurstMode || 'timed',
       botTierGoldCd: 0,
       botGoldBurstTimer: 0,
       botGoldBurstRate: 0,
       botTierFreeSpellCd: 0,
+      botTierFreeUnitsCd: 0,
       botDecisionTimer: 1.8,
       botTrainTimer: 1.4,
       botSpellTimer: 5.5,
@@ -169,14 +172,14 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
     return state.units.filter(u => u.side === side && u.type === 'miner' && u.hp > 0).length;
   }
 
-  function spawn(type, side, cx, cy, free = false) {
+  function spawn(type, side, cx, cy, free = false, { bypassPopCap = false } = {}) {
     const spec = SPECS[type];
     if (!spec || state.winner !== null) return false;
     if (type === 'miner' && countMiners(side) >= MAX_MINERS) {
       if (side === 0 && !free) setToast('Đã đạt tối đa 4 Thợ mỏ (4/4)!', '#e99981', 2.0);
       return false;
     }
-    if (spec.pop > 0 && getPopUsed(side) + spec.pop > MAX_POP) {
+    if (!bypassPopCap && spec.pop > 0 && getPopUsed(side) + spec.pop > MAX_POP) {
       if (side === 0 && !free) setToast(`Không đủ giới hạn unit (${getPopUsed(0)}/${MAX_POP} unit, cần +${spec.pop})!`, '#e99981', 2.0);
       return false;
     }
@@ -434,6 +437,7 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
   function damageStatueIfNear(targetSide, x, reach, dmg) {
     const sx = targetSide === 0 ? STATUE_L : STATUE_R;
     if (Math.abs(sx - x) > reach || state.winner !== null) return false;
+    if (targetSide === 1) state.botLastStatueHitTime = state.time;
     if (state.statueShieldHp[targetSide] > 0) {
       const abs = Math.min(state.statueShieldHp[targetSide], dmg);
       state.statueShieldHp[targetSide] -= abs;
@@ -875,7 +879,8 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
         const isSafeMine = m.zone === 'safe';
         const isForcedMicro = u.side === 0 && state.selectedIds.has(u.id) && u.microOrder && u.microOrder.type === 'mine';
         const defThreat = enemiesInDef[u.side] > 0 && !(alliesInDef[u.side] >= enemiesInDef[u.side] * 2);
-        const mustRetreat = globalOrd === 'retreat' || (!isForcedMicro && (u.hurtRetreatTimer > 0 || (!isSafeMine && defThreat)));
+        const botUnderAttackRetreat = u.side === 1 && state.botUnderAttack && !isSafeMine;
+        const mustRetreat = globalOrd === 'retreat' || (!isForcedMicro && (u.hurtRetreatTimer > 0 || botUnderAttackRetreat || (!isSafeMine && defThreat)));
 
         const gx = mustRetreat ? (u.side === 0 ? -24 - (u.id % 4) * 14 : WORLD_W + 24 + (u.id % 4) * 14) : (m.x + (u.side === 0 ? -44 : 44));
         const gy = mustRetreat ? (256 + (u.id % 4) * 18) : (m.y + 4);
@@ -988,11 +993,22 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
         let gx;
         let gy = u.y;
         let engagingFoe = false;
+        let lockedRangedBand = false;
         if (u.side === 0 && u.microOrder && u.microOrder.x !== undefined) {
           gx = u.microOrder.x + (u.laneFrac - 0.5) * 44;
           if (u.microOrder.type === 'attack' && foe && Math.abs(foe.x - u.microOrder.x) < 180) {
             gx = foe.x; gy = foe.y; engagingFoe = true;
           }
+        } else if (u.side === 1 && spec.ranged && state.botUnderAttack && !u.committedAcross) {
+          // Distribute defending Bot Archers & Mages across 3 bands:
+          // 0: Front of Defense Zone | 1: Defense/Safe Border | 2: Behind Safe Zone stakes
+          const band = u.id % 3;
+          const jitter = (u.laneFrac - 0.5) * 44;
+          if (band === 0) gx = DEF_R + 20 + jitter;
+          else if (band === 1) gx = SAFE_R - 8 + jitter * 0.45;
+          else gx = SAFE_R + 52 + jitter * 0.5;
+          gy = GROUND_TOP + 22 + u.laneFrac * (GROUND_BOT - GROUND_TOP - 36);
+          lockedRangedBand = true;
         } else if (effOrd === 'defend') {
           const frontX = defFront[u.side];
           const defTarget = u.side === 0
@@ -1017,7 +1033,7 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
           }
         }
 
-        if (spec.ranged && meleeOutOfSafe[u.side] > 0 && effOrd === 'attack' && !engagingFoe) {
+        if (spec.ranged && meleeOutOfSafe[u.side] > 0 && effOrd === 'attack' && !engagingFoe && !lockedRangedBand) {
           if (u.side === 0) gx = Math.min(gx, meleeFrontX[0] - 78 + (u.laneFrac - 0.5) * 44);
           else gx = Math.max(gx, meleeFrontX[1] + 78 - (u.laneFrac - 0.5) * 44);
         }
