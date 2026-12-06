@@ -401,5 +401,5 @@ test('all 5 campaign stages map to 5 distinct biomes and 4 packs are registered 
     assert.equal(cfg.activeMines[0].x + cfg.activeMines[4].x, 3200);
   }
   assert.deepEqual(Object.keys(PACKS), ['order', 'chaos', 'sylvan', 'inferno']);
-  assert.deepEqual(getPlayablePackIds(), ['order', 'chaos']);
+  assert.deepEqual(getPlayablePackIds(), ['order', 'chaos', 'sylvan', 'inferno']);
 });

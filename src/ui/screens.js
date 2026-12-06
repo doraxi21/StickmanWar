@@ -147,6 +147,8 @@ export function bindScreens({ sim, renderer, audio }) {
   function renderPackCards() {
     drawPackPreview('packPreviewOrder', 'order');
     drawPackPreview('packPreviewChaos', 'chaos');
+    drawPackPreview('packPreviewSylvan', 'sylvan');
+    drawPackPreview('packPreviewInferno', 'inferno');
     document.querySelectorAll('[data-pick-pack]').forEach(btn => {
       const id = btn.dataset.pickPack;
       const isSelected = id === playerPack;

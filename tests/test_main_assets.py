@@ -58,7 +58,7 @@ class MainProjectAssetsTest(unittest.TestCase):
             self.assertEqual(on_map["mine_slots"][4]["zone"], "behind_statue")
             self.assertEqual(on_map["mine_slots"][0]["x"] + on_map["mine_slots"][4]["x"], 3200)
 
-        # 2. Common & Frost props + Statues
+        # 2. Common & Frost props + All 4 Faction Statues
         for rel in (
             "props/common/gold_mine_2x/gold_mine_2x_base.png",
             "props/common/gold_mine_2x/gold_mine_2x_glint.png",
@@ -68,6 +68,8 @@ class MainProjectAssetsTest(unittest.TestCase):
             "props/common/supply_landed.png",
             "props/statues/statue_order.png",
             "props/statues/statue_chaos.png",
+            "props/statues/statue_sylvan.png",
+            "props/statues/statue_inferno.png",
             "props/03_frost/ruin_arch.png",
             "props/03_frost/runestone.png",
             "props/03_frost/ice_crystals.png",
@@ -81,8 +83,8 @@ class MainProjectAssetsTest(unittest.TestCase):
         ):
             self.assertTrue((ASSETS / rel).exists(), rel)
 
-        # 3. Order & Chaos unit packs (all 6 units x 2 packs = 12 unit sets, 70 animations!)
-        for pack in ("order", "chaos"):
+        # 3. All 4 Playable Unit Packs (Order, Chaos, Sylvan, Inferno — 6 units x 4 packs = 24 unit sets, 140 animations!)
+        for pack in ("order", "chaos", "sylvan", "inferno"):
             for unit in ("miner", "sword", "archer", "sparta", "mage", "giant"):
                 udir = ASSETS / "units" / pack / unit
                 manifest = json.loads((udir / "manifest.json").read_text(encoding="utf-8"))
@@ -98,6 +100,8 @@ class MainProjectAssetsTest(unittest.TestCase):
             "vfx/lightning_strike/sheet.png",
             "vfx/statue_shield/sheet.png",
             "vfx/statue_shield/sheet_enemy.png",
+            "vfx/statue_shield/sheet_sylvan.png",
+            "vfx/statue_shield/sheet_inferno.png",
             "vfx/chest_open/sheet.png",
             "vfx/mage_fireball/sheet.png",
             "vfx/mage_explosion/sheet.png",
