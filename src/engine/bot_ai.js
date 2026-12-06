@@ -39,8 +39,9 @@ export function stepBotAI(sim, dt) {
   state.botTierGoldCd = Math.max(0, state.botTierGoldCd - dt);
   state.botTierFreeSpellCd = Math.max(0, state.botTierFreeSpellCd - dt);
   if (state.botGoldBurstTimer > 0) {
+    const activeDt = Math.min(dt, state.botGoldBurstTimer);
     state.botGoldBurstTimer = Math.max(0, state.botGoldBurstTimer - dt);
-    state.enemyGold += state.botGoldBurstRate * dt;
+    state.enemyGold += state.botGoldBurstRate * activeDt;
   }
 
   if (state.botPhase === 2) {
@@ -149,14 +150,14 @@ export function stepBotAI(sim, dt) {
     const bMiners = sim.countMiners(1);
     const bMelee = botCombat.filter(u => !SPECS[u.type].ranged).length;
     const bRanged = botCombat.filter(u => SPECS[u.type].ranged).length;
-    const minerCost = getUnitCost('miner', 1, state.stage, SPECS);
+    const minerCost = getUnitCost('miner', 1, state.stage, SPECS, state.mode);
 
     if (bMiners < 3 && state.enemyGold >= minerCost && (bMiners < 2 || botCombat.length >= 2)) {
       sim.spawn('miner', 1);
     } else if (bMiners < MAX_MINERS && botCombat.length >= 4 && state.enemyGold >= minerCost * 2) {
       sim.spawn('miner', 1);
-    } else if (bRanged > 0 && bMelee < 2 && state.enemyGold >= getUnitCost('sword', 1, state.stage, SPECS)) {
-      const tankType = state.stage >= 3 && state.enemyGold >= getUnitCost('sparta', 1, state.stage, SPECS) ? 'sparta' : 'sword';
+    } else if (bRanged > 0 && bMelee < 2 && state.enemyGold >= getUnitCost('sword', 1, state.stage, SPECS, state.mode)) {
+      const tankType = state.stage >= 3 && state.enemyGold >= getUnitCost('sparta', 1, state.stage, SPECS, state.mode) ? 'sparta' : 'sword';
       sim.spawn(tankType, 1);
     } else {
       const counts = { sword: 0, archer: 0, sparta: 0, mage: 0, giant: 0 };
@@ -168,7 +169,7 @@ export function stepBotAI(sim, dt) {
         if (fill < lowestFill) { lowestFill = fill; pick = ut; }
       }
       if (Math.random() < 0.22) pick = state.botFlexUnit;
-      if (state.enemyGold >= getUnitCost(pick, 1, state.stage, SPECS)) sim.spawn(pick, 1);
+      if (state.enemyGold >= getUnitCost(pick, 1, state.stage, SPECS, state.mode)) sim.spawn(pick, 1);
     }
   }
 

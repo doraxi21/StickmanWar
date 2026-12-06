@@ -3,8 +3,8 @@ panoramic Frost Night map with 1:1 HD extracted 2D Side-View Hi-Bit props (Nordi
 glowing runestone, ice crystal clusters, snow-laden pine & ice-lantern graves) blended cleanly
 into the snowline (ZERO bottom black sticker edges, ZERO flags, ZERO dashed lines).
 
-Outputs crisp HD parallax layers + composite preview + template JSON into:
-  animation/test/v3/map_frost_wide/
+Outputs crisp HD parallax layers + composite preview + dual Offline/Online map JSON into:
+  assets/maps/03_frost/
 """
 
 from __future__ import annotations
@@ -322,8 +322,30 @@ def main() -> None:
     comp.alpha_composite(ground, (0, 0))
     comp.save(OUT_DIR / "plate_frost_6400.png")
 
-    template = {
+    mine_slots_offline = [
+        {"side": 0, "zone": "behind_statue", "x": 265,  "y": 268},
+        {"side": 0, "zone": "border",        "x": 625,  "y": 318},
+        {"side": 0, "zone": "attack",        "x": 825,  "y": 256},
+        {"side": 0, "zone": "attack",        "x": 1020, "y": 320},
+        {"side": 1, "zone": "safe",          "x": 3138, "y": 262},
+        {"side": 1, "zone": "border",        "x": 2575, "y": 318},
+        {"side": 1, "zone": "attack",        "x": 2375, "y": 256},
+        {"side": 1, "zone": "attack",        "x": 2180, "y": 320},
+    ]
+    mine_slots_online = [
+        {"side": 0, "zone": "behind_statue", "x": 265,  "y": 268},
+        {"side": 0, "zone": "border",        "x": 625,  "y": 318},
+        {"side": 0, "zone": "attack",        "x": 825,  "y": 256},
+        {"side": 0, "zone": "attack",        "x": 1020, "y": 320},
+        {"side": 1, "zone": "behind_statue", "x": 2935, "y": 268},
+        {"side": 1, "zone": "border",        "x": 2575, "y": 318},
+        {"side": 1, "zone": "attack",        "x": 2375, "y": 256},
+        {"side": 1, "zone": "attack",        "x": 2180, "y": 320},
+    ]
+
+    base_template = {
         "schema": "stickman-war.map-template.v4",
+        "map_id": "03_frost",
         "template_id": "frost_night_hd_7zone_3200",
         "note": "HD Hi-Bit 1280x720 (6400x720 render / 3200x360 logical = 5 viewports) 7-zone Frost Night map with 960px logical Central Clash Zone and 1:1 HD side-view props.",
         "viewport": [640, 360],
@@ -360,21 +382,37 @@ def main() -> None:
             {"id": "trees", "file": "layer_trees_4800.png", "size": [4800, 240], "parallax": 0.52, "y": 100},
             {"id": "ground", "file": "layer_ground_6400.png", "size": [6400, 720], "parallax": 1.0, "y": 0},
         ],
-        "mine_slots_offline": [
-            {"side": 0, "zone": "behind_statue", "x": 265,  "y": 268},
-            {"side": 0, "zone": "border",        "x": 625,  "y": 318},
-            {"side": 0, "zone": "attack",        "x": 825,  "y": 256},
-            {"side": 0, "zone": "attack",        "x": 1020, "y": 320},
-            {"side": 1, "zone": "safe",          "x": 3138, "y": 262},
-            {"side": 1, "zone": "border",        "x": 2575, "y": 318},
-            {"side": 1, "zone": "attack",        "x": 2375, "y": 256},
-            {"side": 1, "zone": "attack",        "x": 2180, "y": 320},
-        ],
     }
-    (OUT_DIR / "map_template_frost.json").write_text(
-        json.dumps(template, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+
+    offline_doc = {
+        **base_template,
+        "mode": "offline",
+        "symmetric": False,
+        "mine_slots": mine_slots_offline,
+    }
+    online_doc = {
+        **base_template,
+        "mode": "online",
+        "symmetric": True,
+        "pack_exclusivity": True,
+        "mine_slots": mine_slots_online,
+    }
+    combined_doc = {
+        **base_template,
+        "mine_slots_offline": mine_slots_offline,
+        "mine_slots_online": mine_slots_online,
+    }
+
+    (OUT_DIR / "map.offline.json").write_text(
+        json.dumps(offline_doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
-    print(f"Generated HD 6400x720 Hi-Bit Frost map (1280x720 viewport, 1:1 HD side-view props) -> {OUT_DIR}")
+    (OUT_DIR / "map.online.json").write_text(
+        json.dumps(online_doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+    (OUT_DIR / "map_template_frost.json").write_text(
+        json.dumps(combined_doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+    print(f"Generated HD 6400x720 Hi-Bit Frost map + map.offline.json & map.online.json -> {OUT_DIR}")
 
 
 if __name__ == "__main__":

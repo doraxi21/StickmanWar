@@ -5,6 +5,13 @@ import { createSimulation } from '../src/engine/simulation.js';
 import { SPECS, GIANT_H, SWORD_BODY } from '../src/config/units.js';
 import { createPackSelection } from '../src/config/packs.js';
 import { getMapConfig } from '../src/config/maps.js';
+import {
+  getStartingGold,
+  getStatueMaxHp,
+  getUnitCost,
+  getPassiveGoldRate,
+  getMinerGoldRate,
+} from '../src/config/stages.js';
 
 test('melee clash deals continuous damage across multiple swings without frame-lock deadlock', () => {
   const sim = createSimulation({ stage: 3 });
@@ -180,4 +187,86 @@ test('online pack selector enforces exclusive pack choice & online map mines are
   assert.equal(offCfg.activeMines[4].zone, 'safe');
   assert.equal(onCfg.activeMines[4].zone, 'behind_statue');
   assert.equal(onCfg.activeMines[0].x + onCfg.activeMines[4].x, 3200);
+});
+
+test('equal 500 starting gold & enemy statue HP scales +100 per stage (2500..2900)', () => {
+  for (let stg = 1; stg <= 5; stg++) {
+    assert.equal(getStartingGold(0, stg, 'offline'), 500);
+    assert.equal(getStartingGold(1, stg, 'offline'), 500);
+    assert.equal(getStatueMaxHp(0, stg, 'offline'), 2500);
+    assert.equal(getStatueMaxHp(1, stg, 'offline'), 2500 + (stg - 1) * 100);
+
+    const sim = createSimulation({ stage: stg, mode: 'offline' });
+    assert.equal(sim.state.gold, 500);
+    assert.equal(sim.state.enemyGold, 500);
+    assert.equal(sim.state.maxHp[0], 2500);
+    assert.equal(sim.state.maxHp[1], 2500 + (stg - 1) * 100);
+  }
+});
+
+test('Bot-only stage pricing gives -20% on focus unit & +5% on other 4 combat units while Player and Miner stay base', () => {
+  const expectedFocus = { 1: ['sword', 100], 2: ['archer', 240], 3: ['sparta', 400], 4: ['mage', 960], 5: ['giant', 1200] };
+  const expectedUp5 = { sword: 130, archer: 315, sparta: 525, mage: 1260, giant: 1575 };
+
+  for (let stg = 1; stg <= 5; stg++) {
+    const [focusUnit, focusCost] = expectedFocus[stg];
+    // Miner is always 150 for both sides
+    assert.equal(getUnitCost('miner', 0, stg, SPECS, 'offline'), 150);
+    assert.equal(getUnitCost('miner', 1, stg, SPECS, 'offline'), 150);
+    for (const u of ['sword', 'archer', 'sparta', 'mage', 'giant']) {
+      // Player ALWAYS keeps original base cost
+      assert.equal(getUnitCost(u, 0, stg, SPECS, 'offline'), SPECS[u].cost);
+      // Bot gets -20% on focus unit, +5% on the other 4 combat units
+      assert.equal(getUnitCost(u, 1, stg, SPECS, 'offline'), u === focusUnit ? focusCost : expectedUp5[u]);
+    }
+  }
+});
+
+test('Bot-only progressive economy buff scales +0/+3/+5/+7/+9 passive & +0/+5/+10/+12/+15 miner while Player stays base', () => {
+  const extraPassive = [0, 0, 3, 5, 7, 9];
+  const extraMiner = [0, 0, 5, 10, 12, 15];
+  for (let stg = 1; stg <= 5; stg++) {
+    assert.equal(getPassiveGoldRate(0, stg, 'offline'), 12);
+    assert.equal(getMinerGoldRate(0, stg, 'offline'), 35);
+    assert.equal(getPassiveGoldRate(1, stg, 'offline'), 12 + extraPassive[stg]);
+    assert.equal(getMinerGoldRate(1, stg, 'offline'), 35 + extraMiner[stg]);
+  }
+});
+
+test('Bot 0-25% HP burst grants +30 gold/s for strictly 15s then stops during cooldown', () => {
+  const sim = createSimulation({ stage: 1, mode: 'offline' }); // Stage 1: passive=12, no extra passive
+  sim.state.units.length = 0; // No miners or combat training distractions
+  sim.state.hp[1] = 400; // < 25% of 2500 -> Phase 4
+  sim.state.enemyGold = 0;
+  sim.state.botTrainTimer = 999;
+  sim.state.botSpellTimer = 999;
+  sim.state.botDecisionTimer = 999;
+
+  // Step 15.5 seconds at 1/10s (155 steps) -> burst triggers on step 1, runs for exact 15.0s (+450 gold) + passive 12*15.5 (186)
+  for (let i = 0; i < 155; i++) sim.step(0.1);
+  assert.equal(sim.state.botPhase, 4);
+  assert.equal(sim.state.botGoldBurstTimer, 0);
+  const goldAt15_5 = sim.state.enemyGold;
+  assert.ok(Math.abs(goldAt15_5 - (12 * 15.5 + 30 * 15.0)) < 1.0, `Expected ~636 gold after 15s burst, got ${goldAt15_5.toFixed(2)}`);
+
+  // Step 5 more seconds (still inside 45s cooldown) -> ONLY passive 12/s (+60 gold), NO burst!
+  for (let i = 0; i < 50; i++) sim.step(0.1);
+  const delta = sim.state.enemyGold - goldAt15_5;
+  assert.ok(Math.abs(delta - 60) < 0.5, `Expected strictly passive +60 gold during cooldown, got ${delta.toFixed(2)}`);
+});
+
+test('Online mode keeps Statue HP, unit costs, economy rates, and mines 100% symmetric', () => {
+  const sim = createSimulation({ stage: 5, mode: 'online' });
+  assert.equal(sim.state.maxHp[0], 2500);
+  assert.equal(sim.state.maxHp[1], 2500);
+  assert.equal(sim.state.gold, 500);
+  assert.equal(sim.state.enemyGold, 500);
+  assert.equal(getPassiveGoldRate(0, 5, 'online'), 12);
+  assert.equal(getPassiveGoldRate(1, 5, 'online'), 12);
+  assert.equal(getMinerGoldRate(0, 5, 'online'), 35);
+  assert.equal(getMinerGoldRate(1, 5, 'online'), 35);
+  for (const u of ['miner', 'sword', 'archer', 'sparta', 'mage', 'giant']) {
+    assert.equal(getUnitCost(u, 0, 5, SPECS, 'online'), SPECS[u].cost);
+    assert.equal(getUnitCost(u, 1, 5, SPECS, 'online'), SPECS[u].cost);
+  }
 });

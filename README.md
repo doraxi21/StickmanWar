@@ -1,24 +1,35 @@
-# Stickfront — frontend gameplay demo
+# Stickfront — HD Hi-Bit 1v1 Tactical Game
 
-Demo 1v1 cục bộ bằng HTML/CSS, Canvas 2D và JavaScript thuần, với lõi luật chơi TypeScript. Đây là mô phỏng để đánh giá vòng lặp gameplay, chưa phải multiplayer.
+Phiên bản chính thức chạy trực tiếp trên trình duyệt bằng HTML/CSS, Canvas 2D HD Hi-Bit (`1280×720`, bản đồ toàn cảnh `6400×720` / 7 khu vực logic `3200×360`) và ES Modules thuần (`src/`), hỗ trợ 2 chế độ **Offline Chiến dịch (5 màn)** và **Online Đối xứng**.
 
 ## Chạy thử
 
-Cần Node.js 22 trở lên. Trong thư mục project chạy `npm install` để cài TypeScript, sau đó chạy `npm start`, sau đó mở http://127.0.0.1:4173. Dừng server bằng Ctrl+C.
+Cần Node.js 22 trở lên. Trong thư mục gốc chạy:
 
-- Màn 1 bắt đầu với 500 vàng, 3 thợ, 4 mỏ và 1 kiếm sĩ mỗi bên. Phím 2 tuyển kiếm sĩ. Q thủ, W rút, E công; Space tạm dừng.
-- Chọn từng đơn vị trên bản đồ hoặc bằng các nút có số, rồi chọn lệnh riêng và vị trí. Gửi một thợ cùng hai kiếm sĩ ở gần tới một mỏ địch còn trống. Esc hủy chọn điểm.
-- Khi địch vào vùng nhà, thợ tự rút. Chỉ định lại mỏ để ép đào trong nguy hiểm. Toàn quân Rút hủy ép đào. Tượng có 1.600 máu; ba vạch thưởng ở 75%, 50%, 25%.
-- Thông số kinh tế và nhịp tấn công của bot dùng để chơi thử. Xem [tiến trình](PROGRESS.md), [bàn giao](HANDOFF.md), [đặc tả gameplay](docs/GAMEPLAY.md) và [đặc tả đơn vị](docs/UNITS.md).
+```powershell
+npm start
+```
+
+Mở trình duyệt tại http://127.0.0.1:4173 (dừng server bằng `Ctrl+C`).
+
+- **Bố cục project chính**:
+  - `index.html`, `style.css`, `server.mjs` — entrypoint và static server cục bộ.
+  - `src/config/` — dữ liệu unit, phép, pack (khóa chọn độc quyền Online), bản đồ Offline/Online, và cân bằng 5 màn.
+  - `src/engine/` — lõi mô phỏng độc lập DOM (`simulation.js`), Bot AI (`bot_ai.js`), và bộ vẽ HD Hi-Bit (`renderer.js`).
+  - `src/ui/` — HUD tương tác (`hud.js`).
+  - `assets/` — tài nguyên runtime thống nhất (`units/order`, `units/chaos`, `maps/03_frost`, `props`, `vfx` — không commit media nhị phân, tái tạo bằng `scripts/` + `drafts/image_recipes/`).
+  - `old/` — toàn bộ mã nguồn, animation, assets, drafts và test cũ được lưu trữ an toàn để tham khảo.
+- Xem chi tiết chỉ số, cân bằng Bot theo màn và cơ chế chiến đấu tại [đặc tả gameplay](docs/GAMEPLAY.md), [đặc tả đơn vị](docs/UNITS.md) và [tiến trình](PROGRESS.md).
 
 ## Kiểm tra
 
 ```powershell
-npm test
 npm run check
+npm test
+.\.venv\Scripts\python.exe -m unittest discover -s tests -p "test_*.py" -v
 ./tests/Validate-ProjectRules.ps1
 ./tests/Validate-Skills.ps1
 git diff --check
 ```
 
-Các test Node kiểm tra lõi dùng chung và luật Màn 1 (kinh tế, tuyển quân, lệnh toàn quân/nhóm, hộ tống, tự rút, chiến đấu, kết thúc trận, pause/reset và dữ liệu thời gian không hợp lệ). Khi kiểm thử giao diện trên trình duyệt, đối chiếu theo [checklist trình duyệt](tests/Browser-Checklist.md). Hai validator PowerShell kiểm tra quy tắc project và cài đặt skill trên máy hiện tại, không thay thế kiểm thử game trong trình duyệt.
+Các bộ test kiểm tra đầy đủ lõi chiến đấu/kinh tế/cân bằng Bot 5 màn (`tests/simulation.test.mjs`), cấu trúc tài nguyên & dual map Offline/Online (`tests/test_main_assets.py`), hợp đồng UI (`tests/test_ui_contract.py`) và recipe sinh ảnh (`tests/test_image_recipes.py`). Khi kiểm thử trên trình duyệt, đối chiếu thêm theo [checklist trình duyệt](tests/Browser-Checklist.md).

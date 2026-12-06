@@ -13,9 +13,9 @@ an toàn____|-----thủ------|>>>>>công>>>>>|...........giao tranh (960px).....
 - **Khu An toàn (gọn 1/2 chiều rộng hiển thị)**: Địch không thể vượt qua chông gỗ để vào. Cung thủ & Pháp sư đứng sát phía sau chông gỗ có thể bắn ra ngoài; lính cận chiến & thợ rút sâu hơn về phía sau rìa camera (vẫn tồn tại sẵn trong scene để chuyển cờ là lao ra ngay không bị trễ tải).
 - **Khu Phòng thủ (`520px`/phe)**: Tượng mỗi bên đặt chính giữa. Khi Thủ (`Q`), mốc phòng thủ tối đa được neo cố định theo **tọa độ Mỏ vàng xa nhất đã có thợ gán + `1` thân Kiếm sĩ (`32px`)** (không bị giật kéo theo khi thợ di chuyển/rút lui). Thợ mỏ khởi đầu xuất phát từ sâu trong **Khu An Toàn** rồi chạy ra mỏ.
 - **Khu Giao tranh chính (`960px` = 1.5 màn hình ở giữa)**: Vùng đụng độ trung tuyến rộng rãi và là nơi **Thính tiếp tế** (dù thả góc Side-View 2D) rơi xuống.
-- **Mỏ vàng (4 mỏ/phe, 1 thợ khởi đầu, tối đa 4 thợ)**:
-  - **Chế độ Offline**: Phe Người chơi đặt mỏ #1 **ngay sau tượng trong khu Phòng thủ**, mỏ #2 ở ranh Phòng thủ–Tấn công, 2 mỏ ở khu Tấn công. Phe Bot giữ mỏ #1 nằm trong **khu An toàn** để tăng độ thử thách.
-  - **Chế độ Online**: Cả 2 bên bố trí mỏ đối xứng hoàn toàn như nhau.
+- **Mỏ vàng (4 mỏ/phe, 1 thợ khởi đầu, tối đa 4 thợ — 2 file bản đồ tách biệt `map.offline.json` & `map.online.json`)**:
+  - **Chế độ Offline (`assets/maps/03_frost/map.offline.json`)**: Phe Người chơi đặt mỏ #1 **ngay sau tượng trong khu Phòng thủ**, mỏ #2 ở ranh Phòng thủ–Tấn công, 2 mỏ ở khu Tấn công. Phe Bot giữ mỏ #1 nằm trong **khu An toàn** để tăng độ thử thách.
+  - **Chế độ Online (`assets/maps/03_frost/map.online.json`)**: Cả 2 bên bố trí mỏ **đối xứng gương 100%**, chỉ số/giá/kinh tế ngang nhau và khóa chọn Pack độc quyền (phe này chọn Pack nào thì phe kia không chọn trùng được).
 
 ## Cân bằng chỉ số, Trần quân số (`24 unit`, không tính Thợ mỏ) & Tầm bắn theo chuẩn chiều cao Giant
 
@@ -30,7 +30,13 @@ Lấy chiều cao Khổng lồ (`GIANT_H = 96px` tọa độ logic) làm thướ
 | Pháp sư (`mage`) | 1200 | 150 | `45` (đơn) / `65` (AOE) | **4 unit** | Tối đa **`2.5 × Giant`** (`240px`) | 50 |
 | Khổng lồ (`giant`) | 1500 | 1050 | `42` (đập AOE) / `30` (dậm) | **4 unit** | Cận | 75 |
 
-- **Thu nhập nền**: `+12◆/s` + `+35◆/s` mỗi thợ đang đào. Tượng mỗi bên `2500 HP` (mốc `75% / 50% / 25%`).
+- **Kinh tế khởi điểm công bằng & Tăng tiến độ khó riêng cho Bot (Màn 1 → 5, chỉ áp dụng ở Offline)**:
+  - **Vàng khởi đầu ngang nhau**: Cả Người chơi và Bot đều bắt đầu bằng **`500◆`** ở mọi màn (bỏ hoàn toàn thưởng vàng khởi đầu cũ của Bot).
+  - **Máu Tượng**: Tượng Người chơi cố định **`2500 HP`**; Tượng Bot tăng **`+100 HP` mỗi màn** (`2500 / 2600 / 2700 / 2800 / 2900 HP`, mốc `75% / 50% / 25%`).
+  - **Giá unit riêng cho Bot theo màn (Mức A — Người chơi & Thợ mỏ luôn giữ 100% giá gốc)**: Unit chủ lực của màn giảm **`-20%`** (Màn 1 Kiếm `100◆`, Màn 2 Cung `240◆`, Màn 3 Giáo `400◆`, Màn 4 Pháp sư `960◆`, Màn 5 Khổng lồ `1200◆`); 4 unit chiến đấu còn lại tăng **`+5%`** (`Kiếm 130`, `Cung 315`, `Giáo 525`, `Pháp sư 1260`, `Khổng lồ 1575`).
+  - **Thu nhập nền & Thợ đào riêng cho Bot**: Người chơi luôn giữ **`+12◆/s`** nền và **`+35◆/s`** mỗi thợ để tự do sáng tạo; Bot được cộng thêm theo màn:
+    - Vàng nền Bot: **`+0 / +3 / +5 / +7 / +9 ◆/s`** (tổng `12 / 15 / 17 / 19 / 21 ◆/s`).
+    - Vàng thợ đào Bot: **`+0 / +5 / +10 / +12 / +15 ◆/s`** mỗi thợ (tổng `35 / 40 / 45 / 47 / 50 ◆/s`).
 - **Mũi tên vật lý của Cung thủ**: Mảnh, tốc độ bay nhanh, giới hạn cứng tầm tối đa **`3 × Giant` (`288px`)** (không tự động bắn xuyên bản đồ). Mũi tên trượt găm đất sẽ tự xóa sau **`1 giây`**.
 
 ## Chỉ huy toàn quân & Chọn riêng (`[C]`)
@@ -45,11 +51,11 @@ Lấy chiều cao Khổng lồ (`GIANT_H = 96px` tọa độ logic) làm thướ
 - **Luật rút ở ngưỡng `0–50%` HP Tượng Bot**: Nếu tổng `unit` Bot `<= 12` **và** vàng `< 1500` thì Bot chủ động chuyển **`Rút`** về tái củng cố; nếu vàng `>= 1500` thì tiếp tục ra quân nhanh theo màn và đánh tiếp.
 - **Ngoại lệ độc lập cho Thính**: Khi có Thính, hệ thống vẫn chọn **1 lính đủ điều kiện gần nhất mỗi phe** (bất kể đang ở nửa sân nào); lính được chọn đi nhặt/mang Thính **không bị trói bởi luật cam kết chiến tuyến** để tự do lấy và mang Thính về Tượng.
 
-- **Buff theo 4 mốc %HP tượng Bot (tách biệt theo mốc hiện tại, KHÔNG cộng dồn)**:
+- **Buff theo 4 mốc %HP tượng Bot (tách biệt theo mốc hiện tại, KHÔNG cộng dồn, giới hạn thời lượng `15s`)**:
   1. `75%–100% HP`: Không buff thêm gì; ưu tiên Thủ, cử `2–5` quân thám thính.
-  2. `50%–75% HP`: Được buff tiếp tế vàng khẩn khi bị tấn công (cooldown **`45s`**).
-  3. `25%–50% HP`: Cộng thêm **`+15◆/s`** + tung miễn phí **1 phép ngẫu nhiên** khi bị tấn công (cooldown **`40s`**).
-  4. `0%–25% HP`: Cộng thêm **`+30◆/s`** + tung miễn phí **2 phép ngẫu nhiên** khi bị tấn công (cooldown **`40s`**).
+  2. `50%–75% HP`: Nhận `+350◆` tiếp tế vàng khẩn khi bị tấn công (cooldown **`45s`**).
+  3. `25%–50% HP`: Kích hoạt **`+15◆/s` trong `15s`** (cooldown **`45s`**) + tung miễn phí **1 phép ngẫu nhiên** khi bị tấn công (cooldown **`40s`**).
+  4. `0%–25% HP`: Kích hoạt **`+30◆/s` trong `15s`** (cooldown **`45s`**) + tung miễn phí **2 phép ngẫu nhiên** khi bị tấn công (cooldown **`40s`**).
 - **Phép Bot tự mua bằng dòng tiền thật (tách riêng với buff mốc HP)**: Bot luôn ưu tiên mua Thợ → Lính trước khi trích vàng dư mua phép; chọn phép theo xác suất trọng số:
   - Khi **Thủ** (đủ sức mạnh & địch tràn đông, KHÔNG dùng Khiên cho nhóm thủ rảnh): địch ở xa → ưu tiên **Băng Gai**; ở giữa → ưu tiên **Sét**; sát tượng → ưu tiên **Vụ Nổ Nấm**.
   - Khi **Công**: giao tranh căng ở giữa → ưu tiên **Khiên** (chỉ bật khi hàm `isInActiveCombat` xác nhận đang đánh nhau) > **Vụ Nổ Nấm** > **Sét** > **Băng Gai**; khi áp sát khu thủ người chơi và chết nhiều → ưu tiên **Khiên** bảo vệ + **Sét/Băng** chặn đường rút về khu An toàn.
@@ -66,6 +72,6 @@ Lấy chiều cao Khổng lồ (`GIANT_H = 96px` tọa độ logic) làm thướ
 
 - **Sự kiện Thính mỗi `30s`**: Hòm gỗ dù thả góc Side-View rơi ở khu Giao tranh chính (`+1000◆` hoặc `+2` phép); khi mang về Tượng sẽ bung hiệu ứng mở rương `pickups/chest-open`. Chỉ các unit **`Kiếm sĩ`, `Giáo khiên`, `Cung thủ`** được nhặt, và hệ thống chỉ chọn **duy nhất 1 lính đủ điều kiện gần thính nhất** chạy ra lấy; toàn bộ quân còn lại tiếp tục chiến đấu và bọc lót.
 
-## Phe Địch độc lập (`v3/enemy/`)
+## Phe Địch độc lập (`assets/units/chaos/` & `scripts/units/chaos/`)
 
-Toàn bộ 6 unit phe Địch (Chaos / Blood-Iron: mũ sừng sắt, khiên bát giác răng nanh, kiếm răng cưa, mũ phù thủy sừng, chùy gai titan) và tượng đá hắc diện thạch đội vương miện đều được dựng mới độc lập trong `animation/test/v3/enemy/`, không dùng lớp phủ hay nhuộm đè lên phe Người chơi.
+Toàn bộ 6 unit phe Địch (Chaos / Blood-Iron: mũ sừng sắt, khiên bát giác răng nanh, kiếm răng cưa, mũ phù thủy sừng, chùy gai titan) và tượng đá hắc diện thạch đội vương miện đều được dựng mới độc lập (`assets/units/chaos/` & `assets/props/statues/statue_chaos.png`), tách hoàn toàn khỏi phe Order (`assets/units/order/`). Mã và tài nguyên prototype cũ đã được lưu trữ an toàn trong thư mục `old/`.

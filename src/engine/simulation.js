@@ -49,8 +49,8 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
     currentMapId = nextMapId || stg.mapId || '03_frost';
     const mapCfg = getMapConfig(currentMapId, currentMode);
     const flexPick = stg.flex[Math.floor(Math.random() * stg.flex.length)];
-    const maxHp0 = getStatueMaxHp(0, currentStage);
-    const maxHp1 = getStatueMaxHp(1, currentStage);
+    const maxHp0 = getStatueMaxHp(0, currentStage, currentMode);
+    const maxHp1 = getStatueMaxHp(1, currentStage, currentMode);
 
     state = {
       stage: currentStage,
@@ -63,8 +63,8 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
       paused: false,
       winner: null,
       shake: 0,
-      gold: getStartingGold(0, currentStage),
-      enemyGold: getStartingGold(1, currentStage),
+      gold: getStartingGold(0, currentStage, currentMode),
+      enemyGold: getStartingGold(1, currentStage, currentMode),
       hp: [maxHp0, maxHp1],
       maxHp: [maxHp0, maxHp1],
       statueShieldHp: [0, 0],
@@ -75,7 +75,7 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
       order: 'defend',
       enemyOrder: 'defend',
       botPhase: 1,
-      botBurstMode: stg.botBurstMode || 'legacy',
+      botBurstMode: stg.botBurstMode || 'timed',
       botTierGoldCd: 0,
       botGoldBurstTimer: 0,
       botGoldBurstRate: 0,
@@ -178,7 +178,7 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
       if (side === 0 && !free) setToast(`Không đủ giới hạn unit (${getPopUsed(0)}/${MAX_POP} unit, cần +${spec.pop})!`, '#e99981', 2.0);
       return false;
     }
-    const cost = getUnitCost(type, side, state.stage, SPECS);
+    const cost = getUnitCost(type, side, state.stage, SPECS, state.mode);
     if (!free) {
       if (side === 0) {
         if (state.gold < cost) return false;
@@ -674,9 +674,9 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
       if (sf.y > VIEW_H) { sf.y -= VIEW_H; sf.x = (sf.x + 97) % VIEW_W; }
     }
 
-    // Passive economy (Player stays base rate; Bot scales cleanly per stage!)
-    state.gold += getPassiveGoldRate(0, state.stage) * dt;
-    state.enemyGold += getPassiveGoldRate(1, state.stage) * dt;
+    // Passive economy (Player stays base rate; Offline Bot scales cleanly per stage; Online stays symmetric!)
+    state.gold += getPassiveGoldRate(0, state.stage, state.mode) * dt;
+    state.enemyGold += getPassiveGoldRate(1, state.stage, state.mode) * dt;
 
     // 30s Supply Drop ("Thính") lifecycle
     if (!state.crate) {
@@ -734,7 +734,7 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
       if (z.life <= 0) state.iceZones.splice(i, 1);
     }
 
-    stepBotAI(api, dt);
+    if (state.mode !== 'online') stepBotAI(api, dt);
 
     // Closest eligible Crate Collector per side (exempt from committedAcross & Bot retreat!)
     const crateRunner = [null, null];
@@ -886,7 +886,7 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
         } else if (!mustRetreat) {
           u.facing = u.side === 0 ? 1 : -1;
           setAction(u, 'mine');
-          const mineRate = getMinerGoldRate(u.side, state.stage);
+          const mineRate = getMinerGoldRate(u.side, state.stage, state.mode);
           if (u.side === 0) state.gold += mineRate * dt;
           else state.enemyGold += mineRate * dt;
         } else {

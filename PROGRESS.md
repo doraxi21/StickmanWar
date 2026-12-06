@@ -4,8 +4,8 @@
 
 | Mốc | Trạng thái | Bằng chứng hoặc tiêu chí hoàn thành |
 |---|---|---|
-| 1. Lõi TypeScript & Demo Offline Màn 1 | Hoàn thành | Đã chuyển lõi mô phỏng sang `packages/game/game.ts` và `packages/game/level1.ts`, bỏ wrapper demo cũ `src/game.mjs`. Bộ test Node và `npm run check` vượt qua; vòng chơi Màn 1 trên trình duyệt đã kiểm tra tuyển quân, chọn đơn vị/nhóm, công/rút và chơi lại. |
-| 2. Online 1v1 cùng máy | Chưa bắt đầu | Hai tab vào cùng phòng và thấy cùng kết quả. |
-| 3. Online qua Internet | Chưa bắt đầu | Hai máy hoàn thành trận và kết nối lại đúng phòng. |
+| 1. Nâng cấp `v3` HD Hi-Bit lên Project Chính & Lưu trữ `old/` | Hoàn thành | Tách ES Modules chuẩn tại `src/` (`config/`, `engine/`, `ui/`), gộp toàn bộ tài nguyên runtime sạch vào `assets/`, chuyển mã/animation/drafts/tests cũ sang `old/`. Chạy trực tiếp `npm start` tại `http://127.0.0.1:4173`. |
+| 2. Cân bằng Chiến dịch 5 Màn & Dual Map Offline/Online (Map 3) | Hoàn thành | Vàng khởi đầu ngang nhau `500◆`; Tượng Bot `+100 HP`/màn (`2500..2900`); giá unit riêng cho Bot (`-20%` unit chủ lực màn, `+5%` 4 unit còn lại; Người chơi giữ nguyên gốc); thu nhập Bot tăng dần (`+0/+3/+5/+7/+9` nền, `+0/+5/+10/+12/+15` thợ); buff mốc HP giới hạn `15s`; sinh đủ `map.offline.json` & `map.online.json` + khóa chọn Pack độc quyền Online. |
+| 3. Mở rộng Map 1, 2, 4, 5 & Chế độ Online/Event | Đang chờ bàn luận | Xây dựng 4 bản đồ chiến dịch còn lại, hệ thống Pack quân, Sự kiện trận đấu và nâng cấp UI/UX. |
 
-**Trọng tâm hiện tại — Offline Màn 1 (Kiếm sĩ):** Đã có bản chơi thử cục bộ với 3 thợ và 4 mỏ mỗi phe, lệnh tổng/nhóm, hộ tống mỏ địch, thưởng tượng (75% / 50% / 25%) và AI gom quân công/rút. Bước tiếp theo: chơi thử cân bằng Màn 1 trước khi triển khai Màn 2 (Cung thủ). Hai mốc Online thực hiện sau nhánh Offline.
+**Trọng tâm hiện tại:** Project chính HD Hi-Bit (`1280×720`) với đầy đủ 6 unit × 2 phe độc lập (Order vs Chaos), 5 phép hỗ trợ, Thính `30s`, cân bằng Bot 5 màn và dual map Offline/Online cho Map 3 Đêm Băng đã vượt qua toàn bộ test tự động. Bước tiếp theo sẽ bàn chi tiết thiết kế Map 1, 2, 4, 5, Pack unit Online, Event và UI/UX.

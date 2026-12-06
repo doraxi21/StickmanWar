@@ -57,6 +57,10 @@ export const MAPS = {
       trees: './assets/maps/03_frost/layer_trees_4800.png',
       ground: './assets/maps/03_frost/layer_ground_6400.png',
     },
+    templates: {
+      offline: './assets/maps/03_frost/map.offline.json',
+      online: './assets/maps/03_frost/map.online.json',
+    },
     mines: {
       offline: OFFLINE_MINES,
       online: ONLINE_MINES,
