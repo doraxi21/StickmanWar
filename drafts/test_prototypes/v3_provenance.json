@@ -1,8 +1,8 @@
 {
-  "schema": "stickman-war.v3-prototypes.v3",
+  "schema": "stickman-war.v3-prototypes.v4",
   "route": "procedural-hibit-pipeline + approved-assets + pixelfx",
   "credit": 0,
-  "ui_locked": "frost_slate (Tiny5 / VT323, top-left 6 units + spell, top-right economy+orders, bottom-center 3x radar)",
+  "ui_locked": "frost_slate (Tiny5 / VT323, top-left 6 units + 4 stockpilable spells, top-right economy+orders+micro, bottom-center 7-zone radar)",
   "map": {
     "id": "map_frost_wide",
     "script": "drafts/test_prototypes/generate_v3_frost_map_wide.py",
@@ -10,7 +10,7 @@
     "template": "animation/test/v3/map_frost_wide/map_template_frost.json",
     "world_size": [1920, 360],
     "viewport": [640, 360],
-    "note": "2x wider (3 full screens) Frost Night panoramic standard layout for future maps"
+    "note": "7-zone Frost Night panoramic map with unique non-repeating landmarks and zero flags/dashed lines"
   },
   "props_reused_by_request": [
     "assets/ổn/gold_mine_2x/gold_mine_2x_base.png",
@@ -21,9 +21,25 @@
       "script": "drafts/test_prototypes/v3_units/gen_statue.py",
       "output": "animation/test/v3/props/statue_default.png",
       "canvas": [144, 156],
-      "anchor": [68, 148],
-      "note": "Classic carved granite base statue on boulder pointing horizontally forward"
+      "anchor": [68, 148]
+    },
+    "statue_enemy": {
+      "script": "drafts/test_prototypes/v3_enemy/gen_enemy_faction.py",
+      "output": "animation/test/v3/enemy/props/statue_enemy.png",
+      "canvas": [144, 156],
+      "anchor": [68, 148]
+    },
+    "barricade_stakes": {
+      "script": "drafts/test_prototypes/v3_units/gen_v3_vfx_and_props.py",
+      "output": "animation/test/v3/props/barricade_stakes.png",
+      "canvas": [112, 96]
     }
+  },
+  "vfx_custom_v3": {
+    "script": "drafts/test_prototypes/v3_units/gen_v3_vfx_and_props.py",
+    "mushroom_explosion": "animation/test/v3/vfx/mushroom_explosion/sheet.png",
+    "ice_spikes": "animation/test/v3/vfx/ice_spikes/sheet.png",
+    "lightning_strike": "animation/test/v3/vfx/lightning_strike/sheet.png"
   },
   "shared_rig_helper": "drafts/test_prototypes/v3_units/rig_math.py",
   "units": {
@@ -34,7 +50,6 @@
       "palette": "animation/test/v3/miner/palette.json",
       "canvas": [192, 160],
       "anchor": [84, 142],
-      "motion_reference": "assets/ổn/black/miner (user-requested action roster)",
       "actions": ["idle", "walk", "mine", "die"]
     },
     "sword": {
@@ -44,7 +59,6 @@
       "palette": "animation/test/v3/sword/palette.json",
       "canvas": [192, 160],
       "anchor": [84, 142],
-      "motion_reference": "assets/ổn/black/sword (user-requested run rhythm & 6-action roster)",
       "actions": ["idle", "run", "attack", "block", "leap_attack", "die"]
     },
     "archer": {
@@ -54,7 +68,6 @@
       "palette": "animation/test/v3/archer/palette.json",
       "canvas": [192, 160],
       "anchor": [84, 142],
-      "motion_reference": "assets/ổn/black/archer (user-requested action roster)",
       "actions": ["idle", "run", "attack", "die"],
       "items": ["animation/test/v3/archer/items/arrow.png"]
     },
@@ -65,7 +78,6 @@
       "palette": "animation/test/v3/sparta/palette.json",
       "canvas": [192, 160],
       "anchor": [84, 142],
-      "motion_reference": "assets/ổn/black/sparta (10-action roster) + Stick War Spearton reference",
       "actions": ["idle", "run", "block", "jab", "throw", "draw_sword", "slash_down", "slash_jab", "draw_spear", "die"],
       "items": ["animation/test/v3/sparta/items/spear.png"]
     },
@@ -76,7 +88,6 @@
       "palette": "animation/test/v3/mage/palette.json",
       "canvas": [192, 160],
       "anchor": [84, 142],
-      "motion_reference": "assets/ổn/black/mage (user-requested 6-action roster)",
       "actions": ["idle", "walk", "fly", "cast_single", "cast_aoe", "die"]
     },
     "giant": {
@@ -86,9 +97,14 @@
       "palette": "animation/test/v3/giant/palette.json",
       "canvas": [288, 240],
       "anchor": [114, 214],
-      "motion_reference": "assets/ổn/black/giant (user-requested action roster)",
       "actions": ["idle", "walk", "smash", "stomp", "die"]
     }
+  },
+  "enemy_faction": {
+    "script": "drafts/test_prototypes/v3_enemy/gen_enemy_faction.py",
+    "output_dir": "animation/test/v3/enemy",
+    "units": ["miner", "sword", "archer", "sparta", "mage", "giant"],
+    "statue": "animation/test/v3/enemy/props/statue_enemy.png"
   },
   "interactive_pages": [
     "animation/test/v3/index.html",

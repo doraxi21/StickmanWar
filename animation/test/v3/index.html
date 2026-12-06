@@ -160,23 +160,23 @@
       <div class="sep"></div>
 
       <!-- 4 Directional Purchasable & Stockpilable Support Spells (+ top-right to buy, count bottom-right) -->
-      <div class="spell-slot" data-spell="shield" title="Tạo Khiên [Z]: +120 Giáp vùng (Bấm [+] để mua, bấm ô để ngắm tung)">
-        <button class="s-buy" data-buy-spell="shield" title="Mua Tạo Khiên (250◆)">+</button>
-        <span class="s-ic">🛡</span><span class="s-cost">250</span>
+      <div class="spell-slot" data-spell="shield" title="Tạo Khiên [Z]: +120 Giáp thanh xanh trên máu (30s)">
+        <button class="s-buy" data-buy-spell="shield" title="Mua Tạo Khiên (275◆)">+</button>
+        <span class="s-ic">🛡</span><span class="s-cost">275</span>
         <span class="s-cnt" id="sp-shield">0</span>
       </div>
-      <div class="spell-slot" data-spell="slow" title="Làm Chậm [X]: Giảm 50% tốc địch 5s">
-        <button class="s-buy" data-buy-spell="slow" title="Mua Làm Chậm (200◆)">+</button>
-        <span class="s-ic">❄</span><span class="s-cost">200</span>
+      <div class="spell-slot" data-spell="slow" title="Băng Gai [X]: Làm chậm 50% + sát thương gai băng (5s)">
+        <button class="s-buy" data-buy-spell="slow" title="Mua Băng Gai (225◆)">+</button>
+        <span class="s-ic">❄</span><span class="s-cost">225</span>
         <span class="s-cnt" id="sp-slow">0</span>
       </div>
-      <div class="spell-slot" data-spell="lightning" title="Sét Đánh [V]: 95 sát thương + choáng">
+      <div class="spell-slot" data-spell="lightning" title="Sét Đánh [V]: Tia sét từ trời giáng 95 sát thương + choáng">
         <button class="s-buy" data-buy-spell="lightning" title="Mua Sét Đánh (350◆)">+</button>
         <span class="s-ic">⚡</span><span class="s-cost">350</span>
         <span class="s-cnt" id="sp-lightning">0</span>
       </div>
-      <div class="spell-slot" data-spell="explosion" title="Vụ Nổ [B]: 125 sát thương diện rộng">
-        <button class="s-buy" data-buy-spell="explosion" title="Mua Vụ Nổ (500◆)">+</button>
+      <div class="spell-slot" data-spell="explosion" title="Vụ Nổ Nấm [B]: Nổ mây nấm 130 sát thương diện rộng">
+        <button class="s-buy" data-buy-spell="explosion" title="Mua Vụ Nổ Nấm (500◆)">+</button>
         <span class="s-ic">💥</span><span class="s-cost">500</span>
         <span class="s-cnt" id="sp-explosion">0</span>
       </div>
@@ -192,7 +192,7 @@
   <div class="top-right">
     <div class="px-panel stat-row">
       <span style="color:var(--gold)">◆ <b id="gold">500</b></span>
-      <span>QUÂN <b id="pop">1/40</b></span>
+      <span>QUÂN <b id="pop">1/24</b></span>
       <span id="clock">00:00</span>
     </div>
     <div class="px-panel ord-cluster">
@@ -246,7 +246,7 @@ const bf = window.createV3Battlefield({
   minimapCanvas: document.getElementById('minimap'),
   onHudUpdate(h) {
     document.getElementById('gold').textContent = h.gold;
-    document.getElementById('pop').textContent = `${h.pop}/40`;
+    document.getElementById('pop').textContent = `${h.pop}/${h.maxPop}`;
     document.getElementById('minerCap').textContent = `${h.miners}/${h.maxMiners}`;
     const m = String(Math.floor(h.time / 60)).padStart(2, '0');
     const s = String(Math.floor(h.time % 60)).padStart(2, '0');
@@ -255,7 +255,7 @@ const bf = window.createV3Battlefield({
     document.getElementById('stageTag').textContent = h.stageTitle;
     document.getElementById('pPow').textContent = h.playerPower;
     document.getElementById('bPow').textContent = h.botPower;
-    document.getElementById('botPhase').textContent = h.botComeback ? `P${h.botPhase}⚡` : `P${h.botPhase}`;
+    document.getElementById('botPhase').textContent = `P${h.botPhase}`;
     document.getElementById('crateTag').textContent = h.crateActive ? '📦 THÍNH ĐANG RƠI!' : `THÍNH: ${h.crateTimer}s`;
 
     document.querySelectorAll('[data-ord]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ord === h.order)));

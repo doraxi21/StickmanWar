@@ -1,0 +1,174 @@
+{
+  "unit": "sparta",
+  "version": "v3_hibit",
+  "canvas": [
+    192,
+    160
+  ],
+  "palette": "palette.json",
+  "items": {
+    "spear": "items/spear.png"
+  },
+  "actions": [
+    {
+      "action": "idle",
+      "frames": 6,
+      "fps": 10,
+      "loop": true,
+      "frameSize": [
+        192,
+        160
+      ],
+      "anchor": [
+        84,
+        142
+      ],
+      "sheet": "idle/idle_sheet_1x.png",
+      "gif": "idle/idle_2x.gif"
+    },
+    {
+      "action": "run",
+      "frames": 8,
+      "fps": 14,
+      "loop": true,
+      "frameSize": [
+        192,
+        160
+      ],
+      "anchor": [
+        84,
+        142
+      ],
+      "sheet": "run/run_sheet_1x.png",
+      "gif": "run/run_2x.gif"
+    },
+    {
+      "action": "block",
+      "frames": 8,
+      "fps": 12,
+      "loop": false,
+      "frameSize": [
+        192,
+        160
+      ],
+      "anchor": [
+        84,
+        142
+      ],
+      "sheet": "block/block_sheet_1x.png",
+      "gif": "block/block_2x.gif"
+    },
+    {
+      "action": "jab",
+      "frames": 6,
+      "fps": 16,
+      "loop": false,
+      "frameSize": [
+        192,
+        160
+      ],
+      "anchor": [
+        84,
+        142
+      ],
+      "sheet": "jab/jab_sheet_1x.png",
+      "gif": "jab/jab_2x.gif"
+    },
+    {
+      "action": "throw",
+      "frames": 8,
+      "fps": 16,
+      "loop": false,
+      "frameSize": [
+        192,
+        160
+      ],
+      "anchor": [
+        84,
+        142
+      ],
+      "sheet": "throw/throw_sheet_1x.png",
+      "gif": "throw/throw_2x.gif"
+    },
+    {
+      "action": "draw_sword",
+      "frames": 8,
+      "fps": 14,
+      "loop": false,
+      "frameSize": [
+        192,
+        160
+      ],
+      "anchor": [
+        84,
+        142
+      ],
+      "sheet": "draw_sword/draw_sword_sheet_1x.png",
+      "gif": "draw_sword/draw_sword_2x.gif"
+    },
+    {
+      "action": "slash_down",
+      "frames": 8,
+      "fps": 18,
+      "loop": false,
+      "frameSize": [
+        192,
+        160
+      ],
+      "anchor": [
+        84,
+        142
+      ],
+      "sheet": "slash_down/slash_down_sheet_1x.png",
+      "gif": "slash_down/slash_down_2x.gif"
+    },
+    {
+      "action": "slash_jab",
+      "frames": 6,
+      "fps": 16,
+      "loop": false,
+      "frameSize": [
+        192,
+        160
+      ],
+      "anchor": [
+        84,
+        142
+      ],
+      "sheet": "slash_jab/slash_jab_sheet_1x.png",
+      "gif": "slash_jab/slash_jab_2x.gif"
+    },
+    {
+      "action": "draw_spear",
+      "frames": 8,
+      "fps": 14,
+      "loop": false,
+      "frameSize": [
+        192,
+        160
+      ],
+      "anchor": [
+        84,
+        142
+      ],
+      "sheet": "draw_spear/draw_spear_sheet_1x.png",
+      "gif": "draw_spear/draw_spear_2x.gif"
+    },
+    {
+      "action": "die",
+      "frames": 8,
+      "fps": 12,
+      "loop": false,
+      "frameSize": [
+        192,
+        160
+      ],
+      "anchor": [
+        84,
+        142
+      ],
+      "sheet": "die/die_sheet_1x.png",
+      "gif": "die/die_2x.gif"
+    }
+  ]
+}

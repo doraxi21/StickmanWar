@@ -186,63 +186,88 @@ class AnimationTestPrototypesTest(unittest.TestCase):
         self.assertEqual(list(V3.rglob("finish.json")), [], "v3 should stay clean without per-action finish.json dumps")
         self.assertEqual(list(V3.rglob("review-contact.png")), [], "v3 should stay clean without per-action review-contact.png")
 
-        # Classic carved base statue prop (Hi-Bit binary alpha)
-        statue_p = V3 / "props" / "statue_default.png"
-        self.assertTrue(statue_p.exists(), str(statue_p))
-        with Image.open(statue_p) as st:
-            self.assertEqual(st.size, (144, 156))
-            self.assertTrue(set(st.getchannel("A").get_flattened_data()).issubset({0, 255}))
+        # Classic Player & Chaos Enemy base statues + Wooden Palisade Stakes (Hi-Bit binary alpha)
+        for prop_rel, exp_sz in [
+            ("props/statue_default.png", (144, 156)),
+            ("enemy/props/statue_enemy.png", (144, 156)),
+            ("props/barricade_stakes.png", (112, 96)),
+        ]:
+            pp = V3 / prop_rel
+            self.assertTrue(pp.exists(), str(pp))
+            with Image.open(pp) as im:
+                self.assertEqual(im.size, exp_sz, prop_rel)
+                self.assertTrue(set(im.getchannel("A").get_flattened_data()).issubset({0, 255}), prop_rel)
 
-        # All 6 unified Hi-Bit unit sets (35 animations total, ZERO frame clipping!)
-        total_actions = 0
-        for unit, (cell_size, exp_anchor, exp_actions, exp_items) in expected_units.items():
-            udir = V3 / unit
-            self.assertEqual(v3_prov["units"][unit]["actions"], exp_actions)
-            self.assertTrue((udir / "palette.json").exists(), f"{unit}/palette.json")
-            manifest = json.loads((udir / "manifest.json").read_text(encoding="utf-8"))
-            self.assertEqual(manifest["palette"], "palette.json")
-            self.assertEqual([a["action"] for a in manifest["actions"]], exp_actions)
-            total_actions += len(exp_actions)
-            cw, ch = cell_size
-            for a in manifest["actions"]:
-                self.assertEqual(a["frameSize"], cell_size, f"{unit}/{a['action']}")
-                self.assertEqual(a["anchor"], exp_anchor, f"{unit}/{a['action']} anchor mismatch")
-                self.assertFalse((udir / a["action"] / "frames").exists(), f"{unit}/{a['action']}/frames should be purged")
-                sheet_p = udir / a["sheet"]
-                self.assertTrue(sheet_p.exists(), str(sheet_p))
-                with Image.open(sheet_p) as sh:
-                    self.assertEqual(sh.size, (cw * a["frames"], ch), f"{unit}/{a['action']}")
-                    alpha_vals = set(sh.getchannel("A").get_flattened_data())
-                    self.assertTrue(alpha_vals.issubset({0, 255}), f"{unit}/{a['action']} non-binary alpha")
-                    # Zero-clipping guard: every single frame must sit strictly inside its cell with >=2px margin!
-                    for fi in range(a["frames"]):
-                        bb = sh.crop((fi * cw, 0, (fi + 1) * cw, ch)).getbbox()
-                        self.assertIsNotNone(bb, f"{unit}/{a['action']} f{fi:02d} empty")
-                        x0, y0, x1, y1 = bb
-                        self.assertGreaterEqual(x0, 2, f"{unit}/{a['action']} f{fi:02d} left-clipped")
-                        self.assertGreaterEqual(y0, 2, f"{unit}/{a['action']} f{fi:02d} top-clipped")
-                        self.assertLessEqual(x1, cw - 2, f"{unit}/{a['action']} f{fi:02d} right-clipped")
-                        self.assertLessEqual(y1, ch - 2, f"{unit}/{a['action']} f{fi:02d} bottom-clipped")
-            for item_rel in exp_items:
-                self.assertTrue((udir / item_rel).exists(), f"{unit}/{item_rel}")
-            self.assertTrue((udir / "all_actions_contact.png").exists(), f"{unit}/all_actions_contact.png")
-            self.assertTrue((udir / "preview.html").exists(), f"{unit}/preview.html")
-        self.assertEqual(total_actions, 35)
+        # Custom v3 Spell VFX sheets (Mushroom Explosion, Ice Spikes, Sky Lightning)
+        for vfx_name, exp_frames, fw, fh in [
+            ("mushroom_explosion", 14, 192, 176),
+            ("ice_spikes", 12, 192, 112),
+            ("lightning_strike", 10, 128, 256),
+        ]:
+            vdir = V3 / "vfx" / vfx_name
+            meta = json.loads((vdir / "fx.json").read_text(encoding="utf-8"))
+            self.assertEqual(meta["frames"], exp_frames)
+            with Image.open(vdir / "sheet.png") as vsh:
+                self.assertEqual(vsh.size, (fw * exp_frames, fh))
+                self.assertTrue(set(vsh.getchannel("A").get_flattened_data()).issubset({0, 255}))
+
+        # Verify BOTH Player (v3/) AND dedicated Enemy Faction (v3/enemy/) unit sets (70 animations, ZERO clipping!)
+        for faction_prefix in ("", "enemy"):
+            total_actions = 0
+            base_dir = V3 / faction_prefix if faction_prefix else V3
+            for unit, (cell_size, exp_anchor, exp_actions, exp_items) in expected_units.items():
+                udir = base_dir / unit
+                if not faction_prefix:
+                    self.assertEqual(v3_prov["units"][unit]["actions"], exp_actions)
+                self.assertTrue((udir / "palette.json").exists(), f"{udir}/palette.json")
+                manifest = json.loads((udir / "manifest.json").read_text(encoding="utf-8"))
+                self.assertEqual(manifest["palette"], "palette.json")
+                self.assertEqual([a["action"] for a in manifest["actions"]], exp_actions)
+                total_actions += len(exp_actions)
+                cw, ch = cell_size
+                for a in manifest["actions"]:
+                    self.assertEqual(a["frameSize"], cell_size, f"{udir}/{a['action']}")
+                    self.assertEqual(a["anchor"], exp_anchor, f"{udir}/{a['action']} anchor mismatch")
+                    self.assertFalse((udir / a["action"] / "frames").exists(), f"{udir}/{a['action']}/frames should be purged")
+                    sheet_p = udir / a["sheet"]
+                    self.assertTrue(sheet_p.exists(), str(sheet_p))
+                    with Image.open(sheet_p) as sh:
+                        self.assertEqual(sh.size, (cw * a["frames"], ch), f"{udir}/{a['action']}")
+                        alpha_vals = set(sh.getchannel("A").get_flattened_data())
+                        self.assertTrue(alpha_vals.issubset({0, 255}), f"{udir}/{a['action']} non-binary alpha")
+                        for fi in range(a["frames"]):
+                            bb = sh.crop((fi * cw, 0, (fi + 1) * cw, ch)).getbbox()
+                            self.assertIsNotNone(bb, f"{udir}/{a['action']} f{fi:02d} empty")
+                            x0, y0, x1, y1 = bb
+                            self.assertGreaterEqual(x0, 2, f"{udir}/{a['action']} f{fi:02d} left-clipped")
+                            self.assertGreaterEqual(y0, 2, f"{udir}/{a['action']} f{fi:02d} top-clipped")
+                            self.assertLessEqual(x1, cw - 2, f"{udir}/{a['action']} f{fi:02d} right-clipped")
+                            self.assertLessEqual(y1, ch - 2, f"{udir}/{a['action']} f{fi:02d} bottom-clipped")
+                for item_rel in exp_items:
+                    self.assertTrue((udir / item_rel).exists(), f"{udir}/{item_rel}")
+                self.assertTrue((udir / "all_actions_contact.png").exists(), f"{udir}/all_actions_contact.png")
+                self.assertTrue((udir / "preview.html").exists(), f"{udir}/preview.html")
+            self.assertEqual(total_actions, 35)
 
         # v3 battlefield + gallery HTML + gameplay contract + JS syntax check
         v3_html = (V3 / "index.html").read_text(encoding="utf-8")
         v3_js = (V3 / "v3_battlefield.js").read_text(encoding="utf-8")
         self.assertTrue((V3 / "units_gallery.html").exists())
         self.assertIn("../../../ui/fonts.css", v3_html)
-        # 4 directional stockpilable spells (+ buy button, no global fireball button)
         for sp in ("shield", "slow", "lightning", "explosion"):
             self.assertIn(f'data-buy-spell="{sp}"', v3_html)
             self.assertIn(f'data-spell="{sp}"', v3_html)
         self.assertNotIn('id="fireBtn"', v3_html)
-        # Micro-control sub-bar & 30s supply drop + 3 zones + 4-phase bot AI
         self.assertIn('id="microBar"', v3_html)
         self.assertIn('id="crateTag"', v3_html)
-        for token in ("SAFE_L", "DEF_L", "STATUE_L", "botComebackTimer", "spawnSupplyCrate", "drawBotAccessory"):
+        # Ensure dedicated enemy folder loading (NO runtime makeEnemyTint / drawZoneMarkers hacks!)
+        self.assertNotIn("makeEnemyTint", v3_js)
+        self.assertNotIn("drawZoneMarkers", v3_js)
+        for token in (
+            "SAFE_L", "DEF_L", "ATK_L", "ATK_R", "STATUE_L", "MAX_POP = 24",
+            "launchBallisticArrow", "getDiagonalStagingX", "isInActiveCombat",
+            "botTierFreeSpellCd", "spawnSupplyCrate", "./enemy/",
+        ):
             self.assertIn(token, v3_js)
         res = subprocess.run(["node", "--check", str(V3 / "v3_battlefield.js")], capture_output=True, text=True, check=False)
         self.assertEqual(res.returncode, 0, res.stderr)

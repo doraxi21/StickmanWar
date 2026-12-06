@@ -1,7 +1,7 @@
 {
-  "schema": "stickman-war.map-template.v1",
-  "template_id": "frost_night_standard",
-  "note": "Standard 2D Hi-Bit map composition locked from Frost Night feedback. Reuse these exact zone proportions, parallax speeds, and horizon/combat-strip ratios for all future campaign biomes.",
+  "schema": "stickman-war.map-template.v2",
+  "template_id": "frost_night_standard_7zone",
+  "note": "Standard 2D Hi-Bit 7-zone map layout (half-width Safe zones with wooden stakes + Defense + Attack + Central Clash & Supply Drop zone).",
   "viewport": [
     640,
     360
@@ -37,27 +37,37 @@
   },
   "horizontal_zones_px": {
     "player_safe_zone": [
-      0,
-      220
+      -120,
+      105
     ],
-    "player_statue_x": 118,
+    "player_stakes_x": 105,
     "player_defend_zone": [
-      220,
-      560
+      105,
+      475
     ],
-    "midfield_frontier": [
-      560,
-      1360
+    "player_statue_x": 290,
+    "player_attack_zone": [
+      475,
+      810
+    ],
+    "central_clash_zone": [
+      810,
+      1110
     ],
     "center_line_x": 960,
-    "enemy_defend_zone": [
-      1360,
-      1700
+    "enemy_attack_zone": [
+      1110,
+      1445
     ],
-    "enemy_statue_x": 1802,
+    "enemy_statue_x": 1630,
+    "enemy_defend_zone": [
+      1445,
+      1815
+    ],
+    "enemy_stakes_x": 1815,
     "enemy_safe_zone": [
-      1700,
-      1920
+      1815,
+      2040
     ]
   },
   "parallax_layers": [
@@ -102,50 +112,53 @@
       "y": 0
     }
   ],
-  "props_reference": {
-    "gold_mine": "assets/ổn/gold_mine_2x/gold_mine_2x_base.png",
-    "gold_mine_glint": "assets/ổn/gold_mine_2x/gold_mine_2x_glint.png",
-    "statue": "assets/ổn/stone_stickman_statue_2x/stone_stickman_statue_2x_base.png"
-  },
-  "mine_slots": [
+  "mine_slots_offline": [
     {
       "side": 0,
-      "x": 228,
-      "y": 256
+      "zone": "behind_statue",
+      "x": 202,
+      "y": 266
     },
     {
       "side": 0,
-      "x": 296,
-      "y": 312
+      "zone": "border",
+      "x": 455,
+      "y": 314
     },
     {
       "side": 0,
-      "x": 384,
-      "y": 252
+      "zone": "attack",
+      "x": 600,
+      "y": 254
     },
     {
       "side": 0,
-      "x": 456,
+      "zone": "attack",
+      "x": 735,
       "y": 318
     },
     {
       "side": 1,
-      "x": 1692,
-      "y": 256
+      "zone": "safe",
+      "x": 1860,
+      "y": 258
     },
     {
       "side": 1,
-      "x": 1624,
-      "y": 312
+      "zone": "border",
+      "x": 1465,
+      "y": 314
     },
     {
       "side": 1,
-      "x": 1536,
-      "y": 252
+      "zone": "attack",
+      "x": 1320,
+      "y": 254
     },
     {
       "side": 1,
-      "x": 1464,
+      "zone": "attack",
+      "x": 1185,
       "y": 318
     }
   ]

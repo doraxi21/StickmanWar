@@ -1,0 +1,13 @@
+{
+  "id": "ice_spikes",
+  "frames": 12,
+  "fps": 14,
+  "frameSize": [
+    192,
+    112
+  ],
+  "anchor": [
+    96,
+    96
+  ]
+}

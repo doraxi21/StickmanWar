@@ -430,12 +430,13 @@ def build_unit_hibit_set(
     outline: str = "#0b0f17",
     role: str = "hero",
     extra_items: dict[str, Image.Image] | None = None,
+    out_subdir: str = "",
 ) -> Path:
     """Render raw frames for all actions, finish via finish_frames.py hibit with ONE shared palette
     and unified cell/anchor, export 1x sheets, 2x GIFs, master contact sheet, manifest.json, and preview.html.
     """
-    scratch_root = SCRATCH_BASE / unit
-    out_root = OUT_BASE / unit
+    scratch_root = (SCRATCH_BASE / out_subdir / unit) if out_subdir else (SCRATCH_BASE / unit)
+    out_root = (OUT_BASE / out_subdir / unit) if out_subdir else (OUT_BASE / unit)
     if scratch_root.exists():
         shutil.rmtree(scratch_root)
     if out_root.exists():
@@ -555,7 +556,7 @@ def build_unit_hibit_set(
     }
     (out_root / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     _make_contact(out_root, manifest)
-    _write_preview(out_root, manifest)
+    _write_preview(out_root, manifest, depth=2 if out_subdir else 1)
 
     # Keep v3 clean: remove per-action intermediate frames/, review-contact.png, finish.json, and dup palette.json
     for name, _, _, _, _ in actions:
@@ -599,8 +600,9 @@ def _make_contact(out_root: Path, manifest: dict) -> None:
     img.save(out_root / "all_actions_contact.png")
 
 
-def _write_preview(out_root: Path, manifest: dict) -> None:
+def _write_preview(out_root: Path, manifest: dict, depth: int = 1) -> None:
     unit = manifest["unit"]
+    rel_up = "../" * depth
     actions_json = json.dumps(manifest["actions"], ensure_ascii=False)
     default_act = "run" if any(a["action"] == "run" for a in manifest["actions"]) else (
         "walk" if any(a["action"] == "walk" for a in manifest["actions"]) else manifest["actions"][0]["action"]
@@ -636,15 +638,15 @@ def _write_preview(out_root: Path, manifest: dict) -> None:
     <label>Zoom: <select id="zoom"><option value="1">1×</option><option value="2" selected>2×</option><option value="3">3×</option></select></label>
     <label><input id="flip" type="checkbox"> flipX</label>
     <span id="info" style="margin-left:auto;color:#e8ba66"></span>
-    <a href="../units_gallery.html" style="color:#e8ba66">Tất cả 6 Unit</a>
-    <a href="../index.html" style="color:#81c8cb">← Battlefield v3</a>
+    <a href="{rel_up}units_gallery.html" style="color:#e8ba66">Tất cả Unit</a>
+    <a href="{rel_up}index.html" style="color:#81c8cb">← Battlefield v3</a>
   </div>
 </div>
 <script>
 const ACTIONS = {actions_json};
 const sheets = {{}};
 ACTIONS.forEach(a => {{ const im = new Image(); im.src = a.sheet; sheets[a.action] = im; }});
-const bgImg = new Image(); bgImg.src = '../map_frost_wide/plate_frost_1920.png';
+const bgImg = new Image(); bgImg.src = '{rel_up}map_frost_wide/plate_frost_1920.png';
 const tabs = document.getElementById('tabs');
 let cur = ACTIONS.find(a => a.action === '{default_act}') || ACTIONS[0];
 let playing = true, frame = 0, acc = 0, last = performance.now(), gx = 0;

@@ -1,0 +1,13 @@
+{
+  "id": "mushroom_explosion",
+  "frames": 14,
+  "fps": 16,
+  "frameSize": [
+    192,
+    176
+  ],
+  "anchor": [
+    96,
+    154
+  ]
+}

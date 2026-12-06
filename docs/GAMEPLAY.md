@@ -2,64 +2,64 @@
 
 Ưu tiên triển khai chiến dịch Offline 1v1 (và mở rộng màn có tượng đặc trưng ở chế độ Online). Người chơi và Bot khai thác vàng, tuyển quân, sử dụng phép hỗ trợ định hướng, tranh đoạt thính tiếp tế rồi phá tượng đối phương về 0 máu. Tra vũ khí và hành vi chiến đấu từng lớp quân tại [đặc tả đơn vị](UNITS.md). Trạng thái triển khai thực tế nằm ở [tiến trình](../PROGRESS.md).
 
-## Phân chia 3 khu vực mỗi bên & Bố trí mỏ vàng
+## Phân chia 7 khu vực bản đồ & Bố trí mỏ vàng
 
-Bản đồ đối xứng 2 nửa qua đường tâm `0`, mỗi bên gồm **3 khu vực**:
+Bản đồ chia thành **7 khu vực** (khu An toàn thu gọn bằng `1/2`, ngăn với khu Phòng thủ bằng **chông gỗ hướng về phía trước**, loại bỏ hoàn toàn vạch đứt/cờ đánh dấu nhân tạo):
 
 ```text
-[ An toàn ] | [ Phòng thủ (Tượng ở giữa) ] | [ Tấn công >>> 0 <<< Tấn công ] | [ Phòng thủ (Tượng ở giữa) ] | [ An toàn ]
+__ | ........ | >>>>>>>>>> | ------------- | <<<<<<<<<< | ........ | __
+An toàn | Phòng thủ (Tượng ở giữa) | Tấn công | Giao tranh chính & Thính | Tấn công | Phòng thủ (Tượng ở giữa) | An toàn
 ```
 
-- **Khu An toàn**: Địch không thể đi vào. Cung thủ và Pháp sư đứng ở mép khu an toàn có thể bắn ra ngoài để đẩy lùi/tiêu diệt địch. Quân cận chiến và thợ lùi sâu hơn bên trong.
-- **Khu Phòng thủ**: Tượng mỗi phe đặt ở **chính giữa** khu phòng thủ.
-- **Khu Tấn công**: Vùng giao tranh trung tuyến và tranh đoạt mỏ ngoài/thính.
-- **Mỏ vàng (4 mỏ/phe, đan xen so le)**:
-  - `1` mỏ nằm trong **khu An toàn**.
-  - `1` mỏ nằm tại **ranh giao giữa An toàn–Phòng thủ và Tấn công**.
-  - `2` mỏ nằm trong **khu Tấn công** (so le trên/dưới).
-- **Thợ mỏ**: Mỗi bên khởi đầu với **1 thợ mặc định** (mua tối đa **4 thợ**, mỗi mỏ chỉ nhận 1 thợ).
+- **Khu An toàn (gọn 1/2 chiều rộng hiển thị)**: Địch không thể vượt qua chông gỗ để vào. Cung thủ & Pháp sư đứng sát phía sau chông gỗ có thể bắn ra ngoài; lính cận chiến & thợ rút sâu hơn về phía sau rìa camera (vẫn tồn tại sẵn trong scene để chuyển cờ là lao ra ngay không bị trễ tải).
+- **Khu Phòng thủ**: Tượng mỗi bên đặt chính giữa. Khi Thủ, quân **trải rộng theo hàng chéo (echelon)** từ tâm tượng ra tới giữa khu Tấn công thay vì xếp 1 cột dọc.
+- **Khu Giao tranh chính (ở giữa)**: Vùng đụng độ trung tuyến và là nơi **Thính tiếp tế** rơi xuống.
+- **Mỏ vàng (4 mỏ/phe, 1 thợ khởi đầu, tối đa 4 thợ)**:
+  - **Chế độ Offline**: Phe Người chơi đặt mỏ #1 **ngay sau tượng trong khu Phòng thủ**, mỏ #2 ở ranh Phòng thủ–Tấn công, 2 mỏ ở khu Tấn công. Phe Bot giữ mỏ #1 nằm trong **khu An toàn** để tăng độ thử thách.
+  - **Chế độ Online**: Cả 2 bên bố trí mỏ đối xứng hoàn toàn như nhau.
+
+## Cân bằng chỉ số, Trần quân số (`24`) & Cung thủ đạn đạo
+
+Tham khảo chuẩn **Stick War: Legacy**, giới hạn dân số tối đa **`24`** (tính theo trọng số slot):
+
+| Đơn vị | Giá (◆) | Máu | Sát thương | Slot dân số | Điểm sức mạnh |
+|---|---:|---:|---|---:|---:|
+| Thợ mỏ (`miner`) | 150 | 100 | Khai thác `+35◆/s` | 1 | 0 |
+| Kiếm sĩ (`sword`) | 125 | 100 | `14` (chém) / `28` (nhảy chém) | 1 | 10 |
+| Cung thủ (`archer`) | 300 | 75 | `12` (thẳng) / `20–26` (vòng cung tuyến sau) | 1 | 16 |
+| Giáo khiên (`sparta`) | 500 | 420 | `20` (chọc làm chậm) / `18` (kiếm) / `75` (ném giáo) | 2 | 30 |
+| Pháp sư (`mage`) | 1200 | 150 | `45` (đơn) / `65` (AOE) | 4 | 50 |
+| Khổng lồ (`giant`) | 1500 | 1050 | `42` (đập AOE) / `30` (dậm) | 4 | 75 |
+
+- **Thu nhập nền**: `+12◆/s` + `+35◆/s` mỗi thợ đang đào. Tượng mỗi bên `2500 HP` (mốc `75% / 50% / 25%`).
+- **Mũi tên vật lý của Cung thủ**: Cung thủ chỉ là điểm phát động sinh vật thể mũi tên bay thật (chỉ tính sát thương khi chạm hitbox địch). Bắn tầm hiệu quả đi **quỹ đạo parabol góc phần tư thứ nhất** (vượt qua hàng trước để triệt tiêu tuyến sau địch); khi bị áp sát bắn **đường thẳng**. Mũi tên trượt **găm xuống đất theo góc chạm và biến mất sau `5s`**.
 
 ## Chỉ huy toàn quân & Điều khiển nhóm riêng (Micro)
 
-- **Lệnh toàn quân (`Rút / Thủ / Công`) luôn có mức ưu tiên cao nhất.** Mỗi lúc chỉ có một lệnh tổng hiệu lực; lệnh tổng mới thay lệnh tổng cũ và ghi đè các chỉ định riêng xung đột.
-- **Chế độ chọn quân riêng**: Có nút bật chế độ chọn trên HUD (đổi con trỏ chuột). Người chơi click chọn 1 đơn vị hoặc quét chọn 1 nhóm (hiển thị vòng tròn dưới chân) rồi ra lệnh riêng ở thanh điều lệnh phụ nằm ngay dưới thanh lệnh tổng mà không ảnh hưởng toàn quân. Khi bỏ chọn hoặc bật lệnh tổng mới, đơn vị quay lại tuân theo lệnh tổng.
-- **Ưu tiên đội hình**: Pháp sư và Cung thủ luôn ưu tiên giữ tuyến sau; Kiếm sĩ, Giáo khiên và Khổng lồ tiên phong đánh đầu.
+- **Lệnh toàn quân (`Rút / Thủ / Công`) luôn có mức ưu tiên cao nhất.**
+- Bấm **`CHỌN [C]`** để chọn 1 đơn vị hoặc quét chọn 1 nhóm (có vòng xanh dưới chân) và ra lệnh ở thanh phụ nằm ngay dưới thanh lệnh tổng (`ĐIỂM CÔNG`, `ĐIỂM THỦ`, `ÉP ĐÀO`, `BỎ [Esc]`).
+- **Tự rút của Thợ**: Địch vào khu Phòng thủ → thợ tự rút về khu An toàn; người chơi chỉ giữ thợ đào tiếp khi đang chọn riêng + ép đào (bỏ chọn hoặc bật Rút là lập tức rút về).
 
-### Quy tắc tự rút & Xuất kích theo tầng
+## Bot AI: 4 mốc HP (không cộng dồn) & Luật xả phép mua riêng
 
-1. **Tự rút của Thợ mỏ**: Khi có địch tràn vào khu Phòng thủ (dù không còn lính bảo vệ hay đang giao tranh với lính mình), thợ của cả hai bên mặc định tự rút về khu An toàn. Riêng người chơi nếu chọn thợ ở chế độ điều khiển riêng và chỉ định ép đào thì thợ ở lại đào — ngay khi bỏ chọn hoặc bật Rút toàn quân, thợ lập tức tự rút về khu An toàn.
-2. **Cố thủ khu An toàn của Bot**: Khi Bot bị quét hết tuyến trước và mua mới Cung thủ/Pháp sư, chúng ở nguyên trong khu An toàn bắn ra ngoài, chỉ tiến ra triển khai sau khi Bot gọi thêm được `1–2` lính cận chiến đi trước.
-3. **Thứ tự xuất kích của Người chơi**: Khi còn cờ Rút, cận chiến & thợ ở khu An toàn, chỉ cung/pháp sư bắn ra. Khi chuyển sang Thủ/Công: lính cận chiến lao ra trước → quân tầm xa tiến theo sau → thợ mỏ chỉ ra đào khi không còn địch trong vùng nguy hiểm (hoặc số địch `<= 1/2` đến `1/3` quân mình).
+- **Buff theo 4 mốc %HP tượng Bot (tách biệt theo mốc hiện tại, KHÔNG cộng dồn)**:
+  1. `75%–100% HP`: Không buff thêm gì; ưu tiên Thủ, cử `2–5` quân thám thính.
+  2. `50%–75% HP`: Được buff tiếp tế vàng khẩn khi bị tấn công (cooldown **`45s`**).
+  3. `25%–50% HP`: Cộng thêm **`+15◆/s`** + tung miễn phí **1 phép ngẫu nhiên** khi bị tấn công (cooldown **`40s`**).
+  4. `0%–25% HP`: Cộng thêm **`+30◆/s`** + tung miễn phí **2 phép ngẫu nhiên** khi bị tấn công (cooldown **`40s`**).
+- **Phép Bot tự mua bằng dòng tiền thật (tách riêng với buff mốc HP)**: Bot luôn ưu tiên mua Thợ → Lính trước khi trích vàng dư mua phép; chọn phép theo xác suất trọng số:
+  - Khi **Thủ** (đủ sức mạnh & địch tràn đông, KHÔNG dùng Khiên cho nhóm thủ rảnh): địch ở xa → ưu tiên **Băng Gai**; ở giữa → ưu tiên **Sét**; sát tượng → ưu tiên **Vụ Nổ Nấm**.
+  - Khi **Công**: giao tranh căng ở giữa → ưu tiên **Khiên** (chỉ bật khi hàm `isInActiveCombat` xác nhận đang đánh nhau) > **Vụ Nổ Nấm** > **Sét** > **Băng Gai**; khi áp sát khu thủ người chơi và chết nhiều → ưu tiên **Khiên** bảo vệ + **Sét/Băng** chặn đường rút về khu An toàn.
 
-## Kinh tế, Điểm sức mạnh & AI Bot 4 mốc máu tượng
+## 4 Phép hỗ trợ định hướng & Sự kiện Thính tiếp tế (`30s`)
 
-- **Kinh tế cơ bản**: Thu nhập nền mặc định (`50 vàng/giây`) + mỗi thợ đang đào cộng thêm (`100 vàng/giây`, cần cân bằng thực nghiệm qua playtest). Màn càng cao Bot có lợi thế vàng khởi đầu lớn hơn người chơi.
-- **Chống lăn cầu tuyết (Comeback Boost của Bot)**: Khi toàn bộ lính chiến của Bot bị quét sạch và đang ở thế bất lợi, Bot kích hoạt tiếp viện khẩn `+200 vàng/giây trong 5 giây` (có thời gian hồi để tránh kéo dài vô hạn). Hết 5 giây nếu vẫn không đẩy lùi được người chơi, hiệu ứng tự tắt.
-- **Điểm sức mạnh tổng (Power Score)**: Mỗi unit có một trọng số sức mạnh riêng (`Miner = 0`, `Sword = 10`, `Archer = 16`, `Sparta = 28`, `Mage = 45`, `Giant = 75`) để đánh giá tương quan lực lượng hai bên và điều phối hành vi Bot.
-- **Đội hình theo màn**: Mỗi màn ưu tiên gọi 1 unit chủ lực của màn đó + 1 unit khung (`Sword`/`Archer`) + 1 unit phụ ngẫu nhiên, giữ form mở màn ổn định rồi tăng tiến theo tỷ lệ (ví dụ `3 Kiếm : 4 Cung` → `6 Kiếm : 8 Cung`).
-- **4 mốc chiến thuật của Bot theo %HP tượng** (có biên độ ngẫu nhiên kết hợp tương quan Điểm sức mạnh):
-  1. `75%–100% HP`: Ưu tiên Thủ; chỉ cử `2–5` quân thám thính/quấy rối tuyến trước; hầu như không dùng phép.
-  2. `50%–75% HP`: Đẩy nhiều quân hơn sang Công nhưng vẫn giữ một phần ở lại Thủ; dùng phép hỗ trợ rất ít để ưu tiên vàng mua quân.
-  3. `25%–50% HP`: Dốc toàn lực tấn công và sử dụng phép hỗ trợ thường xuyên hơn.
-  4. `0%–25% HP`: Bảo toàn tổng điểm sức mạnh quanh vùng phòng thủ và xả phép mạnh để lật thế.
+1. **Tạo Khiên (`275◆ · Z`)**: Thêm thanh giáp xanh ngay trên thanh máu (không vẽ vòng tròn rối quanh người), tồn tại **`30s`**.
+2. **Băng Gai (`225◆ · X`)**: Mũi nhọn băng trồi lên từ mặt đất, giảm `50%` tốc độ địch và gây sát thương băng theo thời gian (`5s`).
+3. **Sét Đánh (`350◆ · V`)**: Tia sét giáng thẳng từ trên trời xuống gây sát thương lớn + choáng ngắn.
+4. **Vụ Nổ Nấm (`500◆ · B`)**: Vụ nổ mây nấm riêng biệt (không trùng hiệu ứng nổ lửa của Pháp sư).
 
-## Phép hỗ trợ định hướng (Tích trữ & Thi triển)
+- **Sự kiện Thính mỗi `30s`**: Rơi ở khu Giao tranh chính (`+1000◆` hoặc `+2` phép). Chỉ các unit **`Kiếm sĩ`, `Giáo khiên`, `Cung thủ`** được nhặt, và hệ thống chỉ chọn **duy nhất 1 lính đủ điều kiện gần thính nhất** chạy ra lấy; toàn bộ quân còn lại tiếp tục chiến đấu và bọc lót.
 
-Ngoài triệu hồi lính, cả Người chơi và Bot có thể dùng vàng mua và tích trữ **4 phép hỗ trợ định hướng** (không dùng quả cầu lửa làm phép toàn cục):
+## Phe Địch độc lập (`v3/enemy/`)
 
-1. **Tạo Khiên (`shield`)**: Tạo lá chắn hấp thụ sát thương cho quân mình trong vùng chọn.
-2. **Làm Chậm (`slow`)**: Tạo vùng băng giá giảm tốc di chuyển & tốc đánh của địch.
-3. **Sét Đánh (`lightning`)**: Giáng tia sét sát thương cao + choáng ngắn tại điểm chọn.
-4. **Vụ Nổ (`explosion`)**: Kích nổ diện rộng sát thương lớn tại điểm chọn.
-
-- **UI tích trữ**: Mỗi ô phép có nút dấu **`+`** ở góc phải trên để mua tích trữ nhiều lần (không bắt buộc dùng ngay) và hiển thị **số lượng đang có** ở góc phải dưới. Bấm vào ô phép sẽ chuyển con trỏ sang ngắm định hướng rồi click vị trí để tung chiêu.
-
-## Sự kiện Thính tiếp tế (Supply Drop — mỗi 30 giây)
-
-- Cứ khoảng mỗi **30 giây**, một hòm thính rơi xuống vùng giao tranh trung tuyến mang thưởng ngẫu nhiên (**`1000 vàng`** hoặc **phép hỗ trợ miễn phí**).
-- Lính chạm thính sẽ nhặt và hiển thị biểu tượng thính trên đầu, phải **mang sống về tới tọa độ tâm tượng nhà mình** mới tính thu thập thành công (bị hạ giữa đường thì thính rơi ra tại chỗ để phe kia cướp).
-- **Điều kiện tranh thính**: Người chơi phải đang bật lệnh tổng **Công** hoặc cử **nhóm điều khiển riêng** tiến ra thì lính mới chạy đi nhặt (không tự phá đội hình khi đang Thủ/Rút). Bot ưu tiên tranh thính và tập trung chặn cướp nếu người chơi nhặt trước.
-
-## Phân biệt phe Người chơi vs Bot
-
-- Ngoài bảng màu đội hình (Người chơi: đen thép – lam băng; Bot: đỏ thẫm – đồng tối), quân Bot có **phụ kiện phân biệt rõ về hình dáng** (sừng giáp/mào gai trên mũ chiến binh, khăn đỏ ở thợ mỏ, chóp vương miện hắc ám ở pháp sư/khổng lồ và tượng đá hắc diện thạch viền đỏ).
+Toàn bộ 6 unit phe Địch (Chaos / Blood-Iron: mũ sừng sắt, khiên bát giác răng nanh, kiếm răng cưa, mũ phù thủy sừng, chùy gai titan) và tượng đá hắc diện thạch đội vương miện đều được dựng mới độc lập trong `animation/test/v3/enemy/`, không dùng lớp phủ hay nhuộm đè lên phe Người chơi.

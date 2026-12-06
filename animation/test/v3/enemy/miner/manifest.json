@@ -1,0 +1,76 @@
+{
+  "unit": "miner",
+  "version": "v3_hibit",
+  "canvas": [
+    192,
+    160
+  ],
+  "palette": "palette.json",
+  "items": {},
+  "actions": [
+    {
+      "action": "idle",
+      "frames": 6,
+      "fps": 10,
+      "loop": true,
+      "frameSize": [
+        192,
+        160
+      ],
+      "anchor": [
+        84,
+        142
+      ],
+      "sheet": "idle/idle_sheet_1x.png",
+      "gif": "idle/idle_2x.gif"
+    },
+    {
+      "action": "walk",
+      "frames": 10,
+      "fps": 14,
+      "loop": true,
+      "frameSize": [
+        192,
+        160
+      ],
+      "anchor": [
+        84,
+        142
+      ],
+      "sheet": "walk/walk_sheet_1x.png",
+      "gif": "walk/walk_2x.gif"
+    },
+    {
+      "action": "mine",
+      "frames": 10,
+      "fps": 14,
+      "loop": true,
+      "frameSize": [
+        192,
+        160
+      ],
+      "anchor": [
+        84,
+        142
+      ],
+      "sheet": "mine/mine_sheet_1x.png",
+      "gif": "mine/mine_2x.gif"
+    },
+    {
+      "action": "die",
+      "frames": 8,
+      "fps": 12,
+      "loop": false,
+      "frameSize": [
+        192,
+        160
+      ],
+      "anchor": [
+        84,
+        142
+      ],
+      "sheet": "die/die_sheet_1x.png",
+      "gif": "die/die_2x.gif"
+    }
+  ]
+}
