@@ -194,20 +194,20 @@ class AnimationTestPrototypesTest(unittest.TestCase):
         self.assertEqual(list(V3.rglob("finish.json")), [], "v3 should stay clean without per-action finish.json dumps")
         self.assertEqual(list(V3.rglob("review-contact.png")), [], "v3 should stay clean without per-action review-contact.png")
 
-        # Classic Player & Chaos Enemy base statues + HD 2D Side-View Frost props, 2 barricade variants & Supply Crate
+        # Classic Player & Chaos Enemy base statues + HD 2D Side-View Frost props, 2 intact barricade variants & sleek HD arrows
         for prop_rel, exp_sz in [
             ("props/statue_default.png", (144, 156)),
             ("enemy/props/statue_enemy.png", (144, 156)),
             ("props/barricade_stakes.png", (157, 108)),
-            ("props/barricade_stakes_alt.png", (117, 97)),
+            ("props/barricade_stakes_alt.png", (141, 99)),
             ("props/ruin_arch.png", (174, 160)),
             ("props/runestone.png", (143, 132)),
             ("props/ice_crystals.png", (154, 136)),
             ("props/pine_grave.png", (169, 168)),
             ("props/supply_parachute.png", (100, 128)),
             ("props/supply_landed.png", (54, 52)),
-            ("archer/items/arrow.png", (80, 28)),
-            ("enemy/archer/items/arrow.png", (80, 28)),
+            ("archer/items/arrow.png", (48, 14)),
+            ("enemy/archer/items/arrow.png", (48, 14)),
         ]:
             pp = V3 / prop_rel
             self.assertTrue(pp.exists(), str(pp))
@@ -273,18 +273,22 @@ class AnimationTestPrototypesTest(unittest.TestCase):
         self.assertTrue((V3 / "units_gallery.html").exists())
         self.assertIn("../../../ui/fonts.css", v3_html)
         self.assertIn('width="1280" height="720"', v3_html)
+        self.assertIn("UNIT <b id=\"pop\">0/24</b>", v3_html)
         for sp in ("shield", "statueShield", "slow", "lightning", "explosion"):
             self.assertIn(f'data-buy-spell="{sp}"', v3_html)
             self.assertIn(f'data-spell="{sp}"', v3_html)
         self.assertNotIn('id="fireBtn"', v3_html)
-        self.assertIn('id="microBar"', v3_html)
+        self.assertNotIn('id="microBar"', v3_html)
+        self.assertNotIn('id="microBtn"', v3_html)
         self.assertIn('id="crateTag"', v3_html)
         # Ensure dedicated enemy folder loading (NO runtime makeEnemyTint / drawZoneMarkers hacks!)
         self.assertNotIn("makeEnemyTint", v3_js)
         self.assertNotIn("drawZoneMarkers", v3_js)
         for token in (
-            "RENDER_SCALE = 2", "WORLD_W = 3200", "SAFE_L = 120", "DEF_L = 640", "ATK_L = 1120", "ATK_R = 2080", "STATUE_L = 380",
-            "MAX_POP = 24", "statueShield", "foeThreateningDef", "supplyParachute", "forceRestart",
+            "RENDER_SCALE = 2", "WORLD_W = 3200", "GIANT_H = 96", "ARROW_GRAVITY = 720",
+            "SAFE_L = 120", "DEF_L = 640", "ATK_L = 1120", "ATK_R = 2080", "STATUE_L = 380",
+            "MAX_POP = 24", "statueShield", "getSpellXBounds", "getDefenseFrontX",
+            "foeThreateningDef", "supplyParachute", "forceRestart",
             "launchBallisticArrow", "getDiagonalStagingX", "isInActiveCombat",
             "botTierFreeSpellCd", "spawnSupplyCrate", "./enemy/",
         ):

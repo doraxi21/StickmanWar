@@ -118,3 +118,91 @@ test('v3 Statue Shield spell absorbs incoming Statue damage before HP drops', ()
   assert.equal(st.hp[0], hpBefore, 'Statue HP should remain untouched while Statue Shield absorbs 200 dmg');
   assert.equal(st.statueShieldHp[0], 250, 'Statue Shield should drop from 450 to 250');
 });
+
+test('v3 miners cost 0 units while combat units use 1/1/2/4/4 conversion', () => {
+  const bf = createMockBattlefield();
+  const dbg = bf._debug;
+  // Default match starts with 1 miner per side -> 0 combat units!
+  assert.equal(dbg.getPopUsed(0), 0);
+  dbg.spawnUnit('miner', 0, 220, 268, true);
+  assert.equal(dbg.getPopUsed(0), 0, 'Miners must NOT count toward the 24 unit limit');
+  dbg.spawnUnit('sword', 0, 400, 280, true);
+  dbg.spawnUnit('archer', 0, 410, 280, true);
+  dbg.spawnUnit('sparta', 0, 420, 280, true);
+  dbg.spawnUnit('mage', 0, 430, 280, true);
+  dbg.spawnUnit('giant', 0, 440, 280, true);
+  assert.equal(dbg.getPopUsed(0), 1 + 1 + 2 + 4 + 4);
+});
+
+test('v3 archer=3x Giant, mage=2.5x Giant range & missed arrows delete within 1.0s', () => {
+  const bf = createMockBattlefield();
+  const dbg = bf._debug;
+  assert.equal(dbg.SPECS.archer.range, dbg.GIANT_H * 3);
+  assert.equal(dbg.SPECS.mage.range, Math.round(dbg.GIANT_H * 2.5));
+
+  // Verify missed ground-stuck arrow disappears cleanly within 1.0s
+  const st = dbg.getState();
+  st.units.length = 0;
+  st.arrows.push({
+    side: 0, x: 1000, y: 279, prevX: 995, prevY: 278,
+    vx: 400, vy: 120, groundY: 280, isArc: false, dmg: 12,
+    stuck: false, stuckTimer: 1.0, angle: 0.2,
+  });
+  dbg.stepFixed(1 / 30);
+  assert.equal(st.arrows.length, 1);
+  assert.equal(st.arrows[0].stuck, true);
+  for (let i = 0; i < 34; i++) dbg.stepFixed(1 / 30); // ~1.13s
+  assert.equal(st.arrows.length, 0, 'Missed ground-stuck arrow should vanish within 1 second');
+});
+
+test('v3 directional spells are free on own half and capped at highest ally + 1 Giant on enemy half', () => {
+  const bf = createMockBattlefield();
+  const dbg = bf._debug;
+  const st = dbg.getState();
+  st.gold = 2000;
+  st.units.length = 0;
+  dbg.spawnUnit('sword', 0, 1750, 280, true); // Furthest ally on enemy half at x=1750
+
+  const bounds = dbg.getSpellXBounds(0);
+  assert.equal(bounds.maxX, 1750 + dbg.GIANT_H);
+
+  bf.buySpell('lightning');
+  bf.buySpell('lightning');
+  // Beyond limit (x=2200 > 1846) -> rejected, stock preserved!
+  assert.equal(dbg.castSpellAt('lightning', 2200, 280, 0, false), false);
+  assert.equal(st.spells.lightning, 2);
+  // Within limit (x=1820 <= 1846) -> succeeds!
+  assert.equal(dbg.castSpellAt('lightning', 1820, 280, 0, false), true);
+  assert.equal(st.spells.lightning, 1);
+  // Own half (x=600) -> always succeeds!
+  assert.equal(dbg.castSpellAt('lightning', 600, 280, 0, false), true);
+  assert.equal(st.spells.lightning, 0);
+});
+
+test('v3 defense line tracks highest living miner + 1 Giant height', () => {
+  const bf = createMockBattlefield();
+  const dbg = bf._debug;
+  dbg.getState().units.length = 0;
+  dbg.spawnUnit('miner', 0, 1020, 320, true); // Furthest forward player miner at 4th mine
+  assert.equal(dbg.getDefenseFrontX(0), 1020 + dbg.GIANT_H);
+});
+
+test('v3 bot aggressively attacks when dominant and deploys archers/mages out of base', () => {
+  const bf = createMockBattlefield();
+  const dbg = bf._debug;
+  const st = dbg.getState();
+  st.units.length = 0;
+  st.botDecisionTimer = 0;
+
+  // Player has only 1 sword; Bot has a dominant 7-unit army with Archers & Mages
+  dbg.spawnUnit('sword', 0, 1100, 280, true);
+  for (let i = 0; i < 4; i++) dbg.spawnUnit('sword', 1, 2900, 260 + i * 15, true);
+  dbg.spawnUnit('archer', 1, 3120, 270, true);
+  dbg.spawnUnit('archer', 1, 3120, 295, true);
+  dbg.spawnUnit('mage', 1, 3120, 285, true);
+
+  for (let i = 0; i < 120; i++) dbg.stepFixed(1 / 30); // 4 seconds
+  assert.equal(st.enemyOrder, 'attack', 'Dominant Bot should aggressively switch to attack');
+  const botRanged = st.units.filter(u => u.side === 1 && (u.type === 'archer' || u.type === 'mage'));
+  assert.ok(botRanged.some(u => u.x < 3050), 'Bot archers/mages should leave Safe Zone and advance');
+});

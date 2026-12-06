@@ -11,35 +11,36 @@ an toàn____|-----thủ------|>>>>>công>>>>>|...........giao tranh (960px).....
 ```
 
 - **Khu An toàn (gọn 1/2 chiều rộng hiển thị)**: Địch không thể vượt qua chông gỗ để vào. Cung thủ & Pháp sư đứng sát phía sau chông gỗ có thể bắn ra ngoài; lính cận chiến & thợ rút sâu hơn về phía sau rìa camera (vẫn tồn tại sẵn trong scene để chuyển cờ là lao ra ngay không bị trễ tải).
-- **Khu Phòng thủ (`520px`/phe)**: Tượng mỗi bên đặt chính giữa. Khi Thủ, quân **trải rộng theo hàng chéo (echelon)** từ tâm tượng ra tới giữa khu Tấn công và **luôn lập tức chặn mọi địch lọt vào khu Phòng thủ**.
+- **Khu Phòng thủ (`520px`/phe)**: Tượng mỗi bên đặt chính giữa. Khi Thủ (`Q`), tuyến thủ tự động đẩy lên bằng **vị trí thợ mỏ đứng cao nhất + `1` chiều cao Khổng lồ (`96px`)** (không thấp hơn Tượng + `1` Giant), trải đội hình hàng chéo để luôn bảo vệ an toàn toàn bộ thợ đang đào và Tượng.
 - **Khu Giao tranh chính (`960px` = 1.5 màn hình ở giữa)**: Vùng đụng độ trung tuyến rộng rãi và là nơi **Thính tiếp tế** (dù thả góc Side-View 2D) rơi xuống.
 - **Mỏ vàng (4 mỏ/phe, 1 thợ khởi đầu, tối đa 4 thợ)**:
   - **Chế độ Offline**: Phe Người chơi đặt mỏ #1 **ngay sau tượng trong khu Phòng thủ**, mỏ #2 ở ranh Phòng thủ–Tấn công, 2 mỏ ở khu Tấn công. Phe Bot giữ mỏ #1 nằm trong **khu An toàn** để tăng độ thử thách.
   - **Chế độ Online**: Cả 2 bên bố trí mỏ đối xứng hoàn toàn như nhau.
 
-## Cân bằng chỉ số, Trần quân số (`24`) & Cung thủ đạn đạo
+## Cân bằng chỉ số, Trần quân số (`24 unit`, không tính Thợ mỏ) & Tầm bắn theo chuẩn chiều cao Giant
 
-Tham khảo chuẩn **Stick War: Legacy**, giới hạn dân số tối đa **`24`** (tính theo trọng số slot):
+Lấy chiều cao Khổng lồ (`GIANT_H = 96px` tọa độ logic) làm thước đo chuẩn; giới hạn tối đa **`24 unit`** (chỉ tính lính chiến đấu, **Thợ mỏ = `0 unit`**, giới hạn riêng tối đa `4/4` thợ):
 
-| Đơn vị | Giá (◆) | Máu | Sát thương | Slot dân số | Điểm sức mạnh |
-|---|---:|---:|---|---:|---:|
-| Thợ mỏ (`miner`) | 150 | 100 | Khai thác `+35◆/s` | 1 | 0 |
-| Kiếm sĩ (`sword`) | 125 | 100 | `14` (chém) / `28` (nhảy chém) | 1 | 10 |
-| Cung thủ (`archer`) | 300 | 75 | `12` (thẳng) / `20–26` (vòng cung tuyến sau) | 1 | 16 |
-| Giáo khiên (`sparta`) | 500 | 420 | `20` (chọc làm chậm) / `18` (kiếm) / `75` (ném giáo) | 2 | 30 |
-| Pháp sư (`mage`) | 1200 | 150 | `45` (đơn) / `65` (AOE) | 4 | 50 |
-| Khổng lồ (`giant`) | 1500 | 1050 | `42` (đập AOE) / `30` (dậm) | 4 | 75 |
+| Đơn vị | Giá (◆) | Máu | Sát thương | Quy đổi `unit` | Tầm đánh | Điểm sức mạnh |
+|---|---:|---:|---|---:|---|---:|
+| Thợ mỏ (`miner`) | 150 | 100 | Khai thác `+35◆/s` | **0** *(tối đa 4 thợ)* | Cận | 0 |
+| Kiếm sĩ (`sword`) | 125 | 100 | `14` (chém) / `28` (nhảy chém) | **1 unit** | Cận | 10 |
+| Cung thủ (`archer`) | 300 | 75 | `12` (thẳng) / `20–26` (vòng cung) | **1 unit** | Tối đa **`3 × Giant`** (`288px`) | 16 |
+| Giáo khiên (`sparta`) | 500 | 420 | `20` (chọc làm chậm) / `18` (kiếm) / `75` (ném giáo) | **2 unit** | Cận | 30 |
+| Pháp sư (`mage`) | 1200 | 150 | `45` (đơn) / `65` (AOE) | **4 unit** | Tối đa **`2.5 × Giant`** (`240px`) | 50 |
+| Khổng lồ (`giant`) | 1500 | 1050 | `42` (đập AOE) / `30` (dậm) | **4 unit** | Cận | 75 |
 
 - **Thu nhập nền**: `+12◆/s` + `+35◆/s` mỗi thợ đang đào. Tượng mỗi bên `2500 HP` (mốc `75% / 50% / 25%`).
-- **Mũi tên vật lý của Cung thủ**: Cung thủ chỉ là điểm phát động sinh vật thể mũi tên bay thật (chỉ tính sát thương khi chạm hitbox địch). Bắn tầm hiệu quả đi **quỹ đạo parabol góc phần tư thứ nhất** (vượt qua hàng trước để triệt tiêu tuyến sau địch); khi bị áp sát bắn **đường thẳng**. Mũi tên trượt **găm xuống đất theo góc chạm và biến mất sau `5s`**.
+- **Mũi tên vật lý của Cung thủ**: Mảnh, tốc độ bay nhanh, giới hạn cứng tầm tối đa **`3 × Giant` (`288px`)** (không tự động bắn xuyên bản đồ). Mũi tên trượt găm đất sẽ tự xóa sau **`1 giây`**.
 
-## Chỉ huy toàn quân & Điều khiển nhóm riêng (Micro)
+## Chỉ huy toàn quân
 
-- **Lệnh toàn quân (`Rút / Thủ / Công`) luôn có mức ưu tiên cao nhất.**
-- Bấm **`CHỌN [C]`** để chọn 1 đơn vị hoặc quét chọn 1 nhóm (có vòng xanh dưới chân) và ra lệnh ở thanh phụ nằm ngay dưới thanh lệnh tổng (`ĐIỂM CÔNG`, `ĐIỂM THỦ`, `ÉP ĐÀO`, `BỎ [Esc]`).
-- **Tự rút của Thợ**: Địch vào khu Phòng thủ → thợ tự rút về khu An toàn; người chơi chỉ giữ thợ đào tiếp khi đang chọn riêng + ép đào (bỏ chọn hoặc bật Rút là lập tức rút về).
+- Điều khiển gọn nhẹ nhịp độ nhanh với 3 lệnh toàn quân: **`Rút [W]`**, **`Thủ [Q]`**, **`Công [E]`** (đã lược bỏ chế độ chọn nhóm lẻ).
+- **Tự rút của Thợ**: Địch tràn vào khu Phòng thủ → thợ tự rút về khu An toàn; khi lệnh `Thủ` bật, lính tự động dâng cao hơn thợ xa nhất `1 × Giant` để bọc lót.
 
-## Bot AI: 4 mốc HP (không cộng dồn) & Luật xả phép mua riêng
+## Bot AI: Chủ động tấn công dồn dập, giữ 3–5 quân thủ & 4 mốc HP (không cộng dồn)
+
+- **Thế đánh chủ động**: Khi Bot áp đảo về lực chiến (`>= 1.15×`) hoặc quân số (`hơn >= 2 lính chiến đấu`), Bot lập tức **tấn công dồn dập** trên mọi giai đoạn, đẩy cả Cung thủ & Pháp sư lên tuyến chiến đấu; chỉ giữ **`3–5` lính ngẫu nhiên** ở lại giữ nhà/mỏ.
 
 - **Buff theo 4 mốc %HP tượng Bot (tách biệt theo mốc hiện tại, KHÔNG cộng dồn)**:
   1. `75%–100% HP`: Không buff thêm gì; ưu tiên Thủ, cử `2–5` quân thám thính.
@@ -51,6 +52,8 @@ Tham khảo chuẩn **Stick War: Legacy**, giới hạn dân số tối đa **`2
   - Khi **Công**: giao tranh căng ở giữa → ưu tiên **Khiên** (chỉ bật khi hàm `isInActiveCombat` xác nhận đang đánh nhau) > **Vụ Nổ Nấm** > **Sét** > **Băng Gai**; khi áp sát khu thủ người chơi và chết nhiều → ưu tiên **Khiên** bảo vệ + **Sét/Băng** chặn đường rút về khu An toàn.
 
 ## 5 Phép hỗ trợ tích trữ (`patch-gg/pixelfx`) & Sự kiện Thính tiếp tế (`30s`)
+
+- **Phạm vi thi triển phép định hướng**: Trong **nửa sân nhà** được cast tự do mọi vị trí; khi sang **nửa sân địch**, tầm cast tối đa bị giới hạn tại **`vị trí quân cao nhất bên mình + 1 chiều cao Giant (+96px)`** (hiển thị đường giới hạn trực quan khi ngắm phép).
 
 1. **Khiên Quân (`275◆ · Z`)**: Thêm thanh giáp xanh ngay trên thanh máu từng lính (không vẽ vòm tròn rối mắt), tồn tại **`30s`**.
 2. **Khiên Tượng (`300◆ · G`, kích hoạt ngay)**: Bọc vòm khiên năng lượng 360° (`holy/divine-shield` của `pixelfx`) quanh Tượng nhà, cộng **`+450` giáp hấp thụ sát thương** (tối đa `600`, hiệu lực **`15s`**) kèm thanh giáp xanh trên thanh máu Tượng.

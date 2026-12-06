@@ -37,8 +37,9 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
   const MAX_STATUE_HP = 2500;
   const MAX_STATUE_SHIELD = 600;
   const MAX_MINERS = 4;
-  const MAX_POP = 24;
-  const ARROW_GRAVITY = 380;
+  const MAX_POP = 24;          // Unit cap (combat units ONLY; miners do NOT consume unit slots!)
+  const GIANT_H = 96;          // Standard Giant height unit in logical px (Archer=3x, Mage=2.5x, Spell/Def=+1x)
+  const ARROW_GRAVITY = 720;   // Crisp, fast parabolic arc gravity
 
   // Offline Mine Layout (Player #1 behind Statue in Defense; Bot #1 sheltered in Safe Zone for challenge!)
   const MINES = [
@@ -52,14 +53,14 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
     { side: 1, zone: 'attack',        x: 2180, y: 320 },
   ];
 
-  // Stick War Legacy balanced unit specs (cost, HP, damage, weighted pop slot, power score)
+  // Stick War Legacy balanced unit specs (cost, HP, damage, weighted UNIT slot — Miners = 0 units!, Giant-height scaled ranges)
   const SPECS = {
-    miner:  { name: 'Thợ mỏ',     cost: 150,  hp: 100,  speed: 48, range: 16,  dmg: 0,  pop: 1, power: 0,  ranged: false, moveAct: 'walk' },
-    sword:  { name: 'Kiếm sĩ',    cost: 125,  hp: 100,  speed: 78, range: 28,  dmg: 14, pop: 1, power: 10, ranged: false, moveAct: 'run' },
-    archer: { name: 'Cung thủ',   cost: 300,  hp: 75,   speed: 56, range: 245, dmg: 12, pop: 1, power: 16, ranged: true,  moveAct: 'run' },
-    sparta: { name: 'Giáo khiên', cost: 500,  hp: 420,  speed: 55, range: 36,  dmg: 20, pop: 2, power: 30, ranged: false, moveAct: 'run' },
-    mage:   { name: 'Pháp sư',    cost: 1200, hp: 150,  speed: 48, range: 260, dmg: 45, pop: 4, power: 50, ranged: true,  moveAct: 'fly' },
-    giant:  { name: 'Khổng lồ',   cost: 1500, hp: 1050, speed: 34, range: 52,  dmg: 42, pop: 4, power: 75, ranged: false, moveAct: 'walk' },
+    miner:  { name: 'Thợ mỏ',     cost: 150,  hp: 100,  speed: 48, range: 16,                      dmg: 0,  pop: 0, power: 0,  ranged: false, moveAct: 'walk' },
+    sword:  { name: 'Kiếm sĩ',    cost: 125,  hp: 100,  speed: 78, range: 28,                      dmg: 14, pop: 1, power: 10, ranged: false, moveAct: 'run' },
+    archer: { name: 'Cung thủ',   cost: 300,  hp: 75,   speed: 56, range: GIANT_H * 3,             dmg: 12, pop: 1, power: 16, ranged: true,  moveAct: 'run' },
+    sparta: { name: 'Giáo khiên', cost: 500,  hp: 420,  speed: 55, range: 36,                      dmg: 20, pop: 2, power: 30, ranged: false, moveAct: 'run' },
+    mage:   { name: 'Pháp sư',    cost: 1200, hp: 150,  speed: 48, range: Math.round(GIANT_H * 2.5), dmg: 45, pop: 4, power: 50, ranged: true,  moveAct: 'fly' },
+    giant:  { name: 'Khổng lồ',   cost: 1500, hp: 1050, speed: 34, range: 52,                      dmg: 42, pop: 4, power: 75, ranged: false, moveAct: 'walk' },
   };
 
   // 5 Stockpilable Support Spells (Unit Shield bar-only, Statue Shield 360° dome, Ice Spikes, Sky Lightning, X-Stem Mushroom)
@@ -204,7 +205,6 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
   let draggingCam = false;
   let dragStartX = 0;
   let camStartX = 0;
-  let dragBox = null;
   let mouseView = { x: VIEW_W / 2, y: 280, inside: false };
   let shake = 0;
 
@@ -250,15 +250,11 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       spears: [],         // Thrown Spartan spears
       popups: [],
       sparks: [],
-      toast: { text: `${stg.title} — 1 Thợ khởi đầu · Trần ${MAX_POP} quân · Thính mỗi 30s`, color: '#81c8cb', life: 4.0 },
+      toast: { text: `${stg.title} — 1 Thợ khởi đầu · Trần ${MAX_POP} unit (ko tính thợ) · Thính mỗi 30s`, color: '#81c8cb', life: 4.0 },
 
       spells: { shield: 0, statueShield: 0, slow: 0, lightning: 0, explosion: 0 },
       botSpells: { shield: 0, statueShield: 0, slow: 0, lightning: 0, explosion: 0 },
       armedSpell: null,
-
-      microMode: false,
-      microOrderMode: null,
-      selectedIds: new Set(),
 
       crateTimer: 30.0,
       crate: null,
@@ -283,6 +279,29 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
     return p;
   }
 
+  // Directional spell frontier limit:
+  // Full freedom on own half; on enemy half, capped at furthest living allied unit + 1 Giant height (GIANT_H)!
+  function getSpellXBounds(side) {
+    const allies = state.units.filter(u => u.side === side && u.hp > 0);
+    if (side === 0) {
+      const highestX = allies.length ? Math.max(...allies.map(u => u.x)) : STATUE_L;
+      return { minX: 40, maxX: Math.min(WORLD_W - 40, Math.max(CENTER_X, highestX + GIANT_H)) };
+    }
+    const lowestX = allies.length ? Math.min(...allies.map(u => u.x)) : STATUE_R;
+    return { minX: Math.max(40, Math.min(CENTER_X, lowestX - GIANT_H)), maxX: WORLD_W - 40 };
+  }
+
+  // Dynamic Defense Line ("THỦ"): always protects the furthest forward living Miner + 1 Giant height!
+  function getDefenseFrontX(side) {
+    const miners = state.units.filter(u => u.side === side && u.type === 'miner' && u.hp > 0);
+    if (side === 0) {
+      const highestMiner = miners.length ? Math.max(...miners.map(m => m.x)) : STATUE_L;
+      return Math.min(ATK_L + 40, Math.max(STATUE_L + GIANT_H, highestMiner + GIANT_H));
+    }
+    const lowestMiner = miners.length ? Math.min(...miners.map(m => m.x)) : STATUE_R;
+    return Math.max(ATK_R - 40, Math.min(STATUE_R - GIANT_H, lowestMiner - GIANT_H));
+  }
+
   function getPopUsed(side) {
     let p = 0;
     for (const u of state.units) if (u.side === side && u.hp > 0) p += SPECS[u.type].pop;
@@ -300,8 +319,8 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       if (side === 0 && !free) setToast('Đã đạt tối đa 4 Thợ mỏ (4/4)!', '#e99981', 2.0);
       return false;
     }
-    if (getPopUsed(side) + spec.pop > MAX_POP) {
-      if (side === 0 && !free) setToast(`Không đủ chỗ dân số (${getPopUsed(0)}/${MAX_POP}, cần +${spec.pop})!`, '#e99981', 2.0);
+    if (spec.pop > 0 && getPopUsed(side) + spec.pop > MAX_POP) {
+      if (side === 0 && !free) setToast(`Không đủ giới hạn unit (${getPopUsed(0)}/${MAX_POP} unit, cần +${spec.pop})!`, '#e99981', 2.0);
       return false;
     }
     if (!free) {
@@ -362,60 +381,6 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
   function setOrder(ord) {
     if (!['retreat', 'defend', 'attack'].includes(ord)) return;
     state.order = ord;
-    state.microOrderMode = null;
-    for (const u of state.units) {
-      if (u.side !== 0) continue;
-      if (ord === 'retreat') u.microOrder = null;
-      else if (u.microOrder && u.microOrder.type !== 'mine' && u.microOrder.type !== ord) u.microOrder = null;
-    }
-    if (ord === 'retreat') state.selectedIds.clear();
-    notifyHud();
-  }
-
-  function toggleMicroMode(forceVal) {
-    state.microMode = forceVal !== undefined ? !!forceVal : !state.microMode;
-    state.armedSpell = null;
-    state.microOrderMode = null;
-    if (!state.microMode) clearSelection();
-    updateCursor();
-    notifyHud();
-  }
-
-  function clearSelection() {
-    for (const u of state.units) {
-      if (u.side === 0 && u.microOrder && u.microOrder.type === 'mine') u.microOrder = null;
-    }
-    state.selectedIds.clear();
-    state.microOrderMode = null;
-    updateCursor();
-    notifyHud();
-  }
-
-  function armMicroOrder(kind) {
-    if (state.selectedIds.size === 0) {
-      setToast('Hãy chọn ít nhất 1 quân trước khi ra lệnh riêng!', '#e99981', 2.0);
-      return;
-    }
-    if (kind === 'mine') {
-      let count = 0;
-      for (const u of state.units) {
-        if (u.side === 0 && state.selectedIds.has(u.id) && u.type === 'miner') {
-          u.microOrder = { type: 'mine' };
-          count++;
-        }
-      }
-      setToast(count > 0 ? `Đã ép ${count} Thợ ở lại đào (giữ chọn để duy trì)!` : 'Không có Thợ mỏ trong nhóm đang chọn.', '#e8ba66', 2.4);
-      state.microOrderMode = null;
-      notifyHud();
-      return;
-    }
-    if (state.order === 'retreat') {
-      setToast('Đang RÚT toàn quân (ưu tiên cao nhất)!', '#e99981', 2.2);
-      return;
-    }
-    state.microOrderMode = state.microOrderMode === kind ? null : kind;
-    state.armedSpell = null;
-    updateCursor();
     notifyHud();
   }
 
@@ -453,15 +418,22 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       return;
     }
     state.armedSpell = key;
-    state.microOrderMode = null;
     updateCursor();
     notifyHud();
   }
 
-  // Cast directional spell (freeCast = true ONLY for Bot's non-stacking 25-50% / 0-25% HP-tier buff!)
+  // Cast directional spell (enforces getSpellXBounds: free on own half, capped at furthest ally + 1 GIANT_H on enemy half!)
   function castSpellAt(key, wx, wy, side = 0, freeCast = false) {
     const sp = SPELLS[key];
     if (!sp) return false;
+    if (!sp.instant) {
+      const bounds = getSpellXBounds(side);
+      if (side === 0 && wx > bounds.maxX + 8) {
+        setToast('Ngoài tầm phép! Sang nửa địch chỉ cast tối đa quân cao nhất + 1 chiều cao Giant.', '#e99981', 2.4);
+        return false;
+      }
+      wx = Math.max(bounds.minX, Math.min(bounds.maxX, wx));
+    }
     if (!freeCast) {
       const stock = side === 0 ? state.spells : state.botSpells;
       if (stock[key] <= 0) return false;
@@ -553,8 +525,7 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
   }
 
   function updateCursor() {
-    if (state.armedSpell || state.microOrderMode) canvas.style.cursor = 'crosshair';
-    else if (state.microMode) canvas.style.cursor = 'cell';
+    if (state.armedSpell) canvas.style.cursor = 'crosshair';
     else canvas.style.cursor = 'grab';
   }
 
@@ -652,13 +623,14 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
     }
   }
 
-  // Ballistic Parabolic Arrow Launcher (Quadrant I along facing direction — Hình 3!)
+  // Ballistic Parabolic Arrow Launcher — strictly capped at maxRange = 3 * GIANT_H (288px), fast velocity, 1s ground cleanup!
   function launchBallisticArrow(archer, foes, enemyBaseX) {
-    const startX = archer.x + archer.facing * 16;
+    const startX = archer.x + archer.facing * 14;
     const startY = archer.y - 30;
     const dir = archer.facing;
+    const maxRange = SPECS.archer.range; // Strictly 3 * GIANT_H = 288px!
 
-    // Check if an enemy is right in melee range -> flat direct shot!
+    // Check if an enemy is right in melee range -> fast flat direct shot!
     const nearFoe = foes.find(f => Math.abs(f.x - archer.x) <= 95);
     let targetX, targetY, isArc;
 
@@ -667,36 +639,44 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       targetY = nearFoe.y;
       isArc = false;
     } else {
-      // Effective range: prioritize sniping enemy BACKLINE (archer/mage) with parabolic arc over frontliners!
+      // Strictly filter ONLY enemies within maxRange (no cross-map auto-targeting!)
       const inRange = foes.filter(f => {
         const dx = (f.x - archer.x) * dir;
-        return dx > 30 && dx <= SPECS.archer.range + 35;
+        return dx > 12 && dx <= maxRange;
       });
       const backliners = inRange.filter(f => SPECS[f.type].ranged);
       const chosen = backliners.length > 0
         ? backliners[Math.floor(Math.random() * backliners.length)]
         : inRange[0];
-      targetX = chosen ? chosen.x : enemyBaseX;
-      targetY = chosen ? chosen.y : 262;
+      if (chosen) {
+        targetX = chosen.x;
+        targetY = chosen.y;
+      } else if (Math.abs(enemyBaseX - archer.x) <= maxRange + 24) {
+        targetX = enemyBaseX;
+        targetY = 262;
+      } else {
+        // Nothing within 3*GIANT_H -> fire max-range volley capped strictly at maxRange
+        targetX = archer.x + dir * maxRange;
+        targetY = archer.y;
+      }
       isArc = Math.abs(targetX - startX) > 95;
     }
 
-    const dx = Math.max(40, Math.abs(targetX - startX));
+    // Clamp horizontal travel strictly to <= maxRange (3 * GIANT_H = 288px)
+    const dx = Math.max(36, Math.min(maxRange, Math.abs(targetX - startX)));
     let vx, vy;
     if (!isArc) {
-      // Close-range flat line-drive shot (Quadrant I shallow angle ~4-8 deg)
-      const spd = 370;
-      const ang = (4 + Math.random() * 4) * (Math.PI / 180);
+      // Crisp, fast close-range flat shot
+      const spd = 560;
+      const ang = (3 + Math.random() * 3) * (Math.PI / 180);
       vx = dir * Math.cos(ang) * spd;
       vy = -Math.sin(ang) * spd;
     } else {
-      // True Quadrant-I parabolic arc (elevation ~24-48 deg depending on distance!)
-      const flightT = Math.max(0.48, Math.min(0.95, dx / 255));
+      // Fast, athletic Quadrant-I parabolic arc (0.26s..0.58s flight time)
+      const flightT = Math.max(0.26, Math.min(0.58, dx / 460));
       vx = dir * (dx / flightT);
-      // Solve y(T) = startY + vy*T + 0.5*g*T^2 = targetY - 22 (aim chest/head height!)
       vy = ((targetY - 22 - startY) - 0.5 * ARROW_GRAVITY * flightT * flightT) / flightT;
-      // Clamp strictly inside Quadrant I (vy < -18 upward launch!)
-      vy = Math.min(-24, Math.max(-290, vy));
+      vy = Math.min(-42, Math.max(-360, vy));
     }
 
     state.arrows.push({
@@ -709,16 +689,18 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       vy,
       groundY: Math.max(GROUND_TOP + 12, Math.min(GROUND_BOT - 4, targetY)),
       isArc,
-      dmg: isArc ? 20 : 12, // Plunging arc shot punishes enemy backliners!
+      dmg: isArc ? 20 : 12,
       stuck: false,
-      stuckTimer: 5.0, // Missed arrows remain embedded in snow for 5 seconds!
+      stuckTimer: 1.0, // Missed arrows vanish cleanly after 1.0s!
       angle: Math.atan2(vy, vx),
     });
   }
 
   function castMageFireball(tx, ty, side, startX) {
     const dir = tx >= startX ? 1 : -1;
-    state.fireballs.push({ side, x: startX, y: ty - 28, tx, ty, vx: dir * 285, frame: 0, acc: 0, dmg: 45 });
+    // Strictly clamp Mage range to 2.5 * GIANT_H (240px)!
+    const clampedTx = startX + dir * Math.min(SPECS.mage.range, Math.abs(tx - startX));
+    state.fireballs.push({ side, x: startX, y: ty - 28, tx: clampedTx, ty, vx: dir * 320, frame: 0, acc: 0, dmg: 45 });
   }
 
   function spawnMageExplosion(x, y, side, dmg, radius = 72) {
@@ -804,39 +786,53 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       }
     }
 
-    // 2. Tactical Decision Cycle
+    // 2. Aggressive Tactical Decision Cycle:
+    // - Whenever Bot leads in force (bPower >= pPower*1.15) OR unit count (+2 units), ATTACK RELENTLESSLY!
+    // - Home defense keeps ONLY 3-5 random guards at base; EVERYONE ELSE (including Archers & Mages!) marches out to fight!
     state.botDecisionTimer -= dt;
     if (state.botDecisionTimer <= 0) {
-      state.botDecisionTimer = 2.2 + Math.random() * 1.1;
+      state.botDecisionTimer = 3.8 + Math.random() * 1.4;
       const roll = Math.random();
-      const powerRatio = bPower / Math.max(18, pPower);
-      const enemiesInBotDef = playerCombat.some(u => u.x >= DEF_R - 40);
+      const powerRatio = bPower / Math.max(16, pPower);
+      const botDominant = (bPower >= 35 && powerRatio >= 1.15) || (botCombat.length >= playerCombat.length + 2 && botCombat.length >= 4);
+      const enemiesInBotDef = playerCombat.some(u => u.x >= DEF_R - 60);
 
       for (const u of botCombat) {
-        // Keep scouts committed if they're already deep in Player territory so they don't stall at Statue!
         if (u.botRole === 'scout' && u.x <= ATK_L) continue;
         u.botRole = 'main';
       }
 
-      if (enemiesInBotDef && state.botPhase === 4 && bPower < pPower * 0.9) {
+      if (enemiesInBotDef && bPower < pPower * 0.85) {
         state.enemyOrder = 'defend';
+      } else if (botDominant) {
+        // Superior power or numbers -> relentless push across ALL phases!
+        state.enemyOrder = 'attack';
       } else if (state.botPhase === 1) {
-        state.enemyOrder = (powerRatio > 1.6 && roll < 0.25) ? 'attack' : 'defend';
-        const scoutTarget = Math.min(botCombat.length, Math.max(2, Math.min(5, Math.floor(botCombat.length * 0.4))));
-        if (state.enemyOrder === 'defend' && botCombat.length >= 3) {
-          const sorted = [...botCombat].sort((a, b) => (SPECS[a.type].ranged ? 1 : 0) - (SPECS[b.type].ranged ? 1 : 0));
-          for (let i = 0; i < scoutTarget; i++) sorted[i].botRole = 'scout';
-        }
+        state.enemyOrder = (botCombat.length >= 5 && (powerRatio >= 0.95 || roll < 0.55)) ? 'attack' : 'defend';
       } else if (state.botPhase === 2) {
-        state.enemyOrder = (bPower >= 45 && (powerRatio >= 0.8 || roll < 0.5)) ? 'attack' : 'defend';
-        if (state.enemyOrder === 'attack' && botCombat.length >= 4) {
-          const guardCount = Math.max(1, Math.round(botCombat.length * 0.25));
-          for (let i = 0; i < guardCount; i++) botCombat[botCombat.length - 1 - i].botRole = 'guard';
-        }
+        state.enemyOrder = (bPower >= 35 && (powerRatio >= 0.78 || roll < 0.65)) ? 'attack' : 'defend';
       } else if (state.botPhase === 3) {
-        state.enemyOrder = (botCombat.length >= 2 || roll < 0.7) ? 'attack' : 'defend';
+        state.enemyOrder = (botCombat.length >= 2 || roll < 0.78) ? 'attack' : 'defend';
       } else {
-        state.enemyOrder = (powerRatio >= 1.15 && bPower >= 65) ? 'attack' : 'defend';
+        state.enemyOrder = (powerRatio >= 1.0 && bPower >= 50) ? 'attack' : 'defend';
+      }
+
+      // Assign ONLY 3-5 random garrison soldiers to guard home; everyone else (Archers & Mages included!) attacks!
+      if (botCombat.length >= 6) {
+        const shuffled = [...botCombat].sort(() => Math.random() - 0.5);
+        const wantGuards = 3 + Math.floor(Math.random() * 3); // 3..5 random guards
+        if (state.enemyOrder === 'attack') {
+          const guardCount = botDominant ? Math.min(wantGuards, Math.max(0, botCombat.length - 5)) : Math.min(wantGuards, Math.max(1, botCombat.length - 4));
+          for (let i = 0; i < guardCount; i++) shuffled[i].botRole = 'guard';
+        } else {
+          // Even in defend posture, keep 3-5 random guards at home and send the rest (incl. ranged!) out to raid!
+          const guardCount = Math.min(wantGuards, botCombat.length);
+          for (let i = guardCount; i < shuffled.length; i++) shuffled[i].botRole = 'scout';
+        }
+      } else if (state.enemyOrder === 'defend' && botCombat.length >= 3 && !enemiesInBotDef) {
+        // Small early force: send 2-3 raiders (including archers!) instead of camping passively
+        const shuffled = [...botCombat].sort(() => Math.random() - 0.5);
+        for (let i = 0; i < Math.min(3, shuffled.length - 1); i++) shuffled[i].botRole = 'scout';
       }
     }
 
@@ -1034,7 +1030,7 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
         const eligible = state.units.filter(u => {
           if (u.side !== side || u.hp <= 0) return false;
           if (!['sword', 'sparta', 'archer'].includes(u.type)) return false;
-          if (side === 0) return state.order === 'attack' || (u.microOrder && u.microOrder.type === 'attack');
+          if (side === 0) return state.order === 'attack';
           return u.botRole !== 'guard';
         });
         if (eligible.length > 0) {
@@ -1043,6 +1039,9 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
         }
       }
     }
+
+    // Dynamic Defense Lines: highest living Miner + 1 Giant height (GIANT_H = 96px)!
+    const defFront = [getDefenseFrontX(0), getDefenseFrontX(1)];
 
     // Zone threats & frontlines
     const enemiesInDef = [
@@ -1134,9 +1133,11 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
           castMageFireball(tx, ty, u.side, u.x + u.facing * 22);
         } else if (u.type === 'mage' && u.action === 'cast_aoe' && u.frame >= 6 && !u.hitDealt) {
           u.hitDealt = true; u.lastCombatTime = state.time;
-          const tx = foe ? foe.x : enemyBaseX;
-          const ty = foe ? foe.y : u.y;
-          spawnMageExplosion(tx, ty, u.side, 65, 72);
+          const rawTx = foe ? foe.x : enemyBaseX;
+          const rawTy = foe ? foe.y : u.y;
+          const dirM = rawTx >= u.x ? 1 : -1;
+          const tx = u.x + dirM * Math.min(SPECS.mage.range, Math.abs(rawTx - u.x));
+          spawnMageExplosion(tx, rawTy, u.side, 65, 72);
         } else if (u.type === 'giant' && (u.action === 'smash' || u.action === 'stomp') && u.frame >= 5 && !u.hitDealt) {
           u.hitDealt = true; u.lastCombatTime = state.time; shake = Math.max(shake, 5.0);
           const radius = u.action === 'smash' ? 74 : 62;
@@ -1165,9 +1166,8 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       if (u.type === 'miner') {
         const m = u.mine >= 0 ? MINES[u.mine] : MINES[u.side * 4];
         const isSafeMine = m.zone === 'safe';
-        const isForcedMicro = u.side === 0 && state.selectedIds.has(u.id) && u.microOrder && u.microOrder.type === 'mine';
         const defThreat = enemiesInDef[u.side] > 0 && !(alliesInDef[u.side] >= enemiesInDef[u.side] * 2);
-        const mustRetreat = globalOrd === 'retreat' || (!isSafeMine && defThreat && !isForcedMicro);
+        const mustRetreat = globalOrd === 'retreat' || (!isSafeMine && defThreat);
 
         // Sheltered miners wait deeply in Safe Zone (behind camera margin if needed!)
         const gx = mustRetreat ? (u.side === 0 ? -24 - (u.id % 4) * 14 : WORLD_W + 24 + (u.id % 4) * 14) : (m.x + (u.side === 0 ? -44 : 44));
@@ -1213,15 +1213,13 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       const foe = foes[0];
       const foeDist = foe ? Math.hypot(foe.x - u.x, (foe.y - u.y) * 1.15) : Infinity;
 
-      // 3. HALF-WIDTH SAFE ZONE SHELTER (Ranged visible at wooden stakes firing out; Melee waits deeper behind camera!)
+      // 3. HALF-WIDTH SAFE ZONE SHELTER (Only when global RETREAT order is active — Bot Archers/Mages ALWAYS deploy out!)
       const inOwnSafe = u.side === 0 ? u.x <= SAFE_L : u.x >= SAFE_R;
-      const botRangedMustShelter = u.side === 1 && spec.ranged && meleeOutOfSafe[1] < 1 && inOwnSafe;
-      // Only wait if NO allied melee is out on the field yet AND one is emerging from Safe Zone (never freeze archers when a new Sword spawns!)
       const playerRangedWaitMelee = u.side === 0 && spec.ranged && globalOrd !== 'retreat' && inOwnSafe &&
         meleeOutOfSafe[0] < 1 &&
         state.units.some(m => m.side === 0 && m.type !== 'miner' && !SPECS[m.type].ranged && m.hp > 0 && m.x <= SAFE_L + 10);
 
-      if (globalOrd === 'retreat' || botRangedMustShelter || playerRangedWaitMelee) {
+      if (globalOrd === 'retreat' || playerRangedWaitMelee) {
         const edgeX = u.side === 0
           ? (spec.ranged ? (68 + (u.laneFrac - 0.5) * 28) : (-20 - (u.id % 5) * 16))
           : (spec.ranged ? (WORLD_W - 68 - (u.laneFrac - 0.5) * 28) : (WORLD_W + 20 + (u.id % 5) * 16));
@@ -1257,10 +1255,10 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
         continue;
       }
 
-      // 5. COMBAT & DIAGONAL ECHELON POSITIONING (Hình 4!)
-      const effOrd = (u.side === 0 && u.microOrder && u.microOrder.type !== 'mine')
-        ? u.microOrder.type
-        : (u.side === 1 && u.botRole === 'scout' ? 'attack' : (u.side === 1 && u.botRole === 'guard' ? 'defend' : globalOrd));
+      // 5. COMBAT & DYNAMIC DEFENSE ECHELON POSITIONING
+      const effOrd = u.side === 1
+        ? (u.botRole === 'scout' ? 'attack' : (u.botRole === 'guard' ? 'defend' : globalOrd))
+        : globalOrd;
 
       if (u.type === 'sparta' && u.spearState === 0 && foe && foeDist > 75 && foeDist < 160 && effOrd === 'attack' && u.specialCd <= 0) {
         u.facing = Math.sign(foe.x - u.x) || 1;
@@ -1274,26 +1272,23 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       }
 
       const distToStatue = Math.abs(enemyBaseX - u.x);
-      const canHitStatue = effOrd === 'attack' && distToStatue <= spec.range + 42;
-      if ((foe && foeDist <= spec.range + 6) || canHitStatue) {
-        const hitFoe = foe && foeDist <= spec.range + 6;
-        u.facing = hitFoe ? (Math.sign(foe.x - u.x) || 1) : (u.side === 0 ? 1 : -1);
-        triggerAttack(u, spec, cfg, hitFoe ? foe : null, hitFoe ? foeDist : distToStatue);
+      const canHitStatue = effOrd === 'attack' && distToStatue <= spec.range + (spec.ranged ? 18 : 42);
+      const foeInRange = foe && foeDist <= (spec.ranged ? spec.range : spec.range + 6);
+      if (foeInRange || canHitStatue) {
+        u.facing = foeInRange ? (Math.sign(foe.x - u.x) || 1) : (u.side === 0 ? 1 : -1);
+        triggerAttack(u, spec, cfg, foeInRange ? foe : null, foeInRange ? foeDist : distToStatue);
       } else {
         let gx;
         let gy = u.y;
         let engagingFoe = false;
-        if (u.side === 0 && u.microOrder && u.microOrder.x !== undefined) {
-          gx = u.microOrder.x + (u.laneFrac - 0.5) * 54;
-          if (u.microOrder.type === 'attack' && foe && Math.abs(foe.x - u.microOrder.x) < 180) {
-            gx = foe.x; gy = foe.y; engagingFoe = true;
-          }
-        } else if (effOrd === 'defend') {
+        if (effOrd === 'defend') {
+          // Dynamic Defense Front = highest living allied Miner + 1 Giant height (protects ALL active miners + Statue!)
+          const frontX = defFront[u.side];
           const defTarget = u.side === 0
-            ? getDiagonalStagingX(u, STATUE_L + 24, 860)
-            : getDiagonalStagingX(u, STATUE_R - 24, 2340);
-          const foeThreateningDef = foe && (u.side === 0 ? foe.x <= DEF_L + 90 : foe.x >= DEF_R - 90);
-          if (foe && (foeThreateningDef || Math.abs(foe.x - defTarget) < 220)) {
+            ? getDiagonalStagingX(u, Math.max(STATUE_L + 20, frontX - 240), frontX)
+            : getDiagonalStagingX(u, Math.min(STATUE_R - 20, frontX + 240), frontX);
+          const foeThreateningDef = foe && (u.side === 0 ? foe.x <= frontX + 100 : foe.x >= frontX - 100);
+          if (foe && (foeThreateningDef || Math.abs(foe.x - defTarget) < 200)) {
             gx = foe.x; gy = foe.y; engagingFoe = true;
           } else {
             gx = defTarget;
@@ -1357,7 +1352,6 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       const u = state.units[i];
       if (u.hp <= 0) {
         if (u.side === 1 && u.type !== 'miner') state.recentBotDeaths.push(state.time);
-        state.selectedIds.delete(u.id);
         state.corpses.push({ type: u.type, side: u.side, x: u.x, y: u.y, facing: u.facing, frame: 0, acc: 0, ttl: 2.2 });
         state.units.splice(i, 1);
       }
@@ -1400,10 +1394,10 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       } else if (damageStatueIfNear(1 - a.side, a.x, 24, a.dmg)) {
         state.arrows.splice(i, 1);
       } else if (a.y >= a.groundY) {
-        // Missed arrow embeds cleanly into the snow at its impact angle for 5 seconds!
+        // Missed arrow embeds briefly in snow and deletes itself within 1.0s!
         a.y = a.groundY;
         a.stuck = true;
-        a.stuckTimer = 5.0;
+        a.stuckTimer = 1.0;
       } else if (a.x < -160 || a.x > WORLD_W + 160) {
         state.arrows.splice(i, 1);
       }
@@ -1730,10 +1724,6 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
           const x = Math.round(u.x), y = Math.round(u.y);
           const sw = u.type === 'giant' ? 24 : 11;
           ctx.fillStyle = 'rgba(12, 26, 38, 0.28)'; ctx.fillRect(x - sw, y - 1, sw * 2, 4);
-          if (state.selectedIds.has(u.id)) {
-            ctx.strokeStyle = '#6ef2ff'; ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.ellipse(x, y + 1, sw + 6, 5, 0, 0, Math.PI * 2); ctx.stroke();
-          }
           drawUnitSprite(u.type, u.side, u.action, u.frame, x, y, u.facing);
           if (u.slowTimer > 0) { ctx.fillStyle = '#9ad4ff'; ctx.fillRect(x - 6, y - 3, 12, 2); }
           if (state.crate && state.crate.carrierId === u.id) {
@@ -1750,16 +1740,15 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
     queue.sort((a, b) => a.y - b.y);
     for (const item of queue) item.fn();
 
-    // Airborne Ballistic Parabolic Arrows (high-contrast #0b0f17-outlined sprite + crisp wind streak over snow!)
+    // Airborne Ballistic Parabolic Arrows (sleek slim 48x14 HD sprite @ sc=0.42 -> 20x6 logical + crisp flight streak!)
     for (const a of state.arrows) {
       if (a.stuck) continue;
-      // Crisp directional flight trail so arrows pop clearly over pure white snow!
       const spd = Math.hypot(a.vx, a.vy) || 1;
-      const tx0 = a.x - (a.vx / spd) * 26;
-      const ty0 = a.y - (a.vy / spd) * 26;
+      const tx0 = a.x - (a.vx / spd) * 18;
+      const ty0 = a.y - (a.vy / spd) * 18;
       ctx.save();
-      ctx.strokeStyle = a.side === 1 ? 'rgba(220, 38, 38, 0.62)' : 'rgba(13, 148, 136, 0.62)';
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = a.side === 1 ? 'rgba(220, 38, 38, 0.45)' : 'rgba(13, 148, 136, 0.45)';
+      ctx.lineWidth = 1.25;
       ctx.beginPath();
       ctx.moveTo(Math.round(tx0), Math.round(ty0));
       ctx.lineTo(Math.round(a.x), Math.round(a.y));
@@ -1771,7 +1760,7 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
         ctx.save();
         ctx.translate(Math.round(a.x), Math.round(a.y));
         ctx.rotate(a.angle);
-        const sc = 0.45; // 80x28 HD -> 36x13 logical = 72x26 HD px!
+        const sc = 0.42; // 48x14 HD -> sleek 20x6 logical = 40x12 HD px!
         ctx.drawImage(im, -Math.round(im.width * sc / 2), -Math.round(im.height * sc / 2), Math.round(im.width * sc), Math.round(im.height * sc));
         ctx.restore();
       }
@@ -1845,20 +1834,35 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       }
     }
 
-    // Directional Spell / Micro Point Targeting Reticle
-    if (mouseView.inside && (state.armedSpell || state.microOrderMode)) {
-      const wx = mouseView.x + camX;
-      const wy = Math.max(GROUND_TOP + 8, Math.min(GROUND_BOT - 6, mouseView.y));
-      const sp = state.armedSpell ? SPELLS[state.armedSpell] : null;
-      const col = sp ? sp.color : (state.microOrderMode === 'attack' ? '#ff6b5e' : '#81c8cb');
-      const r = sp ? sp.radius : 28;
+    // Directional Spell Targeting Reticle + Enemy-Half Frontier Limit Line!
+    if (state.armedSpell) {
+      const bounds = getSpellXBounds(0);
+      // Draw subtle glowing frontier boundary showing max cast reach on enemy half
       ctx.save();
-      ctx.strokeStyle = col; ctx.fillStyle = col; ctx.globalAlpha = 0.16;
-      ctx.beginPath(); ctx.ellipse(Math.round(wx), Math.round(wy), r, Math.round(r * 0.36), 0, 0, Math.PI * 2); ctx.fill();
-      ctx.globalAlpha = 0.92; ctx.lineWidth = 2; ctx.stroke();
-      ctx.fillRect(Math.round(wx) - 1, Math.round(wy) - 8, 2, 16);
-      ctx.fillRect(Math.round(wx) - 8, Math.round(wy) - 1, 16, 2);
+      ctx.strokeStyle = 'rgba(110, 242, 255, 0.65)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(Math.round(bounds.maxX), GROUND_TOP - 10);
+      ctx.lineTo(Math.round(bounds.maxX), GROUND_BOT + 4);
+      ctx.stroke();
       ctx.restore();
+
+      if (mouseView.inside) {
+        const wx = mouseView.x + camX;
+        const wy = Math.max(GROUND_TOP + 8, Math.min(GROUND_BOT - 6, mouseView.y));
+        const sp = SPELLS[state.armedSpell];
+        const outOfRange = wx > bounds.maxX + 8;
+        const col = outOfRange ? '#ff5d4d' : sp.color;
+        const r = sp.radius;
+        ctx.save();
+        ctx.strokeStyle = col; ctx.fillStyle = col; ctx.globalAlpha = 0.16;
+        ctx.beginPath(); ctx.ellipse(Math.round(wx), Math.round(wy), r, Math.round(r * 0.36), 0, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 0.92; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillRect(Math.round(wx) - 1, Math.round(wy) - 8, 2, 16);
+        ctx.fillRect(Math.round(wx) - 8, Math.round(wy) - 1, 16, 2);
+        ctx.restore();
+      }
     }
 
     ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
@@ -1868,15 +1872,6 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
     }
 
     ctx.restore(); // end world transform
-
-    if (dragBox) {
-      const rx = Math.min(dragBox.sx, dragBox.ex), ry = Math.min(dragBox.sy, dragBox.ey);
-      const rw = Math.abs(dragBox.ex - dragBox.sx), rh = Math.abs(dragBox.ey - dragBox.sy);
-      ctx.save();
-      ctx.fillStyle = 'rgba(110, 242, 255, 0.16)'; ctx.fillRect(rx, ry, rw, rh);
-      ctx.strokeStyle = '#6ef2ff'; ctx.lineWidth = 1.5; ctx.strokeRect(rx, ry, rw, rh);
-      ctx.restore();
-    }
 
     if (state.toast && state.toast.life > 0) {
       ctx.save();
@@ -1920,7 +1915,7 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       if (state.crate) { mctx.fillStyle = '#ffe173'; mctx.fillRect(Math.round((state.crate.x / WORLD_W) * mw) - 2, 3, 5, 5); }
       for (const u of state.units) {
         if (u.x < 0 || u.x > WORLD_W) continue;
-        mctx.fillStyle = state.selectedIds.has(u.id) ? '#ffffff' : (u.side === 0 ? '#72e3ea' : '#ff6859');
+        mctx.fillStyle = u.side === 0 ? '#72e3ea' : '#ff6859';
         const h = u.type === 'giant' ? 10 : 6;
         mctx.fillRect(Math.round((u.x / WORLD_W) * mw) - 1, Math.round(mh * 0.58 - h), u.type === 'giant' ? 3 : 2, h);
       }
@@ -1947,9 +1942,6 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       botPhase: state.botPhase,
       spells: { ...state.spells },
       armedSpell: state.armedSpell,
-      microMode: state.microMode,
-      microOrderMode: state.microOrderMode,
-      selectedCount: state.selectedIds.size,
       crateTimer: state.crate ? 0 : Math.ceil(state.crateTimer),
       crateActive: !!state.crate,
       winner: state.winner,
@@ -1963,8 +1955,7 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
 
   canvas.addEventListener('contextmenu', e => {
     e.preventDefault();
-    if (state.armedSpell || state.microOrderMode) { state.armedSpell = null; state.microOrderMode = null; updateCursor(); notifyHud(); }
-    else if (state.selectedIds.size > 0) clearSelection();
+    if (state.armedSpell) { state.armedSpell = null; updateCursor(); notifyHud(); }
   });
 
   canvas.addEventListener('mousedown', e => {
@@ -1972,48 +1963,18 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
     const pt = getViewCoords(e);
     const wx = pt.x + camX, wy = pt.y;
     if (state.armedSpell) { castSpellAt(state.armedSpell, wx, wy, 0, false); return; }
-    if (state.microOrderMode) {
-      const kind = state.microOrderMode;
-      const clampedX = Math.max(SAFE_L + 10, Math.min(SAFE_R - 10, wx));
-      for (const u of state.units) {
-        if (u.side === 0 && state.selectedIds.has(u.id)) u.microOrder = { type: kind, x: clampedX, y: wy };
-      }
-      setToast(`Đã chỉ định ${state.selectedIds.size} quân ${kind === 'attack' ? 'TIẾN CÔNG' : 'GIỮ ĐIỂM'}!`, '#6ef2ff', 2.0);
-      state.microOrderMode = null; updateCursor(); notifyHud(); return;
-    }
-    if (state.microMode) { dragBox = { sx: pt.x, sy: pt.y, ex: pt.x, ey: pt.y, shift: e.shiftKey }; return; }
     draggingCam = true; dragStartX = e.clientX; camStartX = targetCamX; canvas.style.cursor = 'grabbing';
   });
 
   window.addEventListener('mousemove', e => {
     const pt = getViewCoords(e);
     mouseView = { x: pt.x, y: pt.y, inside: pt.x >= 0 && pt.x <= VIEW_W && pt.y >= 0 && pt.y <= VIEW_H };
-    if (dragBox) { dragBox.ex = pt.x; dragBox.ey = pt.y; return; }
     if (!draggingCam) return;
     const dx = (e.clientX - dragStartX) * (VIEW_W / canvas.getBoundingClientRect().width);
     targetCamX = camStartX - dx;
   });
 
   window.addEventListener('mouseup', () => {
-    if (dragBox) {
-      const rx0 = Math.min(dragBox.sx, dragBox.ex) + camX, rx1 = Math.max(dragBox.sx, dragBox.ex) + camX;
-      const ry0 = Math.min(dragBox.sy, dragBox.ey), ry1 = Math.max(dragBox.sy, dragBox.ey);
-      const isClick = (rx1 - rx0 < 8 && ry1 - ry0 < 8);
-      if (!dragBox.shift) clearSelection();
-      if (isClick) {
-        const hit = state.units
-          .filter(u => u.side === 0 && u.hp > 0 && Math.abs(u.x - rx0) <= 22 && Math.abs(u.y - 24 - ry0) <= 34)
-          .sort((a, b) => Math.hypot(a.x - rx0, a.y - 24 - ry0) - Math.hypot(b.x - rx0, b.y - 24 - ry0))[0];
-        if (hit) state.selectedIds.add(hit.id);
-      } else {
-        for (const u of state.units) {
-          if (u.side === 0 && u.hp > 0 && u.x >= rx0 - 10 && u.x <= rx1 + 10 && (u.y - 20) >= ry0 - 16 && (u.y - 20) <= ry1 + 24) {
-            state.selectedIds.add(u.id);
-          }
-        }
-      }
-      dragBox = null; notifyHud(); return;
-    }
     if (draggingCam) { draggingCam = false; updateCursor(); }
   });
 
@@ -2033,8 +1994,7 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
     const k = e.key.toLowerCase();
     keys.add(k);
     if (k === 'escape') {
-      if (state.armedSpell || state.microOrderMode) { state.armedSpell = null; state.microOrderMode = null; updateCursor(); notifyHud(); }
-      else if (state.selectedIds.size > 0 || state.microMode) toggleMicroMode(false);
+      if (state.armedSpell) { state.armedSpell = null; updateCursor(); notifyHud(); }
       return;
     }
     if (k === '1') spawn('miner', 0);
@@ -2046,7 +2006,6 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
     else if (k === 'w') setOrder('retreat');
     else if (k === 'q') setOrder('defend');
     else if (k === 'e') setOrder('attack');
-    else if (k === 'c') toggleMicroMode();
     else if (k === 'z') armSpell('shield');
     else if (k === 'g') armSpell('statueShield');
     else if (k === 'x') armSpell('slow');
@@ -2077,9 +2036,6 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
     recruit: type => spawn(type, 0),
     setOrder,
     togglePause,
-    toggleMicroMode,
-    armMicroOrder,
-    clearSelection,
     buySpell: key => buySpell(key, 0),
     armSpell,
     setStage: n => reset(n),
@@ -2090,6 +2046,11 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       spawnUnit: (type, side, x, y, free = true) => spawn(type, side, x, y, free),
       castSpellAt,
       damageStatueIfNear,
+      getSpellXBounds,
+      getDefenseFrontX,
+      getPopUsed,
+      SPECS,
+      GIANT_H,
     },
   };
 };

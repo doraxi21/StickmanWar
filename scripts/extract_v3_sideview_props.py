@@ -221,43 +221,69 @@ def finish_hd_hibit(
 
 
 def build_barricade_variant(stakes_img: Image.Image) -> Image.Image:
-    """Create a second distinct wooden barricade variant (trimmed 2-bay weathered cluster) so rows never look copy-pasted."""
+    """Create a 2nd unclipped, intact wooden barricade variant (weathered slightly darker & compact, ZERO cropped edges)."""
     w, h = stakes_img.size
-    # Trim right-most stake slightly & add distinct subtle height/crop + horizontal shift
-    sub = stakes_img.crop((0, 0, int(w * 0.78), h))
-    # Resize slightly shorter/sturdier (92% height) with nearest-neighbor crispness
-    nw = max(16, round(sub.width * 0.96))
-    nh = max(16, round(sub.height * 0.90))
-    return sub.resize((nw, nh), Image.Resampling.NEAREST)
+    # Keep 100% of the silhouette intact (NO guillotine vertical crop!) — adjust proportions & frosty tint subtly
+    nw = max(16, round(w * 0.90))
+    nh = max(16, round(h * 0.92))
+    scaled = stakes_img.resize((nw, nh), Image.Resampling.NEAREST)
+    arr = np.array(scaled, dtype=np.float32)
+    # Slightly cooler weathered timber shadow on opaque non-snow pixels so row 1 & row 2 look distinct yet complete
+    opaque = arr[:, :, 3] == 255
+    is_snow = opaque & (arr[:, :, 0] > 165) & (arr[:, :, 1] > 195) & (arr[:, :, 2] > 215)
+    is_outline = opaque & (arr[:, :, 0] < 24) & (arr[:, :, 1] < 28) & (arr[:, :, 2] < 36)
+    timber = opaque & (~is_snow) & (~is_outline)
+    arr[timber, 0] *= 0.88
+    arr[timber, 1] *= 0.90
+    arr[timber, 2] *= 0.96
+    return Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), "RGBA")
 
 
-def build_hd_arrow(crop_img: Image.Image, width: int = 80, height: int = 28) -> Image.Image:
-    """Extract and finish HD high-contrast war arrow facing RIGHT with crisp #0b0f17 outline."""
-    rgba = remove_dark_bg_floodfill(crop_img, tol=28.0, keep_glow=True)
-    rgba = keep_significant_components(rgba, min_ratio=0.02, min_pixels=24)
-    tight = crop_tight(rgba, pad=2)
-    scale = min((width - 6) / max(1, tight.width), (height - 4) / max(1, tight.height))
-    nw = max(24, round(tight.width * scale))
-    nh = max(10, round(tight.height * scale))
-    resized = tight.resize((nw, nh), Image.Resampling.BOX)
-    quant = quantize_hibit_rgb(resized, colors=16)
+def build_sleek_arrow(is_enemy: bool = False, width: int = 48, height: int = 14) -> Image.Image:
+    """Draw a sleek, slender high-contrast HD pixel arrow matching the classic slim silhouette (Image 2),
+    clearly readable over bright white Frost snow with crisp dark shaft, sharp head, and twin chevron fletching."""
+    from PIL import ImageDraw
 
-    arr = np.array(quant, dtype=np.uint8)
-    solid = arr[:, :, 3] == 255
-    dil = np.zeros_like(solid)
-    dil[1:, :] |= solid[:-1, :]
-    dil[:-1, :] |= solid[1:, :]
-    dil[:, 1:] |= solid[:, :-1]
-    dil[:, :-1] |= solid[:, 1:]
-    ring = dil & (~solid)
-    arr[ring, 0] = 11
-    arr[ring, 1] = 15
-    arr[ring, 2] = 23
-    arr[ring, 3] = 255
+    im = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    cy = height // 2
 
-    canvas = Image.new("RGBA", (width, height), (0, 0, 0, 0))
-    canvas.paste(Image.fromarray(arr, "RGBA"), ((width - nw) // 2, (height - nh) // 2))
-    return canvas
+    dark = (11, 15, 23, 255)
+    if not is_enemy:
+        # Order Faction: crisp dark shaft, bright steel broadhead, cool emerald-silver twin fletching
+        head_main = (180, 206, 224, 255)
+        head_hi = (238, 248, 255, 255)
+        fletch_main = (45, 212, 191, 255)
+        fletch_shade = (15, 118, 110, 255)
+    else:
+        # Chaos Faction: crisp dark shaft, dark iron-crimson barbed head, crimson twin fletching
+        head_main = (185, 42, 48, 255)
+        head_hi = (248, 130, 130, 255)
+        fletch_main = (239, 68, 68, 255)
+        fletch_shade = (127, 29, 29, 255)
+
+    # 1. Twin slender chevron fletching at tail (left side, x = 2..14)
+    for fx in (3, 8):
+        # Upper chevron feather + dark crisp edge
+        d.line([(fx, cy - 4), (fx + 4, cy - 1)], fill=dark, width=3)
+        d.line([(fx, cy - 4), (fx + 4, cy - 1)], fill=fletch_main, width=1)
+        # Lower chevron feather + dark crisp edge
+        d.line([(fx, cy + 4), (fx + 4, cy + 1)], fill=dark, width=3)
+        d.line([(fx, cy + 4), (fx + 4, cy + 1)], fill=fletch_shade, width=1)
+
+    # 2. Slender solid black shaft (2px thick in 48x14 HD -> razor sleek 1px-feel!)
+    d.rectangle((7, cy - 1, width - 11, cy), fill=dark)
+
+    # 3. Sharp sleek triangular arrowhead (right tip, x = width-12 .. width-2, solid needle tip)
+    tip_x = width - 2
+    base_x = width - 12
+    d.polygon([(tip_x, cy), (base_x, cy - 4), (base_x + 2, cy), (base_x, cy + 4)], fill=dark)
+    d.polygon([(tip_x - 1, cy), (base_x + 2, cy - 2), (base_x + 3, cy), (base_x + 2, cy + 2)], fill=head_main)
+    d.line([(base_x + 2, cy - 1), (tip_x - 2, cy - 1)], fill=head_hi, width=1)
+    d.point((tip_x, cy), fill=dark)
+    d.point((tip_x - 1, cy), fill=head_hi)
+
+    return im
 
 
 def main() -> None:
@@ -328,16 +354,12 @@ def main() -> None:
     crate_final.save(props_dir / "supply_landed.png")
     print(f"[OK] props/supply_landed.png (clean 2D side-view): {crate_final.size[0]}x{crate_final.size[1]}")
 
-    # 4. Extract HD high-contrast Order & Chaos war arrows (80x28 -> razor crisp at 1280x720!)
-    its = Image.open(args.items_sheet).convert("RGB")
-    iw, ih = its.size
-    order_crop = its.crop((int(iw * 0.66), int(ih * 0.16), int(iw * 0.98), int(ih * 0.48)))
-    order_arrow = build_hd_arrow(order_crop, width=80, height=28)
+    # 4. Build sleek slender HD arrows (48x14 -> 22x6 logical, crisp dark shaft + chevron fletching!)
+    order_arrow = build_sleek_arrow(is_enemy=False, width=48, height=14)
     order_arrow.save(V3 / "archer" / "items" / "arrow.png")
     print(f"[OK] archer/items/arrow.png: {order_arrow.size[0]}x{order_arrow.size[1]}")
 
-    chaos_crop = its.crop((int(iw * 0.66), int(ih * 0.54), int(iw * 0.98), int(ih * 0.86)))
-    chaos_arrow = build_hd_arrow(chaos_crop, width=80, height=28)
+    chaos_arrow = build_sleek_arrow(is_enemy=True, width=48, height=14)
     chaos_arrow.save(V3 / "enemy" / "archer" / "items" / "arrow.png")
     print(f"[OK] enemy/archer/items/arrow.png: {chaos_arrow.size[0]}x{chaos_arrow.size[1]}")
 
