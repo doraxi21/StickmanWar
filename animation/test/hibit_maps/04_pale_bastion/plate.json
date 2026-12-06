@@ -1,0 +1,150 @@
+{
+  "schema": "generate2dmap.hibit_plate.v1",
+  "tool": {
+    "name": "hibit_plate",
+    "version": "0.6.0"
+  },
+  "hibit": "forge.hibit.v1",
+  "source": {
+    "path": "raw_map_04_pale_bastion_1796549196373.jpg",
+    "sha256": "8f55e7d0993f199b4dc3f41a096a3bc09c1b8b996c2f9f4513a2e4cf301a359f",
+    "bytes": 565942,
+    "size": [
+      1376,
+      768
+    ]
+  },
+  "size": [
+    640,
+    360
+  ],
+  "crop": [
+    6,
+    0,
+    1371,
+    768
+  ],
+  "focus": [
+    0.5,
+    0.5
+  ],
+  "colors": 24,
+  "palette": [
+    "#322e27",
+    "#584f40",
+    "#606639",
+    "#79793e",
+    "#837b6c",
+    "#98944b",
+    "#98917f",
+    "#b78f4b",
+    "#aca14b",
+    "#60c5ed",
+    "#d1a864",
+    "#bcb667",
+    "#adb3ae",
+    "#f0b216",
+    "#72cbe9",
+    "#caba95",
+    "#85d1e4",
+    "#9dd8dd",
+    "#ddd096",
+    "#b9ddd4",
+    "#fce725",
+    "#d9e1c6",
+    "#f8e7ae",
+    "#fefbd9"
+  ],
+  "paletteGiven": false,
+  "seed": 0,
+  "smooth": 1,
+  "previewScale": 2,
+  "engine": {
+    "sampling": "nearest",
+    "pixelArt": true,
+    "note": "draw at whole-number zoom (480x270 x4 = 1920x1080); never filter the plate"
+  },
+  "warnings": [],
+  "qa": {
+    "status": "needs-visual-review",
+    "method": "hibit_plate v1 (forge_hibit, the hi-bit studio recipe): cover crop of the painting to the plate aspect; one palette (k-means++ on luminance-weighted RGB, or a given palette); every source pixel indexed to its nearest palette colour and every plate pixel the colour covering most of its cell (majority, never a blend); forge_hibit.clean_isolated (lone pixels take the 4-neighbour majority unless 90 apart in luminance-weighted RGB); 3x3 majority smoothing passes; opaque; nearest preview only for review",
+    "notProven": [
+      "That the painting reads as the intended scene at the plate size (look at plate-x4.png at gameplay scale).",
+      "That characters and FX read against it: finish the sprites with their own palettes and look at a mock-up.",
+      "Where the walkable ground is: the tool does not find the floor line in the art."
+    ],
+    "checks": [
+      {
+        "id": "size",
+        "status": "pass",
+        "value": [
+          640,
+          360
+        ],
+        "threshold": [
+          640,
+          360
+        ]
+      },
+      {
+        "id": "opaque",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "colours",
+        "status": "pass",
+        "value": 24,
+        "threshold": 24
+      },
+      {
+        "id": "lone-pixels",
+        "status": "skipped",
+        "value": 0.00075,
+        "threshold": null,
+        "note": "share of plate pixels with no 4-neighbour of their colour (kept features: lights, stars, eyes)"
+      },
+      {
+        "id": "reduction",
+        "status": "pass",
+        "value": 2.133,
+        "threshold": 2.0,
+        "note": "painting px per plate px; under 2x the majority has little to vote"
+      }
+    ],
+    "inputs": [
+      {
+        "path": "raw_map_04_pale_bastion_1796549196373.jpg",
+        "sha256": "8f55e7d0993f199b4dc3f41a096a3bc09c1b8b996c2f9f4513a2e4cf301a359f",
+        "bytes": 565942
+      }
+    ],
+    "outputs": [
+      {
+        "path": "plate.png",
+        "sha256": "16ccdb2a0a601456bf11d6a4cfa54f8f7ba4186d54cc068322b8856356772660",
+        "bytes": 23551
+      },
+      {
+        "path": "plate-x2.png",
+        "sha256": "a7425aa6f52267fbc28c2722c9620ad37ca5eb111adbff8a6283d1aecf9503d6",
+        "bytes": 31571
+      },
+      {
+        "path": "palette.json",
+        "sha256": "8420a87261fb1e2df85d0ec22c245513e00ab5b05324a938caac63b7b7b1c60a",
+        "bytes": 1104
+      },
+      {
+        "path": "shade-maps.json",
+        "sha256": "b37ec3809ee58e3be063ef2c8d8eac5c6629d67ba291d9e747d84e2e330c4ae7",
+        "bytes": 989
+      }
+    ],
+    "tool": {
+      "name": "hibit_plate",
+      "version": "0.6.0"
+    }
+  }
+}

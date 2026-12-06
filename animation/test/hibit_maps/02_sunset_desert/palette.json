@@ -1,0 +1,80 @@
+{
+  "schema": "generate2dsprite.palette.v1",
+  "colors": [
+    {
+      "hex": "#280e0c"
+    },
+    {
+      "hex": "#481d17"
+    },
+    {
+      "hex": "#4c2358"
+    },
+    {
+      "hex": "#62234f"
+    },
+    {
+      "hex": "#7e2849"
+    },
+    {
+      "hex": "#4c4c16"
+    },
+    {
+      "hex": "#912744"
+    },
+    {
+      "hex": "#a2293e"
+    },
+    {
+      "hex": "#934216"
+    },
+    {
+      "hex": "#b83d3a"
+    },
+    {
+      "hex": "#a94925"
+    },
+    {
+      "hex": "#6b6c27"
+    },
+    {
+      "hex": "#c7573a"
+    },
+    {
+      "hex": "#bb632c"
+    },
+    {
+      "hex": "#d16a0b"
+    },
+    {
+      "hex": "#c07032"
+    },
+    {
+      "hex": "#d4732f"
+    },
+    {
+      "hex": "#a2913d"
+    },
+    {
+      "hex": "#cb802b"
+    },
+    {
+      "hex": "#dd8138"
+    },
+    {
+      "hex": "#de8c35"
+    },
+    {
+      "hex": "#f9b846"
+    },
+    {
+      "hex": "#fac019"
+    },
+    {
+      "hex": "#fee67f"
+    }
+  ],
+  "transparent_index": 255,
+  "locked": false,
+  "source": "hibit_plate: k-means++ on luminance-weighted RGB of raw_map_02_sunset_desert_v2_1796549178854.jpg, 24 colours, seed 0"
+}

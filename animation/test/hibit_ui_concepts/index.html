@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4 Hướng Giao Diện &amp; Map 2D Hi-Bit Pixel High Graphics</title>
+<style>
+  :root { --bg:#0e141b; --card:#17202b; --line:#2b394a; --text:#eef3f8; --muted:#9aa9bc; --gold:#f2c14b; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:'Segoe UI', system-ui, sans-serif; padding:26px 20px 44px; }
+  .wrap { max-width:1240px; margin:0 auto; }
+  header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:14px; border-bottom:1px solid var(--line); padding-bottom:16px; margin-bottom:22px; }
+  h1 { margin:0 0 6px; font-size:26px; }
+  .lead { margin:0; color:var(--muted); font-size:14px; max-width:780px; }
+  .back { background:#222e3d; color:#fff; text-decoration:none; border:1px solid #3c4f69; padding:8px 14px; border-radius:7px; font-size:13px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(520px, 1fr)); gap:18px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; display:flex; flex-direction:column; }
+  .thumb { position:relative; aspect-ratio:16 / 9; background:#090d12; overflow:hidden; }
+  .thumb img { width:100%; height:100%; object-fit:cover; image-rendering:pixelated; display:block; }
+  .badge { position:absolute; top:10px; left:10px; background:rgba(8,13,18,0.85); border:1px solid rgba(242,193,75,0.45); color:#ffe394; font-size:11px; font-weight:700; padding:4px 9px; border-radius:6px; }
+  .body { padding:16px 18px 18px; display:flex; flex-direction:column; gap:10px; flex:1; }
+  .body h2 { margin:0; font-size:18px; }
+  .body p { margin:0; color:var(--muted); font-size:13.5px; line-height:1.5; }
+  .cta { margin-top:auto; padding-top:8px; display:flex; justify-content:space-between; align-items:center; }
+  .open { background:var(--gold); color:#191206; text-decoration:none; font-weight:700; font-size:13px; padding:9px 16px; border-radius:7px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>4 Bản Phác Thảo Giao Diện &amp; Map 2D Hi-Bit Pixel High Graphics</h1>
+      <p class="lead">Tất cả dùng nền pixel <strong>640×360 render ×2</strong> từ <code>hibit_plate.py</code> (dựa theo 7 ảnh tham khảo Stick War), animation <strong>Swordwrath Hi-Bit 12 frames</strong> mới nâng cấp từ <code>animation/black/sword</code>, và hiệu ứng thật từ <strong><code>patch-gg/pixelfx</code></strong> (<code>fire/fireball</code> + <code>explosions/small-explosion</code>).</p>
+    </div>
+    <a class="back" href="../index.html">← Quay lại Master Lab</a>
+  </header>
+
+  <div class="grid">
+    <article class="card">
+      <div class="thumb">
+        <img src="../hibit_maps/01_moonlit_meadow/plate-x2.png" alt="Moonlit Meadow Hi-Bit Plate">
+        <span class="badge">01 · MOONLIT MEADOW · STICK WAR WOOD &amp; GOLD</span>
+      </div>
+      <div class="body">
+        <h2>01. Đồng Cỏ Đêm Trăng — HUD Gỗ &amp; Đĩa Quạt Cổ Điển</h2>
+        <p>Kế thừa trực tiếp bố cục từ ảnh tham khảo: huy hiệu tuyển quân tròn vàng trên thanh gỗ góc trên trái, nút phép cầu lửa ngay dưới, và đĩa quạt 3 lệnh (Rút / Thủ / Công) góc trên phải. Hở trọn 100% mặt đất phía dưới.</p>
+        <div class="cta"><span style="font-size:12px;color:#9aa9bc">Rất hợp cảm giác Stick War nguyên bản</span><a class="open" href="01_stickwar_wood_gold.html">Chơi thử tương tác →</a></div>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="thumb">
+        <img src="../hibit_maps/02_sunset_desert/plate-x2.png" alt="Sunset Desert Hi-Bit Plate">
+        <span class="badge">02 · SUNSET DESERT · IRON &amp; EMBER</span>
+      </div>
+      <div class="body">
+        <h2>02. Sa Mạc Hoàng Hôn — HUD Sắt Rèn &amp; Máu Tượng Giữa</h2>
+        <p>Cồn cát vàng rực dưới trời tím-đỏ giúp stickman đen + giáp thép cực kỳ nổi bật. Thanh máu 2 tượng đặt giữa trên đỉnh với 3 vạch thưởng 75/50/25%, 2 góc là thẻ quân vuông và nút lệnh nhanh.</p>
+        <div class="cta"><span style="font-size:12px;color:#9aa9bc">Cân bằng giữa thoáng sân và thông tin PvP</span><a class="open" href="02_desert_iron_ember.html">Chơi thử tương tác →</a></div>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="thumb">
+        <img src="../hibit_maps/03_frost_night/plate-x2.png" alt="Frost Night Hi-Bit Plate">
+        <span class="badge">03 · FROST NIGHT · PROJECT PIXEL TOKENS</span>
+      </div>
+      <div class="body">
+        <h2>03. Nghĩa Địa Tuyết Đêm — HUD Slate + Font Tiny5/VT323</h2>
+        <p>Sử dụng chính bộ token màu và font <code>Tiny5</code> / <code>VT323</code> trong <code>docs/UI.md</code> của dự án, kết hợp radar pixel nhỏ gọn ở giữa đáy trên nền tuyết sáng xanh-băng có tương phản tối đa với quân đen.</p>
+        <div class="cta"><span style="font-size:12px;color:#9aa9bc">Khớp sẵn hệ thống UI contract hiện có</span><a class="open" href="03_frost_arcane_slate.html">Chơi thử tương tác →</a></div>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="thumb">
+        <img src="../hibit_maps/04_pale_bastion/plate-x2.png" alt="Pale Bastion Hi-Bit Plate">
+        <span class="badge">04 · PALE BASTION · COMPETITIVE 1V1 RTS</span>
+      </div>
+      <div class="body">
+        <h2>04. Thảo Nguyên Pháo Đài — Dock RTS 1v1 Đầy Đủ</h2>
+        <p>Map ban ngày sáng rõ với tượng đá người que cầm kiếm, hàng rào gỗ và thành đá xa. Bố cục PC/Web RTS tách hẳn thanh điểm trên và dock điều khiển + minimap dưới nên không hề che lính.</p>
+        <div class="cta"><span style="font-size:12px;color:#9aa9bc">Mạnh nhất cho Web PC &amp; đấu 1v1 Online</span><a class="open" href="04_bastion_tactical_rts.html">Chơi thử tương tác →</a></div>
+      </div>
+    </article>
+  </div>
+</div>
+</body>
+</html>

@@ -54,3 +54,11 @@ animation/test/vfx_fireball_straight/*.png
 animation/test/vfx_fireball_straight/*.gif
 animation/test/vfx_explosion_burst/*.png
 animation/test/vfx_explosion_burst/*.gif
+animation/test/hibit_maps/**/*.png
+animation/test/hibit_sword_master/**/*.png
+animation/test/hibit_sword_run/**/*.png
+animation/test/hibit_sword_run/*.gif
+animation/test/pixelfx_fireball/**/*.png
+animation/test/pixelfx_fireball/*.gif
+animation/test/pixelfx_explosion/**/*.png
+animation/test/pixelfx_explosion/*.gif

@@ -1,0 +1,98 @@
+{
+  "schema": "stickman-war.hibit-prototypes.v1",
+  "style": "2d-pixel-high-graphics-hibit",
+  "world_resolution": [640, 360],
+  "render_scale": 2,
+  "credit": 0,
+  "maps": [
+    {
+      "id": "01_moonlit_meadow",
+      "route": "host_image + generate2dmap/scripts/hibit_plate.py",
+      "output_dir": "animation/test/hibit_maps/01_moonlit_meadow",
+      "size": [640, 360],
+      "colors": 24,
+      "smooth": 1,
+      "preview_scale": 2,
+      "prompt": "Wide 16:9 2D side-view game battlefield background painting in clean flat lineless cel-shaded studio art style. Moonlit Emerald Meadow battlefield: deep starlit midnight-blue sky, giant luminous pale-cyan full moon upper-left, stylized cyan clouds, distant dark-green grassy ridge, wide sweeping 2.5D-depth bright emerald-green sloped meadow extending to bottom edge, weathered grey stone monolith statue of a stickman warrior on craggy rock pedestal on left, 3 faceted glowing golden crystal ore clusters in grey rocky mounds. No characters, no UI, no text, no fake pixel grid."
+    },
+    {
+      "id": "02_sunset_desert",
+      "route": "host_image + generate2dmap/scripts/hibit_plate.py",
+      "output_dir": "animation/test/hibit_maps/02_sunset_desert",
+      "size": [640, 360],
+      "colors": 24,
+      "smooth": 1,
+      "preview_scale": 2,
+      "prompt": "Wide 16:9 2D side-view game battlefield background painting in clean flat lineless cel-shaded studio art style. Scorching Sunset Desert Dunes battlefield: violet-to-crimson-to-amber sunset sky bands, huge golden-yellow half-sun behind layered ochre/burnt-orange dunes descending into a wide open 2.5D golden-sand combat plain, 2 dark gnarled dead trees, 3 stylized green saguaro cacti, warm-amber rock outcrops with gold crystal veins. No characters, no UI, no text, no fake pixel grid."
+    },
+    {
+      "id": "03_frost_night",
+      "route": "host_image + generate2dmap/scripts/hibit_plate.py",
+      "output_dir": "animation/test/hibit_maps/03_frost_night",
+      "size": [640, 360],
+      "colors": 24,
+      "smooth": 1,
+      "preview_scale": 2,
+      "prompt": "Wide 16:9 2D side-view game battlefield background painting in clean flat lineless cel-shaded studio art style. Moonlit Frost & Graveyard Night battlefield: cold indigo-navy starry sky, huge icy-cyan full moon, tall layered blue-slate jagged mountain peaks, dark spruce pine forest skyline, wide bright pale-ice/frost-cyan 2.5D snowfield extending to bottom edge dotted with weathered stone tombstones, cracked rock slabs and subtle earth mound edges. No characters, no UI, no text, no fake pixel grid."
+    },
+    {
+      "id": "04_pale_bastion",
+      "route": "host_image + generate2dmap/scripts/hibit_plate.py",
+      "output_dir": "animation/test/hibit_maps/04_pale_bastion",
+      "size": [640, 360],
+      "colors": 24,
+      "smooth": 1,
+      "preview_scale": 2,
+      "prompt": "Wide 16:9 2D side-view game battlefield background painting in clean flat lineless cel-shaded studio art style. Sunlit Pale Bastion Highlands battlefield: warm blue-to-golden-cream daytime sky, flat sunlit clouds, distant limestone cliffs with stone bastion watchtowers, wide 2.5D sage-green and warm-ochre packed-earth battleground, carved grey stone stickman statue holding a sword on boulder pedestal on left, low wooden palisade stakes, glowing golden crystal mines. No characters, no UI, no text, no fake pixel grid."
+    }
+  ],
+  "units": [
+    {
+      "id": "hibit_sword_master",
+      "route": "host_image + generate2dsprite/scripts/master_still.py approve + video2dsprite/scripts/finish_frames.py hibit",
+      "output_dir": "animation/test/hibit_sword_master",
+      "target_height": 84,
+      "colors": 16,
+      "outline": "#0b0f17",
+      "prompt": "Crisp square 1:1 2D side-view character design concept still in clean flat lineless cel-shaded studio art style. Upgraded jet-black Stickman Swordsman ('Swordwrath') facing RIGHT in dynamic forward sprint-ready pose: athletic jet-black stickman silhouette with cool slate-blue rim light, Corinthian-inspired dark-steel helmet crest, flowing crimson headband ribbon and waist sash, steel shoulder guard and shin greaves, silver-steel broadsword with ornate warm-gold winged crossguard on flat #FF00FF magenta chroma-key background."
+    },
+    {
+      "id": "hibit_sword_run",
+      "route": "drafts/test_prototypes/generate_hibit_sword_run.py + video2dsprite/scripts/finish_frames.py hibit",
+      "script": "drafts/test_prototypes/generate_hibit_sword_run.py",
+      "output_dir": "animation/test/hibit_sword_run",
+      "frames": 12,
+      "fps": 16,
+      "target_height": 80,
+      "colors": 16,
+      "outline": "#0b0f17",
+      "reference": "animation/black/sword/run (user-requested reference for upgrade)"
+    }
+  ],
+  "vfx_pixelfx": [
+    {
+      "id": "fire/fireball",
+      "route": "generate2dsprite/scripts/fx_pixelfx.py render (code-drawn by patch-gg/pixelfx, MIT)",
+      "repository": "https://github.com/patch-gg/pixelfx",
+      "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
+      "output_dir": "animation/test/pixelfx_fireball",
+      "frames": 29,
+      "fps": 24,
+      "frameSize": [136, 56],
+      "pivot": [112, 28],
+      "credits": "animation/test/pixelfx_fireball/CREDITS.txt"
+    },
+    {
+      "id": "explosions/small-explosion",
+      "route": "generate2dsprite/scripts/fx_pixelfx.py render (code-drawn by patch-gg/pixelfx, MIT)",
+      "repository": "https://github.com/patch-gg/pixelfx",
+      "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
+      "output_dir": "animation/test/pixelfx_explosion",
+      "frames": 131,
+      "fps": 24,
+      "frameSize": [300, 240],
+      "pivot": [150, 196],
+      "credits": "animation/test/pixelfx_explosion/CREDITS.txt"
+    }
+  ]
+}

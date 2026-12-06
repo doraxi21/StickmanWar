@@ -1,0 +1,80 @@
+{
+  "schema": "generate2dsprite.palette.v1",
+  "colors": [
+    {
+      "hex": "#322e27"
+    },
+    {
+      "hex": "#584f40"
+    },
+    {
+      "hex": "#606639"
+    },
+    {
+      "hex": "#79793e"
+    },
+    {
+      "hex": "#837b6c"
+    },
+    {
+      "hex": "#98944b"
+    },
+    {
+      "hex": "#98917f"
+    },
+    {
+      "hex": "#b78f4b"
+    },
+    {
+      "hex": "#aca14b"
+    },
+    {
+      "hex": "#60c5ed"
+    },
+    {
+      "hex": "#d1a864"
+    },
+    {
+      "hex": "#bcb667"
+    },
+    {
+      "hex": "#adb3ae"
+    },
+    {
+      "hex": "#f0b216"
+    },
+    {
+      "hex": "#72cbe9"
+    },
+    {
+      "hex": "#caba95"
+    },
+    {
+      "hex": "#85d1e4"
+    },
+    {
+      "hex": "#9dd8dd"
+    },
+    {
+      "hex": "#ddd096"
+    },
+    {
+      "hex": "#b9ddd4"
+    },
+    {
+      "hex": "#fce725"
+    },
+    {
+      "hex": "#d9e1c6"
+    },
+    {
+      "hex": "#f8e7ae"
+    },
+    {
+      "hex": "#fefbd9"
+    }
+  ],
+  "transparent_index": 255,
+  "locked": false,
+  "source": "hibit_plate: k-means++ on luminance-weighted RGB of raw_map_04_pale_bastion_1796549196373.jpg, 24 colours, seed 0"
+}

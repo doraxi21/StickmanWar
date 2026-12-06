@@ -1,0 +1,150 @@
+{
+  "schema": "generate2dmap.hibit_plate.v1",
+  "tool": {
+    "name": "hibit_plate",
+    "version": "0.6.0"
+  },
+  "hibit": "forge.hibit.v1",
+  "source": {
+    "path": "raw_map_02_sunset_desert_v2_1796549178854.jpg",
+    "sha256": "c70228ff79f57a14a0b03644903cbc31e60b0988bb2bcd9f7d001fbf190c8ed4",
+    "bytes": 498662,
+    "size": [
+      1376,
+      768
+    ]
+  },
+  "size": [
+    640,
+    360
+  ],
+  "crop": [
+    6,
+    0,
+    1371,
+    768
+  ],
+  "focus": [
+    0.5,
+    0.5
+  ],
+  "colors": 24,
+  "palette": [
+    "#280e0c",
+    "#481d17",
+    "#4c2358",
+    "#62234f",
+    "#7e2849",
+    "#4c4c16",
+    "#912744",
+    "#a2293e",
+    "#934216",
+    "#b83d3a",
+    "#a94925",
+    "#6b6c27",
+    "#c7573a",
+    "#bb632c",
+    "#d16a0b",
+    "#c07032",
+    "#d4732f",
+    "#a2913d",
+    "#cb802b",
+    "#dd8138",
+    "#de8c35",
+    "#f9b846",
+    "#fac019",
+    "#fee67f"
+  ],
+  "paletteGiven": false,
+  "seed": 0,
+  "smooth": 1,
+  "previewScale": 2,
+  "engine": {
+    "sampling": "nearest",
+    "pixelArt": true,
+    "note": "draw at whole-number zoom (480x270 x4 = 1920x1080); never filter the plate"
+  },
+  "warnings": [],
+  "qa": {
+    "status": "needs-visual-review",
+    "method": "hibit_plate v1 (forge_hibit, the hi-bit studio recipe): cover crop of the painting to the plate aspect; one palette (k-means++ on luminance-weighted RGB, or a given palette); every source pixel indexed to its nearest palette colour and every plate pixel the colour covering most of its cell (majority, never a blend); forge_hibit.clean_isolated (lone pixels take the 4-neighbour majority unless 90 apart in luminance-weighted RGB); 3x3 majority smoothing passes; opaque; nearest preview only for review",
+    "notProven": [
+      "That the painting reads as the intended scene at the plate size (look at plate-x4.png at gameplay scale).",
+      "That characters and FX read against it: finish the sprites with their own palettes and look at a mock-up.",
+      "Where the walkable ground is: the tool does not find the floor line in the art."
+    ],
+    "checks": [
+      {
+        "id": "size",
+        "status": "pass",
+        "value": [
+          640,
+          360
+        ],
+        "threshold": [
+          640,
+          360
+        ]
+      },
+      {
+        "id": "opaque",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "colours",
+        "status": "pass",
+        "value": 24,
+        "threshold": 24
+      },
+      {
+        "id": "lone-pixels",
+        "status": "skipped",
+        "value": 0.0006,
+        "threshold": null,
+        "note": "share of plate pixels with no 4-neighbour of their colour (kept features: lights, stars, eyes)"
+      },
+      {
+        "id": "reduction",
+        "status": "pass",
+        "value": 2.133,
+        "threshold": 2.0,
+        "note": "painting px per plate px; under 2x the majority has little to vote"
+      }
+    ],
+    "inputs": [
+      {
+        "path": "raw_map_02_sunset_desert_v2_1796549178854.jpg",
+        "sha256": "c70228ff79f57a14a0b03644903cbc31e60b0988bb2bcd9f7d001fbf190c8ed4",
+        "bytes": 498662
+      }
+    ],
+    "outputs": [
+      {
+        "path": "plate.png",
+        "sha256": "b8d1126853ffbd9759472d88122b86d1f7e318c9b23b4aef4d1cf53ae62d1f4e",
+        "bytes": 11903
+      },
+      {
+        "path": "plate-x2.png",
+        "sha256": "d36d0ad075134a8e7bcd258ae4c303dfee66a25919fffbc994ac6dfa36574428",
+        "bytes": 17527
+      },
+      {
+        "path": "palette.json",
+        "sha256": "6fc2318672f97f20ce18b2e39e6c22d21b27e331a6e4589f6195a1eb642ca671",
+        "bytes": 1108
+      },
+      {
+        "path": "shade-maps.json",
+        "sha256": "e1bece897049a16a82311f320413e311e44c8f78f4df3a5f5aae9a3ad108b19a",
+        "bytes": 993
+      }
+    ],
+    "tool": {
+      "name": "hibit_plate",
+      "version": "0.6.0"
+    }
+  }
+}

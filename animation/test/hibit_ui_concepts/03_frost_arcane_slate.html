@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hi-Bit Concept 03 — Frost Night · Pixel Slate &amp; Rune HUD</title>
+<link rel="stylesheet" href="../../../ui/fonts.css">
+<style>
+  /* Uses official project UI tokens from docs/UI.md & ui/manifest.json */
+  :root {
+    --bg: #10191e;
+    --panel: #1a252b;
+    --line: #334047;
+    --text: #f3f0e6;
+    --muted: #a5b3b8;
+    --gold: #e8ba66;
+    --teamBlue: #81c8cb;
+    --teamRed: #e99981;
+    --outline: #080d10;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh;
+    background: var(--bg); color: var(--text);
+    font-family: 'VT323', ui-monospace, monospace;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 14px;
+  }
+  .stage-wrap {
+    position: relative; width: min(1280px, 98vw); aspect-ratio: 16 / 9;
+    border: 4px solid var(--outline); box-shadow: 0 24px 64px rgba(0,0,0,0.75);
+    overflow: hidden; background: #0c1724;
+  }
+  canvas#battle { width: 100%; height: 100%; display: block; image-rendering: pixelated; cursor: crosshair; }
+
+  .px-panel {
+    background: rgba(26, 37, 43, 0.90);
+    border: 2px solid var(--outline);
+    box-shadow: inset 0 0 0 2px var(--line), 4px 4px 0 rgba(8,13,16,0.65);
+  }
+
+  .top-left {
+    position: absolute; top: 12px; left: 12px;
+    display: flex; gap: 6px; padding: 6px;
+  }
+  .u-btn {
+    min-width: 56px; min-height: 54px;
+    background: #141e24; border: 2px solid var(--line); color: var(--text);
+    font-family: 'VT323', monospace; cursor: pointer; padding: 3px 5px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .u-btn:hover { border-color: var(--gold); background: #21313a; }
+  .u-btn .ic { font-size: 20px; line-height: 1; }
+  .u-btn .c { font-size: 16px; color: var(--gold); line-height: 1.1; }
+
+  .night-tag {
+    position: absolute; top: 82px; left: 12px;
+    padding: 4px 12px; font-family: 'Tiny5', monospace; font-size: 20px;
+    color: var(--teamBlue); letter-spacing: 1px;
+  }
+
+  .top-right {
+    position: absolute; top: 12px; right: 12px;
+    display: flex; flex-direction: column; gap: 8px; align-items: flex-end;
+  }
+  .stat-row { padding: 5px 12px; display: flex; gap: 16px; font-size: 22px; }
+  .ord-cluster { padding: 6px; display: flex; gap: 6px; }
+  .ord-btn {
+    min-width: 48px; min-height: 44px;
+    background: #141e24; border: 2px solid var(--line); color: var(--text);
+    font-family: 'VT323', monospace; font-size: 18px; padding: 4px 10px; cursor: pointer;
+  }
+  .ord-btn[aria-pressed="true"] { background: var(--teamBlue); color: var(--outline); border-color: var(--text); }
+
+  /* Compact bottom-center pixel tactical radar */
+  .radar-pod {
+    position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
+    padding: 5px 8px; display: flex; align-items: center; gap: 10px;
+  }
+  canvas#minimap { width: 220px; height: 26px; display: block; border: 2px solid var(--outline); image-rendering: pixelated; cursor: pointer; }
+  .radar-pod span { font-size: 16px; color: var(--muted); }
+
+  .meta {
+    width: min(1280px, 98vw); margin-top: 10px;
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    font-family: system-ui, sans-serif; font-size: 13px; color: #b7c6ce;
+  }
+  .meta a, .meta button {
+    background: #1a252b; color: #f3f0e6; border: 1px solid #334047;
+    padding: 6px 12px; border-radius: 5px; text-decoration: none; cursor: pointer; font-size: 12px;
+  }
+  .pill { background: rgba(129,200,203,0.12); border: 1px solid rgba(129,200,203,0.35); padding: 6px 12px; border-radius: 6px; }
+</style>
+</head>
+<body>
+<div class="stage-wrap">
+  <canvas id="battle" width="640" height="360"></canvas>
+
+  <div class="px-panel top-left">
+    <button class="u-btn" data-buy="miner"><span class="ic">⛏</span><span class="c">150</span></button>
+    <button class="u-btn" data-buy="sword"><span class="ic">⚔</span><span class="c">125</span></button>
+    <button class="u-btn" data-buy="archer"><span class="ic">🏹</span><span class="c">300</span></button>
+    <button class="u-btn" data-buy="sparta"><span class="ic">🛡</span><span class="c">500</span></button>
+    <button class="u-btn" data-buy="mage"><span class="ic">🔥</span><span class="c">1200</span></button>
+    <button class="u-btn" id="fireBtn" title="Bắn Cầu Lửa [F]"><span class="ic">☄</span><span class="c">[F]</span></button>
+  </div>
+
+  <div class="px-panel night-tag">NIGHT 1 · FROST</div>
+
+  <div class="top-right">
+    <div class="px-panel stat-row">
+      <span style="color:var(--gold)">◆ <b id="gold">640</b></span>
+      <span>QUÂN <b id="pop">6/40</b></span>
+      <span id="clock">00:00</span>
+    </div>
+    <div class="px-panel ord-cluster">
+      <button class="ord-btn" data-ord="retreat">RÚT [W]</button>
+      <button class="ord-btn" data-ord="defend">THỦ [Q]</button>
+      <button class="ord-btn" data-ord="attack" aria-pressed="true">CÔNG [E]</button>
+      <button class="ord-btn" id="pauseBtn">Ⅱ</button>
+    </div>
+  </div>
+
+  <div class="px-panel radar-pod">
+    <span>RADAR</span>
+    <canvas id="minimap" width="220" height="26"></canvas>
+    <span>A/D · KÉO</span>
+  </div>
+</div>
+
+<div class="meta">
+  <div class="pill"><strong>Hi-Bit Concept 03 — Frost Graveyard Night (Project UI Tokens):</strong> Áp dụng đúng bảng màu &amp; font pixel <code>Tiny5</code> / <code>VT323</code> từ <code>docs/UI.md</code> trên nền tuyết đêm Hi-Bit sáng giúp stickman đen cực sắc nét!</div>
+  <div style="display:flex;gap:8px;">
+    <button id="resetBtn">Chơi lại</button>
+    <a href="02_desert_iron_ember.html">← Concept 02</a>
+    <a href="index.html">4 Hi-Bit Concepts</a>
+    <a href="04_bastion_tactical_rts.html">Concept 04 →</a>
+  </div>
+</div>
+
+<script src="./hibit_sandbox.js"></script>
+<script>
+const sb = window.createHibitSandbox({
+  canvas: document.getElementById('battle'),
+  minimapCanvas: document.getElementById('minimap'),
+  plateSrc: '../hibit_maps/03_frost_night/plate.png',
+  onHudUpdate(h) {
+    document.getElementById('gold').textContent = h.gold;
+    document.getElementById('pop').textContent = `${h.pop}/40`;
+    const m = String(Math.floor(h.time / 60)).padStart(2, '0');
+    const s = String(Math.floor(h.time % 60)).padStart(2, '0');
+    document.getElementById('clock').textContent = `${m}:${s}`;
+    document.getElementById('pauseBtn').textContent = h.paused ? '▶' : 'Ⅱ';
+    document.querySelectorAll('[data-ord]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ord === h.order)));
+  },
+});
+document.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => sb.recruit(b.dataset.buy));
+document.querySelectorAll('[data-ord]').forEach(b => b.onclick = () => sb.setOrder(b.dataset.ord));
+document.getElementById('fireBtn').onclick = () => sb.castFireball();
+document.getElementById('pauseBtn').onclick = () => sb.togglePause();
+document.getElementById('resetBtn').onclick = () => sb.reset();
+</script>
+</body>
+</html>

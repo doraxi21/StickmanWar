@@ -128,6 +128,88 @@ class AnimationTestPrototypesTest(unittest.TestCase):
         for extra in ("explosion.gif", "explosion_preview_dark.gif", "contact.png", "preview.html"):
             self.assertTrue((out / extra).exists(), extra)
 
+    def test_hibit_provenance_and_gitignore(self):
+        prov_path = PROTOTYPES / "hibit_provenance.json"
+        self.assertTrue(prov_path.exists())
+        prov = json.loads(prov_path.read_text(encoding="utf-8"))
+        self.assertEqual(prov["world_resolution"], [640, 360])
+        self.assertEqual(len(prov["maps"]), 4)
+        self.assertEqual(len(prov["vfx_pixelfx"]), 2)
+
+        gitignore = (ROOT / ".gitignore").read_text(encoding="utf-8")
+        for pat in (
+            "animation/test/hibit_maps/**/*.png",
+            "animation/test/hibit_sword_master/**/*.png",
+            "animation/test/hibit_sword_run/**/*.png",
+            "animation/test/pixelfx_fireball/**/*.png",
+            "animation/test/pixelfx_explosion/**/*.png",
+        ):
+            self.assertIn(pat, gitignore)
+
+    def test_hibit_maps_and_interactive_ui_concepts(self):
+        maps_dir = TEST_ANIM / "hibit_maps"
+        for name in ("01_moonlit_meadow", "02_sunset_desert", "03_frost_night", "04_pale_bastion"):
+            d = maps_dir / name
+            with Image.open(d / "plate.png") as p1:
+                self.assertEqual(p1.size, (640, 360))
+            with Image.open(d / "plate-x2.png") as p2:
+                self.assertEqual(p2.size, (1280, 720))
+            self.assertTrue((d / "palette.json").exists())
+            self.assertTrue((d / "plate.json").exists())
+
+        ui_dir = TEST_ANIM / "hibit_ui_concepts"
+        for fname in (
+            "index.html",
+            "hibit_sandbox.js",
+            "01_stickwar_wood_gold.html",
+            "02_desert_iron_ember.html",
+            "03_frost_arcane_slate.html",
+            "04_bastion_tactical_rts.html",
+        ):
+            self.assertTrue((ui_dir / fname).exists(), fname)
+
+        res = subprocess.run(
+            ["node", "--check", str(ui_dir / "hibit_sandbox.js")],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(res.returncode, 0, res.stderr)
+
+    def test_hibit_sword_master_and_run_outputs(self):
+        master = TEST_ANIM / "hibit_sword_master"
+        self.assertTrue((master / "finish.json").exists())
+        self.assertTrue((master / "palette.json").exists())
+        for sub in ("frames", "frames-2x", "frames-4x"):
+            pngs = list((master / sub).glob("*.png"))
+            self.assertEqual(len(pngs), 1)
+
+        run_dir = TEST_ANIM / "hibit_sword_run"
+        fin = json.loads((run_dir / "finish.json").read_text(encoding="utf-8"))
+        self.assertEqual(fin["mode"], "hibit")
+        self.assertEqual(len(fin["frames"]), 12)
+        run_pngs = sorted((run_dir / "frames").glob("*.png"))
+        self.assertEqual(len(run_pngs), 12)
+        with Image.open(run_pngs[0]) as first:
+            self.assertTrue(set(first.getchannel("A").getdata()).issubset({0, 255}))
+        for extra in ("run_sheet_1x.png", "run_sheet_2x.png", "run_3x.gif", "contact.png", "preview.html"):
+            self.assertTrue((run_dir / extra).exists(), extra)
+
+    def test_pixelfx_fireball_and_explosion_outputs(self):
+        fb = TEST_ANIM / "pixelfx_fireball"
+        fb_meta = json.loads((fb / "fx.json").read_text(encoding="utf-8"))
+        self.assertEqual(fb_meta["effect"]["id"], "fire/fireball")
+        self.assertEqual(fb_meta["effect"]["frames"], 29)
+        for req in ("sheet.png", "sheet.json", "preview.gif", "CREDITS.txt"):
+            self.assertTrue((fb / req).exists(), req)
+
+        ex = TEST_ANIM / "pixelfx_explosion"
+        ex_meta = json.loads((ex / "fx.json").read_text(encoding="utf-8"))
+        self.assertEqual(ex_meta["effect"]["id"], "explosions/small-explosion")
+        self.assertEqual(ex_meta["effect"]["frames"], 131)
+        for req in ("sheet.png", "sheet.json", "preview.gif", "CREDITS.txt", "preview.html"):
+            self.assertTrue((ex / req).exists(), req)
+
 
 if __name__ == "__main__":
     unittest.main()

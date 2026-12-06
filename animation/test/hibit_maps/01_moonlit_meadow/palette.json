@@ -1,0 +1,80 @@
+{
+  "schema": "generate2dsprite.palette.v1",
+  "colors": [
+    {
+      "hex": "#001c41"
+    },
+    {
+      "hex": "#01254b"
+    },
+    {
+      "hex": "#033157"
+    },
+    {
+      "hex": "#063c64"
+    },
+    {
+      "hex": "#09466f"
+    },
+    {
+      "hex": "#0f531a"
+    },
+    {
+      "hex": "#1a512d"
+    },
+    {
+      "hex": "#105177"
+    },
+    {
+      "hex": "#196585"
+    },
+    {
+      "hex": "#17743f"
+    },
+    {
+      "hex": "#465856"
+    },
+    {
+      "hex": "#677d79"
+    },
+    {
+      "hex": "#32a14f"
+    },
+    {
+      "hex": "#3da0bf"
+    },
+    {
+      "hex": "#7e9490"
+    },
+    {
+      "hex": "#4bc55b"
+    },
+    {
+      "hex": "#d89b1a"
+    },
+    {
+      "hex": "#63ce60"
+    },
+    {
+      "hex": "#66c8d9"
+    },
+    {
+      "hex": "#78df6a"
+    },
+    {
+      "hex": "#afd0c9"
+    },
+    {
+      "hex": "#f8de3c"
+    },
+    {
+      "hex": "#b6f8f9"
+    },
+    {
+      "hex": "#dffefa"
+    }
+  ],
+  "transparent_index": 255,
+  "locked": false,
+  "source": "hibit_plate: k-means++ on luminance-weighted RGB of raw_map_01_moonlit_meadow_1796549160476.jpg, 24 colours, seed 0"
+}

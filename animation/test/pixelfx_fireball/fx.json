@@ -1,0 +1,270 @@
+{
+  "schema": "generate2dsprite.pixelfx.v1",
+  "tool": {
+    "name": "fx_pixelfx",
+    "version": "0.6.0"
+  },
+  "artSource": "code-drawn by pixelfx (third-party code-driven pixel-art effects, MIT)",
+  "pixelfx": {
+    "repository": "https://github.com/patch-gg/pixelfx",
+    "remote": "https://github.com/patch-gg/pixelfx",
+    "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
+    "dirty": false,
+    "version": "0.3.1",
+    "license": "MIT",
+    "copyright": [
+      "Copyright (c) 2026 Patch",
+      "Copyright (c) 2026 Hugo Duprez"
+    ]
+  },
+  "credits": "CREDITS.txt (pixelfx LICENSE and NOTICE.md; ship it with the frames)",
+  "effect": {
+    "id": "fire/fireball",
+    "name": "Fireball",
+    "loop": true,
+    "fps": 24.0,
+    "frames": 29,
+    "frameSize": [
+      136,
+      56
+    ],
+    "pivot": [
+      112,
+      28
+    ],
+    "act": null
+  },
+  "options": {},
+  "seed": null,
+  "actor": false,
+  "recolour": {
+    "ramp": null,
+    "snap": null
+  },
+  "alpha": "binary",
+  "engine": {
+    "sampling": "nearest",
+    "pixelArt": true,
+    "pivot": [
+      112,
+      28
+    ],
+    "note": "pivot is the effect's origin in frame px (pixelfx meta.origin): place it on the caster's hand, the target or the floor point the effect is drawn around"
+  },
+  "qa": {
+    "status": "needs-visual-review",
+    "method": "fx_pixelfx v1: pixelfx tools/render.mjs --sheet --no-actor --bg none (the effect alone on transparency), sliced by its Aseprite JSON, optional binary alpha and nearest-colour snap (luminance-weighted RGB), re-packed",
+    "notProven": [
+      "That the effect reads at the game's scale and against its backgrounds (look at preview.gif and in the game).",
+      "Timing against the character's action (pivot and hit frames are the effect's own; place it in the game).",
+      "That the license notice reaches the player-facing credits: CREDITS.txt must ship with the frames."
+    ],
+    "checks": [
+      {
+        "id": "frames",
+        "status": "pass",
+        "value": 29,
+        "threshold": 29
+      },
+      {
+        "id": "not-empty",
+        "status": "pass",
+        "value": 758,
+        "threshold": 1
+      },
+      {
+        "id": "edge-contact",
+        "status": "pass",
+        "value": [],
+        "threshold": [],
+        "note": "frames with visible pixels on the canvas border (a cut glow shows as a box)"
+      },
+      {
+        "id": "colours",
+        "status": "skipped",
+        "value": 7189,
+        "threshold": null,
+        "note": "distinct colours over every frame (a measurement, not a gate)"
+      },
+      {
+        "id": "alpha-levels",
+        "status": "skipped",
+        "value": 2,
+        "threshold": null,
+        "note": "2 = binary alpha (the default); more = --alpha keep: soft, near-black glow edges"
+      }
+    ],
+    "inputs": [],
+    "outputs": [
+      {
+        "path": "frames/fireball_000.png",
+        "sha256": "6a0d85613990a9fabd6fc3046fa7ca9819d6b7d8289a478857f0b69931881f75",
+        "bytes": 2387
+      },
+      {
+        "path": "frames/fireball_001.png",
+        "sha256": "4bdf241031ec16c4ab8ab64c1ebc96545c843aff133e9602df1bfb8192c233b5",
+        "bytes": 2216
+      },
+      {
+        "path": "frames/fireball_002.png",
+        "sha256": "ebfc0d477ab85de843b13b6708438b9ebc99ccd10e669b80238daf68610b683b",
+        "bytes": 2205
+      },
+      {
+        "path": "frames/fireball_003.png",
+        "sha256": "1bba19cf1bbdf78e7b07e6e76246e3ebe39dc17fdde16be4b3e649393e7b383e",
+        "bytes": 2157
+      },
+      {
+        "path": "frames/fireball_004.png",
+        "sha256": "9d9e66659936684e57ac4eb12dabd243abbcfb323155b1fb2090e02062863e6c",
+        "bytes": 2263
+      },
+      {
+        "path": "frames/fireball_005.png",
+        "sha256": "366ce8082bdbfc3cc03c4d9fa4289197dd468945b2a02d60ef00d6ded239e1d3",
+        "bytes": 2396
+      },
+      {
+        "path": "frames/fireball_006.png",
+        "sha256": "9c96245817b75afe0defe2a56cf8d9e38ce594e0ab74b723f3026736b62903e9",
+        "bytes": 2250
+      },
+      {
+        "path": "frames/fireball_007.png",
+        "sha256": "611eb0c2f93a5000ddf690c42f79d395b62985645f45e1e6b1edcf8d083e5eb0",
+        "bytes": 2298
+      },
+      {
+        "path": "frames/fireball_008.png",
+        "sha256": "c5b90ee50b22b06e2779bf7520587158b18c80435e800897ce8fbf471dc6d13f",
+        "bytes": 2304
+      },
+      {
+        "path": "frames/fireball_009.png",
+        "sha256": "b7081989812c12574abcf610e8e66b894dd67c112d1817190896c3bb16ae4695",
+        "bytes": 2317
+      },
+      {
+        "path": "frames/fireball_010.png",
+        "sha256": "0e9ce373cee8b2fcb1d2b404dd8a393b7a9edcfc5d7eb114fcca6ba8334efa1a",
+        "bytes": 2279
+      },
+      {
+        "path": "frames/fireball_011.png",
+        "sha256": "3ce216d42c013b9c6543a9ab01279702c3e222dd56349e76b6120c6ad487e30f",
+        "bytes": 2369
+      },
+      {
+        "path": "frames/fireball_012.png",
+        "sha256": "0c2af1b0b3a136f12d8356670c924c16df802c538dc7c365970eb04b976166f8",
+        "bytes": 2364
+      },
+      {
+        "path": "frames/fireball_013.png",
+        "sha256": "32b8c4c0435c7a8ec8fb23d23cae13b21c55a41c46344c7e5d2fca2e4c26e656",
+        "bytes": 2244
+      },
+      {
+        "path": "frames/fireball_014.png",
+        "sha256": "e0a54f830ad25c19498e9671482b14b9bba3e067ec45723e97e47bd3c2b0ad14",
+        "bytes": 2338
+      },
+      {
+        "path": "frames/fireball_015.png",
+        "sha256": "ccb8e4dde71b1588988f6912bd16a7e77c7e64d127ff22701e4ecfec6d2f12f1",
+        "bytes": 2284
+      },
+      {
+        "path": "frames/fireball_016.png",
+        "sha256": "652f22135da91c9b9535bf987001e83ba04cd9034606b463d97af2cb6bff7fe7",
+        "bytes": 2387
+      },
+      {
+        "path": "frames/fireball_017.png",
+        "sha256": "b16331fffc9a846a4e27434cc5996726e8956aee49e3ca10545f5f2466c17ee4",
+        "bytes": 2523
+      },
+      {
+        "path": "frames/fireball_018.png",
+        "sha256": "e4adfe685593d751755ce48bb71dfbf24f4f5a8b104016ed49a990cc05dff443",
+        "bytes": 2525
+      },
+      {
+        "path": "frames/fireball_019.png",
+        "sha256": "1cc611d69efb1edba10c16c98d28b1d948f95ece1dd632aa74b1d0488db2a7c9",
+        "bytes": 2474
+      },
+      {
+        "path": "frames/fireball_020.png",
+        "sha256": "c273a3d9fcb9865f470256dd260d71ff6ca5ea2b84deee8cbbd03089cdc42a6f",
+        "bytes": 2392
+      },
+      {
+        "path": "frames/fireball_021.png",
+        "sha256": "52a92148ea7f7bf2f38aaea75d7d694e34b1815ecd238c4b2201470903d37cc9",
+        "bytes": 2399
+      },
+      {
+        "path": "frames/fireball_022.png",
+        "sha256": "1b79effbd07a09da86e915c744fe473c704fefd40d9947df3e3c665774428c08",
+        "bytes": 2456
+      },
+      {
+        "path": "frames/fireball_023.png",
+        "sha256": "a23f22536045cc02c5906f0b6f9e2346755f655b6f27b8559db6d1baf46abb64",
+        "bytes": 2379
+      },
+      {
+        "path": "frames/fireball_024.png",
+        "sha256": "7c5c176a2ac51b3338909dcacdd311aa0164f600b0b293ec547e95754fc26b12",
+        "bytes": 2248
+      },
+      {
+        "path": "frames/fireball_025.png",
+        "sha256": "367c12d02f8fb3185a930fb0dc07056fdf700bfd2f52551888848776919cf7bf",
+        "bytes": 2236
+      },
+      {
+        "path": "frames/fireball_026.png",
+        "sha256": "66c7decd00bff3dc2fbeba9df21e36ab580dac366b9a559dcb0f366530de862b",
+        "bytes": 2438
+      },
+      {
+        "path": "frames/fireball_027.png",
+        "sha256": "da48db0b28a908b48257b805404f0f08f47868e05ff7c58e6b0a8e097561f27a",
+        "bytes": 2448
+      },
+      {
+        "path": "frames/fireball_028.png",
+        "sha256": "4f40705aa6958e237fd7b43da11da7ca6a9798ebadd72b35bb77eedff270dadb",
+        "bytes": 2358
+      },
+      {
+        "path": "sheet.png",
+        "sha256": "929c5d1ff735d6b0c636da39031292a44964cab6da12e2169612a61a6dca0274",
+        "bytes": 63362
+      },
+      {
+        "path": "sheet.json",
+        "sha256": "4208d90c14a8830352db722de3e685898e31022b8c07a0d062e6acb9e60a1342",
+        "bytes": 11617
+      },
+      {
+        "path": "preview.gif",
+        "sha256": "57975756b6e808cefb6df62f000472c92b3434839797514a9cf6805d4d5ff96e",
+        "bytes": 133145
+      },
+      {
+        "path": "CREDITS.txt",
+        "sha256": "1cecdfd7b66a5b4e9b3fccca4d3474684e74d229ee19cc3c4a9d5fd7bffe7ebf",
+        "bytes": 2205
+      }
+    ],
+    "tool": {
+      "name": "fx_pixelfx",
+      "version": "0.6.0"
+    }
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "schema": "generate2dsprite.palette.v1",
+  "colors": [
+    {
+      "hex": "#0a2342"
+    },
+    {
+      "hex": "#0f3249"
+    },
+    {
+      "hex": "#133a59"
+    },
+    {
+      "hex": "#184665"
+    },
+    {
+      "hex": "#40535a"
+    },
+    {
+      "hex": "#2c5e81"
+    },
+    {
+      "hex": "#336c8c"
+    },
+    {
+      "hex": "#766249"
+    },
+    {
+      "hex": "#5b7174"
+    },
+    {
+      "hex": "#47779f"
+    },
+    {
+      "hex": "#3784a0"
+    },
+    {
+      "hex": "#748a8e"
+    },
+    {
+      "hex": "#419db6"
+    },
+    {
+      "hex": "#a18667"
+    },
+    {
+      "hex": "#47acc2"
+    },
+    {
+      "hex": "#819fa4"
+    },
+    {
+      "hex": "#4fbed0"
+    },
+    {
+      "hex": "#85d5eb"
+    },
+    {
+      "hex": "#95e9f6"
+    },
+    {
+      "hex": "#b4e6f5"
+    },
+    {
+      "hex": "#9ff1f9"
+    },
+    {
+      "hex": "#a7f8fc"
+    },
+    {
+      "hex": "#c7fdfd"
+    },
+    {
+      "hex": "#d9fdfd"
+    }
+  ],
+  "transparent_index": 255,
+  "locked": false,
+  "source": "hibit_plate: k-means++ on luminance-weighted RGB of raw_map_03_frost_night_1796549162170.jpg, 24 colours, seed 0"
+}
