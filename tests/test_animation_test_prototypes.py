@@ -229,10 +229,21 @@ class AnimationTestPrototypesTest(unittest.TestCase):
             self.assertTrue((udir / "preview.html").exists(), f"{unit}/preview.html")
         self.assertEqual(total_actions, 35)
 
-        # v3 battlefield + gallery HTML + JS syntax check
-        self.assertTrue((V3 / "index.html").exists())
+        # v3 battlefield + gallery HTML + gameplay contract + JS syntax check
+        v3_html = (V3 / "index.html").read_text(encoding="utf-8")
+        v3_js = (V3 / "v3_battlefield.js").read_text(encoding="utf-8")
         self.assertTrue((V3 / "units_gallery.html").exists())
-        self.assertIn("../../../ui/fonts.css", (V3 / "index.html").read_text(encoding="utf-8"))
+        self.assertIn("../../../ui/fonts.css", v3_html)
+        # 4 directional stockpilable spells (+ buy button, no global fireball button)
+        for sp in ("shield", "slow", "lightning", "explosion"):
+            self.assertIn(f'data-buy-spell="{sp}"', v3_html)
+            self.assertIn(f'data-spell="{sp}"', v3_html)
+        self.assertNotIn('id="fireBtn"', v3_html)
+        # Micro-control sub-bar & 30s supply drop + 3 zones + 4-phase bot AI
+        self.assertIn('id="microBar"', v3_html)
+        self.assertIn('id="crateTag"', v3_html)
+        for token in ("SAFE_L", "DEF_L", "STATUE_L", "botComebackTimer", "spawnSupplyCrate", "drawBotAccessory"):
+            self.assertIn(token, v3_js)
         res = subprocess.run(["node", "--check", str(V3 / "v3_battlefield.js")], capture_output=True, text=True, check=False)
         self.assertEqual(res.returncode, 0, res.stderr)
 

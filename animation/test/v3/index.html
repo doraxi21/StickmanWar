@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>v3 — Frost Night Wide (1920×360) · Full 6 Hi-Bit Units Demo</title>
+<title>v3 — Stickfront Frost Gameplay (3 Khu Vực · Phép Tích Trữ · Micro · Thính 30s)</title>
 <link rel="stylesheet" href="../../../ui/fonts.css">
 <style>
   :root {
@@ -23,118 +23,218 @@
     background: var(--bg); color: var(--text);
     font-family: 'VT323', ui-monospace, monospace;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    padding: 14px;
+    padding: 12px;
   }
   .stage-wrap {
     position: relative; width: min(1280px, 98vw); aspect-ratio: 16 / 9;
     border: 4px solid var(--outline); box-shadow: 0 24px 64px rgba(0,0,0,0.75);
-    overflow: hidden; background: #0b192c;
+    overflow: hidden; background: #0b192c; user-select: none;
   }
-  canvas#battle { width: 100%; height: 100%; display: block; image-rendering: pixelated; cursor: crosshair; }
+  canvas#battle { width: 100%; height: 100%; display: block; image-rendering: pixelated; cursor: grab; }
 
   .px-panel {
-    background: rgba(26, 37, 43, 0.90);
+    background: rgba(26, 37, 43, 0.91);
     border: 2px solid var(--outline);
     box-shadow: inset 0 0 0 2px var(--line), 4px 4px 0 rgba(8,13,16,0.65);
   }
 
-  .top-left {
-    position: absolute; top: 12px; left: 12px;
-    display: flex; gap: 6px; padding: 6px;
+  .top-left-wrap {
+    position: absolute; top: 10px; left: 10px;
+    display: flex; flex-direction: column; gap: 6px; align-items: flex-start;
   }
+  .top-left { display: flex; gap: 5px; padding: 5px; align-items: center; }
+  .sep { width: 2px; height: 42px; background: var(--line); margin: 0 2px; }
+
   .u-btn {
-    min-width: 52px; min-height: 54px;
+    position: relative;
+    min-width: 48px; min-height: 50px;
     background: #141e24; border: 2px solid var(--line); color: var(--text);
-    font-family: 'VT323', monospace; cursor: pointer; padding: 3px 4px;
+    font-family: 'VT323', monospace; cursor: pointer; padding: 2px 4px;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
   }
   .u-btn:hover { border-color: var(--gold); background: #21313a; }
-  .u-btn .ic { font-size: 19px; line-height: 1; }
-  .u-btn .c { font-size: 15px; color: var(--gold); line-height: 1.1; }
-
-  .night-tag {
-    position: absolute; top: 82px; left: 12px;
-    padding: 4px 12px; font-family: 'Tiny5', monospace; font-size: 19px;
-    color: var(--teamBlue); letter-spacing: 1px;
+  .u-btn .ic { font-size: 18px; line-height: 1; }
+  .u-btn .c { font-size: 14px; color: var(--gold); line-height: 1.05; }
+  .u-btn .cap {
+    position: absolute; top: 1px; right: 2px;
+    font-size: 12px; color: var(--teamBlue); line-height: 1;
   }
+
+  /* Directional Support Spell Slot: [+] top-right to buy, count bottom-right */
+  .spell-slot {
+    position: relative;
+    width: 52px; height: 50px;
+    background: #121b22; border: 2px solid var(--line); color: var(--text);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    cursor: pointer;
+  }
+  .spell-slot:hover { border-color: var(--teamBlue); background: #1e2d36; }
+  .spell-slot.armed { border-color: var(--gold); background: #2d3826; box-shadow: 0 0 0 2px var(--gold); }
+  .spell-slot .s-ic { font-size: 19px; line-height: 1; margin-right: 6px; }
+  .spell-slot .s-cost { font-size: 12px; color: var(--muted); line-height: 1; margin-right: 10px; }
+  .spell-slot .s-buy {
+    position: absolute; top: -1px; right: -1px;
+    width: 19px; height: 19px; padding: 0;
+    background: #233845; border: 1px solid var(--gold); color: var(--gold);
+    font-family: 'VT323', monospace; font-size: 17px; line-height: 15px;
+    cursor: pointer; display: grid; place-items: center;
+  }
+  .spell-slot .s-buy:hover { background: var(--gold); color: var(--outline); }
+  .spell-slot .s-cnt {
+    position: absolute; bottom: 1px; right: 3px;
+    font-size: 15px; font-weight: 700; color: #ffffff; line-height: 1;
+    text-shadow: 1px 1px 0 #080d10;
+  }
+
+  .status-strip {
+    padding: 3px 10px; display: flex; gap: 12px; align-items: center;
+    font-size: 16px; color: var(--text);
+  }
+  .status-strip .st-title { font-family: 'Tiny5', monospace; font-size: 14px; color: var(--teamBlue); }
+  .status-strip .crate-tag { color: var(--gold); }
 
   .top-right {
-    position: absolute; top: 12px; right: 12px;
-    display: flex; flex-direction: column; gap: 8px; align-items: flex-end;
+    position: absolute; top: 10px; right: 10px;
+    display: flex; flex-direction: column; gap: 6px; align-items: flex-end;
   }
-  .stat-row { padding: 5px 12px; display: flex; gap: 16px; font-size: 22px; }
-  .ord-cluster { padding: 6px; display: flex; gap: 6px; }
+  .stat-row { padding: 4px 12px; display: flex; gap: 14px; font-size: 21px; }
+  .ord-cluster { padding: 5px; display: flex; gap: 5px; }
   .ord-btn {
-    min-width: 48px; min-height: 44px;
+    min-width: 44px; min-height: 42px;
     background: #141e24; border: 2px solid var(--line); color: var(--text);
-    font-family: 'VT323', monospace; font-size: 18px; padding: 4px 10px; cursor: pointer;
+    font-family: 'VT323', monospace; font-size: 17px; padding: 3px 9px; cursor: pointer;
   }
+  .ord-btn:hover { border-color: var(--gold); }
   .ord-btn[aria-pressed="true"] { background: var(--teamBlue); color: var(--outline); border-color: var(--text); }
+  .ord-btn.micro-on { background: #6ef2ff; color: var(--outline); border-color: #ffffff; }
+
+  /* Micro Sub-Order Bar positioned directly beneath Global Orders */
+  .micro-bar {
+    padding: 4px 6px; display: none; gap: 5px; align-items: center;
+    border-color: #6ef2ff;
+  }
+  .micro-bar.show { display: flex; }
+  .micro-bar .m-lbl { font-size: 15px; color: #6ef2ff; padding: 0 4px; }
+  .m-btn {
+    min-height: 32px; background: #14222a; border: 2px solid #3c5969; color: var(--text);
+    font-family: 'VT323', monospace; font-size: 16px; padding: 2px 8px; cursor: pointer;
+  }
+  .m-btn:hover { border-color: #6ef2ff; }
+  .m-btn[aria-pressed="true"] { background: var(--gold); color: var(--outline); border-color: #fff; }
 
   .radar-pod {
-    position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
-    padding: 5px 10px; display: flex; align-items: center; gap: 10px;
+    position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+    padding: 4px 10px; display: flex; align-items: center; gap: 10px;
   }
   canvas#minimap { width: 320px; height: 28px; display: block; border: 2px solid var(--outline); image-rendering: pixelated; cursor: pointer; }
-  .radar-pod span { font-size: 16px; color: var(--muted); }
+  .radar-pod span { font-size: 15px; color: var(--muted); }
 
   .meta {
-    width: min(1280px, 98vw); margin-top: 10px;
-    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
-    font-family: system-ui, sans-serif; font-size: 13px; color: #b7c6ce;
+    width: min(1280px, 98vw); margin-top: 9px;
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+    font-family: system-ui, sans-serif; font-size: 12.5px; color: #b7c6ce;
   }
-  .meta a, .meta button {
+  .meta a, .meta button, .meta select {
     background: #1a252b; color: #f3f0e6; border: 1px solid #334047;
-    padding: 6px 12px; border-radius: 5px; text-decoration: none; cursor: pointer; font-size: 12px;
+    padding: 6px 11px; border-radius: 5px; text-decoration: none; cursor: pointer; font-size: 12px;
   }
   .meta a.hi { background: #81c8cb; color: #080d10; font-weight: 700; border-color: #c9f0f2; }
-  .pill { background: rgba(129,200,203,0.12); border: 1px solid rgba(129,200,203,0.35); padding: 6px 12px; border-radius: 6px; }
+  .pill { background: rgba(129,200,203,0.12); border: 1px solid rgba(129,200,203,0.35); padding: 6px 11px; border-radius: 6px; }
 </style>
 </head>
 <body>
 <div class="stage-wrap">
   <canvas id="battle" width="640" height="360"></canvas>
 
-  <div class="px-panel top-left">
-    <button class="u-btn" data-buy="miner" title="Thợ mỏ [1]"><span class="ic">⛏</span><span class="c">150</span></button>
-    <button class="u-btn" data-buy="sword" title="Kiếm sĩ [2]"><span class="ic">⚔</span><span class="c">125</span></button>
-    <button class="u-btn" data-buy="archer" title="Cung thủ [3]"><span class="ic">🏹</span><span class="c">300</span></button>
-    <button class="u-btn" data-buy="sparta" title="Giáo khiên [4]"><span class="ic">🛡</span><span class="c">500</span></button>
-    <button class="u-btn" data-buy="mage" title="Pháp sư [5]"><span class="ic">🔥</span><span class="c">1200</span></button>
-    <button class="u-btn" data-buy="giant" title="Khổng lồ [6]"><span class="ic">🗿</span><span class="c">1500</span></button>
-    <button class="u-btn" id="fireBtn" title="Bắn Cầu Lửa pixelfx [F]"><span class="ic">☄</span><span class="c">[F]</span></button>
-    <button class="u-btn" id="leapBtn" title="Kiếm sĩ Nhảy Chém [L]"><span class="ic">⚡</span><span class="c">[L]</span></button>
-  </div>
+  <div class="top-left-wrap">
+    <div class="px-panel top-left">
+      <button class="u-btn" data-buy="miner" title="Thợ mỏ [1] (Tối đa 4)">
+        <span class="cap" id="minerCap">1/4</span><span class="ic">⛏</span><span class="c">150</span>
+      </button>
+      <button class="u-btn" data-buy="sword" title="Kiếm sĩ [2] (Lực 10)"><span class="ic">⚔</span><span class="c">125</span></button>
+      <button class="u-btn" data-buy="archer" title="Cung thủ [3] (Lực 16)"><span class="ic">🏹</span><span class="c">300</span></button>
+      <button class="u-btn" data-buy="sparta" title="Giáo khiên [4] (Lực 28)"><span class="ic">🛡</span><span class="c">500</span></button>
+      <button class="u-btn" data-buy="mage" title="Pháp sư [5] (Lực 45)"><span class="ic">🔥</span><span class="c">1200</span></button>
+      <button class="u-btn" data-buy="giant" title="Khổng lồ [6] (Lực 75)"><span class="ic">🗿</span><span class="c">1500</span></button>
 
-  <div class="px-panel night-tag">V3 · FROST FULL 6 UNITS (1920×360)</div>
+      <div class="sep"></div>
+
+      <!-- 4 Directional Purchasable & Stockpilable Support Spells (+ top-right to buy, count bottom-right) -->
+      <div class="spell-slot" data-spell="shield" title="Tạo Khiên [Z]: +120 Giáp vùng (Bấm [+] để mua, bấm ô để ngắm tung)">
+        <button class="s-buy" data-buy-spell="shield" title="Mua Tạo Khiên (250◆)">+</button>
+        <span class="s-ic">🛡</span><span class="s-cost">250</span>
+        <span class="s-cnt" id="sp-shield">0</span>
+      </div>
+      <div class="spell-slot" data-spell="slow" title="Làm Chậm [X]: Giảm 50% tốc địch 5s">
+        <button class="s-buy" data-buy-spell="slow" title="Mua Làm Chậm (200◆)">+</button>
+        <span class="s-ic">❄</span><span class="s-cost">200</span>
+        <span class="s-cnt" id="sp-slow">0</span>
+      </div>
+      <div class="spell-slot" data-spell="lightning" title="Sét Đánh [V]: 95 sát thương + choáng">
+        <button class="s-buy" data-buy-spell="lightning" title="Mua Sét Đánh (350◆)">+</button>
+        <span class="s-ic">⚡</span><span class="s-cost">350</span>
+        <span class="s-cnt" id="sp-lightning">0</span>
+      </div>
+      <div class="spell-slot" data-spell="explosion" title="Vụ Nổ [B]: 125 sát thương diện rộng">
+        <button class="s-buy" data-buy-spell="explosion" title="Mua Vụ Nổ (500◆)">+</button>
+        <span class="s-ic">💥</span><span class="s-cost">500</span>
+        <span class="s-cnt" id="sp-explosion">0</span>
+      </div>
+    </div>
+
+    <div class="px-panel status-strip">
+      <span class="st-title" id="stageTag">MÀN 3 · GIÁO KHIÊN</span>
+      <span>LỰC: <b style="color:var(--teamBlue)" id="pPow">0</b> vs <b style="color:var(--teamRed)" id="bPow">0</b> (<span id="botPhase">P1</span>)</span>
+      <span class="crate-tag" id="crateTag">THÍNH: 30s</span>
+    </div>
+  </div>
 
   <div class="top-right">
     <div class="px-panel stat-row">
-      <span style="color:var(--gold)">◆ <b id="gold">1850</b></span>
-      <span>QUÂN <b id="pop">8/40</b></span>
+      <span style="color:var(--gold)">◆ <b id="gold">500</b></span>
+      <span>QUÂN <b id="pop">1/40</b></span>
       <span id="clock">00:00</span>
     </div>
     <div class="px-panel ord-cluster">
       <button class="ord-btn" data-ord="retreat">RÚT [W]</button>
-      <button class="ord-btn" data-ord="defend">THỦ [Q]</button>
-      <button class="ord-btn" data-ord="attack" aria-pressed="true">CÔNG [E]</button>
+      <button class="ord-btn" data-ord="defend" aria-pressed="true">THỦ [Q]</button>
+      <button class="ord-btn" data-ord="attack">CÔNG [E]</button>
+      <button class="ord-btn" id="microBtn" title="Bật chế độ chọn 1 quân hoặc quét nhóm điều khiển riêng [C]">CHỌN [C]</button>
       <button class="ord-btn" id="pauseBtn">Ⅱ</button>
+    </div>
+    <!-- Micro Sub-Order Bar (strictly below Global Order bar) -->
+    <div class="px-panel micro-bar" id="microBar">
+      <span class="m-lbl" id="selLbl">CHỌN: 0</span>
+      <button class="m-btn" data-micro="attack">ĐIỂM CÔNG</button>
+      <button class="m-btn" data-micro="defend">ĐIỂM THỦ</button>
+      <button class="m-btn" data-micro="mine" title="Giữ thợ đang chọn ở lại đào khi có địch">ÉP ĐÀO</button>
+      <button class="m-btn" id="clearSelBtn">BỎ [Esc]</button>
     </div>
   </div>
 
   <div class="px-panel radar-pod">
-    <span>RADAR 3×</span>
+    <span>RADAR 3 KHU</span>
     <canvas id="minimap" width="320" height="28"></canvas>
     <span>KÉO / A-D</span>
   </div>
 </div>
 
 <div class="meta">
-  <div class="pill"><strong>v3 Đủ 6 Unit Hi-Bit (Phím 1–6):</strong> <code>Miner · Sword · Archer · Sparta · Mage · Giant</code> đều chạy sprite thật (cả quân địch đỏ) trên map Frost 1920px cùng <code>gold_mine_2x</code> &amp; <code>pixelfx</code>!</div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+  <div class="pill">
+    <strong>v3 Gameplay:</strong> 3 khu (An toàn · Phòng thủ · Tấn công) · Phép định hướng <code>Z/X/V/B</code> (bấm <code>+</code> để tích trữ) · Chọn riêng <code>[C]</code> (click/quét khung) · Thính mỗi <code>30s</code>.
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+    <label>Màn Bot:
+      <select id="stageSel">
+        <option value="1">Màn 1 · Kiếm sĩ</option>
+        <option value="2">Màn 2 · Cung thủ</option>
+        <option value="3" selected>Màn 3 · Giáo khiên</option>
+        <option value="4">Màn 4 · Pháp sư</option>
+        <option value="5">Màn 5 · Khổng lồ</option>
+      </select>
+    </label>
     <button id="resetBtn">Chơi lại</button>
-    <a class="hi" href="units_gallery.html">Trưng bày đủ 6 Unit →</a>
-    <a href="map_frost_wide/plate_frost_1920.png">Map 1920px</a>
+    <a class="hi" href="units_gallery.html">Trưng bày 6 Unit →</a>
     <a href="../index.html">← Tất cả phiên bản</a>
   </div>
 </div>
@@ -147,19 +247,46 @@ const bf = window.createV3Battlefield({
   onHudUpdate(h) {
     document.getElementById('gold').textContent = h.gold;
     document.getElementById('pop').textContent = `${h.pop}/40`;
+    document.getElementById('minerCap').textContent = `${h.miners}/${h.maxMiners}`;
     const m = String(Math.floor(h.time / 60)).padStart(2, '0');
     const s = String(Math.floor(h.time % 60)).padStart(2, '0');
     document.getElementById('clock').textContent = `${m}:${s}`;
     document.getElementById('pauseBtn').textContent = h.paused ? '▶' : 'Ⅱ';
+    document.getElementById('stageTag').textContent = h.stageTitle;
+    document.getElementById('pPow').textContent = h.playerPower;
+    document.getElementById('bPow').textContent = h.botPower;
+    document.getElementById('botPhase').textContent = h.botComeback ? `P${h.botPhase}⚡` : `P${h.botPhase}`;
+    document.getElementById('crateTag').textContent = h.crateActive ? '📦 THÍNH ĐANG RƠI!' : `THÍNH: ${h.crateTimer}s`;
+
     document.querySelectorAll('[data-ord]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ord === h.order)));
+    const mb = document.getElementById('microBtn');
+    mb.classList.toggle('micro-on', h.microMode);
+    const bar = document.getElementById('microBar');
+    bar.classList.toggle('show', h.microMode || h.selectedCount > 0);
+    document.getElementById('selLbl').textContent = `CHỌN: ${h.selectedCount}`;
+    document.querySelectorAll('[data-micro]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.micro === h.microOrderMode)));
+
+    for (const k of ['shield', 'slow', 'lightning', 'explosion']) {
+      document.getElementById(`sp-${k}`).textContent = h.spells[k];
+      const slot = document.querySelector(`[data-spell="${k}"]`);
+      if (slot) slot.classList.toggle('armed', h.armedSpell === k);
+    }
   },
 });
+
 document.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => bf.recruit(b.dataset.buy));
 document.querySelectorAll('[data-ord]').forEach(b => b.onclick = () => bf.setOrder(b.dataset.ord));
-document.getElementById('fireBtn').onclick = () => bf.castFireball();
-document.getElementById('leapBtn').onclick = () => bf.triggerLeap();
+document.getElementById('microBtn').onclick = () => bf.toggleMicroMode();
+document.getElementById('clearSelBtn').onclick = () => bf.clearSelection();
+document.querySelectorAll('[data-micro]').forEach(b => b.onclick = () => bf.armMicroOrder(b.dataset.micro));
+document.querySelectorAll('[data-buy-spell]').forEach(b => b.onclick = e => {
+  e.stopPropagation();
+  bf.buySpell(b.dataset.buySpell);
+});
+document.querySelectorAll('[data-spell]').forEach(el => el.onclick = () => bf.armSpell(el.dataset.spell));
 document.getElementById('pauseBtn').onclick = () => bf.togglePause();
 document.getElementById('resetBtn').onclick = () => bf.reset();
+document.getElementById('stageSel').onchange = e => bf.setStage(Number(e.target.value));
 </script>
 </body>
 </html>

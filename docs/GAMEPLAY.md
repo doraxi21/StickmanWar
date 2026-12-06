@@ -1,37 +1,65 @@
 # Đặc tả gameplay Stickfront
 
-Ưu tiên triển khai chiến dịch Offline 1v1. Người chơi và AI khai thác vàng, tuyển quân rồi phá tượng đối phương. Tra vũ khí và hành vi chiến đấu tại [đặc tả đơn vị](UNITS.md). Trạng thái triển khai thực tế nằm ở [tiến trình](../PROGRESS.md).
+Ưu tiên triển khai chiến dịch Offline 1v1 (và mở rộng màn có tượng đặc trưng ở chế độ Online). Người chơi và Bot khai thác vàng, tuyển quân, sử dụng phép hỗ trợ định hướng, tranh đoạt thính tiếp tế rồi phá tượng đối phương về 0 máu. Tra vũ khí và hành vi chiến đấu từng lớp quân tại [đặc tả đơn vị](UNITS.md). Trạng thái triển khai thực tế nằm ở [tiến trình](../PROGRESS.md).
 
-## Chỉ huy và ưu tiên lệnh
+## Phân chia 3 khu vực mỗi bên & Bố trí mỏ vàng
 
-**Cả ba lệnh toàn quân (Công, Thủ, Rút) có cùng mức ưu tiên cao nhất trong phạm vi áp dụng.** Mỗi lúc chỉ có một lệnh tổng hiệu lực. Lệnh tổng mới thay lệnh tổng cũ và hủy nhiệm vụ riêng xung đột. Trong lúc lệnh tổng còn hiệu lực, chỉ định cá nhân hoặc nhóm phải phù hợp với lệnh đó: có thể chỉ điểm tiến công khi đang Công, nhưng không thể ra lệnh riêng đứng thủ trái với toàn quân Công. Lệnh riêng bị từ chối không được xếp hàng.
+Bản đồ đối xứng 2 nửa qua đường tâm `0`, mỗi bên gồm **3 khu vực**:
 
-Công và Thủ điều khiển lính chiến; thợ tiếp tục theo quy tắc khai thác và tự bảo vệ bên dưới. Rút áp dụng cho cả lính và thợ, xóa chỉ định ép đào và đưa toàn bộ về khu an toàn. Với lệnh riêng, chọn đơn vị hoặc nhóm, chọn Công/Thủ rồi bấm vị trí. Con trỏ đổi thành kiếm, khiên hoặc cuốc; Esc hoặc chuột phải hủy chọn điểm.
+```text
+[ An toàn ] | [ Phòng thủ (Tượng ở giữa) ] | [ Tấn công >>> 0 <<< Tấn công ] | [ Phòng thủ (Tượng ở giữa) ] | [ An toàn ]
+```
 
-### Thợ quyết định theo thứ tự từ trên xuống
+- **Khu An toàn**: Địch không thể đi vào. Cung thủ và Pháp sư đứng ở mép khu an toàn có thể bắn ra ngoài để đẩy lùi/tiêu diệt địch. Quân cận chiến và thợ lùi sâu hơn bên trong.
+- **Khu Phòng thủ**: Tượng mỗi phe đặt ở **chính giữa** khu phòng thủ.
+- **Khu Tấn công**: Vùng giao tranh trung tuyến và tranh đoạt mỏ ngoài/thính.
+- **Mỏ vàng (4 mỏ/phe, đan xen so le)**:
+  - `1` mỏ nằm trong **khu An toàn**.
+  - `1` mỏ nằm tại **ranh giao giữa An toàn–Phòng thủ và Tấn công**.
+  - `2` mỏ nằm trong **khu Tấn công** (so le trên/dưới).
+- **Thợ mỏ**: Mỗi bên khởi đầu với **1 thợ mặc định** (mua tối đa **4 thợ**, mỗi mỏ chỉ nhận 1 thợ).
 
-1. Toàn quân Rút đang bật: bỏ nhiệm vụ và rút. Xóa cờ ép đào.
-2. Người chơi chủ động chỉ định đào tiếp trong nguy hiểm: thợ tiếp tục đào dù bị đánh, cho đến khi có lệnh rút có hiệu lực hoặc đợt nguy hiểm kết thúc.
-3. Thợ bị đánh trong vùng thủ: tự rút, kể cả khi còn lính bảo vệ. Thợ đang bị đánh ở mỏ địch cũng tự rút theo luật hộ tống.
-4. Với nguy cơ xâm nhập vùng thủ nhà: ngay khi có địch vào vùng thủ, thợ tự rút về khu an toàn, kể cả khi còn lính mình bảo vệ và thợ chưa trúng đòn. Chỉ thợ được người chơi chỉ định đào tiếp trong đợt nguy hiểm này mới ở lại. Khi vùng thủ yên, thợ ở nhà có thể đào bình thường dù không có lính gác.
-5. Thợ của AI Offline đã rút thì đợi **vùng thủ nhà AI hết địch** mới tự ra mỏ, kể cả khi viện quân xuất hiện hoặc thợ đã ngừng mất máu. Toàn quân Rút còn bật thì vẫn ở lại khu an toàn.
+## Chỉ huy toàn quân & Điều khiển nhóm riêng (Micro)
 
-## Bản đồ, hộ tống và kinh tế
+- **Lệnh toàn quân (`Rút / Thủ / Công`) luôn có mức ưu tiên cao nhất.** Mỗi lúc chỉ có một lệnh tổng hiệu lực; lệnh tổng mới thay lệnh tổng cũ và ghi đè các chỉ định riêng xung đột.
+- **Chế độ chọn quân riêng**: Có nút bật chế độ chọn trên HUD (đổi con trỏ chuột). Người chơi click chọn 1 đơn vị hoặc quét chọn 1 nhóm (hiển thị vòng tròn dưới chân) rồi ra lệnh riêng ở thanh điều lệnh phụ nằm ngay dưới thanh lệnh tổng mà không ảnh hưởng toàn quân. Khi bỏ chọn hoặc bật lệnh tổng mới, đơn vị quay lại tuân theo lệnh tổng.
+- **Ưu tiên đội hình**: Pháp sư và Cung thủ luôn ưu tiên giữ tuyến sau; Kiếm sĩ, Giáo khiên và Khổng lồ tiên phong đánh đầu.
 
-- Mỗi bên có vùng thủ cạnh tượng và khu an toàn phía sau. Địch không thể đi vào khu an toàn. Khi rút, cung thủ và pháp sư đứng ở mép để đánh xa, quân cận chiến và thợ lùi sâu hơn nhưng vẫn hiện diện. Đòn đánh xa đủ tầm vẫn gây sát thương. Đơn vị rời khu an toàn trở lại là mục tiêu bình thường.
-- Ưu tiên đánh lính hoặc thợ địch có thể tiếp cận trong phạm vi giao chiến trước tượng. Quân cận chiến không vượt ranh giới để đuổi mục tiêu. Khi chỉ còn mục tiêu không thể tiếp cận, chúng đánh tượng.
-- Mỗi phe khởi đầu với 3 thợ và 4 mỏ. Thợ nhận mỏ gần còn trống theo thứ tự đến, một chỗ cho mỗi mỏ. Nâng cấp về sau mở tối đa 4 thợ. Có thể chọn thợ rồi bấm vào mỏ cụ thể của phe mình hoặc đối phương.
-- Gửi thợ sang mỏ địch cần 2 điểm hộ tống mỗi thợ. Một lính thường góp 1 điểm, khổng lồ góp 4. Ví dụ 1 khổng lồ + 2 lính thường đủ cho 3 thợ. Kiểm tra khi xuất phát và khi bổ sung thợ, chỉ tính lính còn sống, thực sự đi cùng và chưa cam kết cho đoàn khác. Nếu mất người dọc đường, báo thiếu hộ tống và chặn gửi thêm thợ. Khi địch uy hiếp mà không còn ai bảo vệ, áp dụng thứ tự tự rút ở trên.
-- Lính đánh tượng nhận vàng nhỏ theo máu thực mất. Mỗi vạch máu bị phá thưởng lớn đúng một lần cho phe tấn công. Ba màn đầu có vạch 75%, 50%, 25%. Hai màn cuối có năm vạch ở 5/6, 4/6, 3/6, 2/6, 1/6 máu. Tượng về 0 kết thúc trận. Giá trị vàng cụ thể cần chơi thử.
+### Quy tắc tự rút & Xuất kích theo tầng
 
-## Chiến dịch và AI
+1. **Tự rút của Thợ mỏ**: Khi có địch tràn vào khu Phòng thủ (dù không còn lính bảo vệ hay đang giao tranh với lính mình), thợ của cả hai bên mặc định tự rút về khu An toàn. Riêng người chơi nếu chọn thợ ở chế độ điều khiển riêng và chỉ định ép đào thì thợ ở lại đào — ngay khi bỏ chọn hoặc bật Rút toàn quân, thợ lập tức tự rút về khu An toàn.
+2. **Cố thủ khu An toàn của Bot**: Khi Bot bị quét hết tuyến trước và mua mới Cung thủ/Pháp sư, chúng ở nguyên trong khu An toàn bắn ra ngoài, chỉ tiến ra triển khai sau khi Bot gọi thêm được `1–2` lính cận chiến đi trước.
+3. **Thứ tự xuất kích của Người chơi**: Khi còn cờ Rút, cận chiến & thợ ở khu An toàn, chỉ cung/pháp sư bắn ra. Khi chuyển sang Thủ/Công: lính cận chiến lao ra trước → quân tầm xa tiến theo sau → thợ mỏ chỉ ra đào khi không còn địch trong vùng nguy hiểm (hoặc số địch `<= 1/2` đến `1/3` quân mình).
 
-| Màn | Quân mở thêm và ưu tiên khi đã đủ đội hình nền |
-|---|---|
-| 1 | Kiếm sĩ |
-| 2 | Cung thủ |
-| 3 | Giáo khiên |
-| 4 | Pháp sư |
-| 5 | Khổng lồ |
+## Kinh tế, Điểm sức mạnh & AI Bot 4 mốc máu tượng
 
-Mở quân cộng dồn. Mỗi màn có kịch bản tuyển theo kinh tế và số quân còn sống. Ví dụ, giữ tỷ lệ kiếm:cung là 1:2 khi tăng từ 2 kiếm + 4 cung lên 4 kiếm + 8 cung. Sau ngưỡng đội hình nền, xét vàng hiện có, chênh lệch lực lượng và quân chủ lực của màn để quyết định tuyển hay giữ vàng. FSM chỉ huy chuyển Thủ → Công khi đủ lực lượng, Công → Rút khi thiệt hại lớn hoặc mất tuyến trước, Rút → Thủ sau khi tập hợp. Tăng vàng miễn phí và viện quân theo ngưỡng máu là ý tưởng cân bằng để xem xét sau.
+- **Kinh tế cơ bản**: Thu nhập nền mặc định (`50 vàng/giây`) + mỗi thợ đang đào cộng thêm (`100 vàng/giây`, cần cân bằng thực nghiệm qua playtest). Màn càng cao Bot có lợi thế vàng khởi đầu lớn hơn người chơi.
+- **Chống lăn cầu tuyết (Comeback Boost của Bot)**: Khi toàn bộ lính chiến của Bot bị quét sạch và đang ở thế bất lợi, Bot kích hoạt tiếp viện khẩn `+200 vàng/giây trong 5 giây` (có thời gian hồi để tránh kéo dài vô hạn). Hết 5 giây nếu vẫn không đẩy lùi được người chơi, hiệu ứng tự tắt.
+- **Điểm sức mạnh tổng (Power Score)**: Mỗi unit có một trọng số sức mạnh riêng (`Miner = 0`, `Sword = 10`, `Archer = 16`, `Sparta = 28`, `Mage = 45`, `Giant = 75`) để đánh giá tương quan lực lượng hai bên và điều phối hành vi Bot.
+- **Đội hình theo màn**: Mỗi màn ưu tiên gọi 1 unit chủ lực của màn đó + 1 unit khung (`Sword`/`Archer`) + 1 unit phụ ngẫu nhiên, giữ form mở màn ổn định rồi tăng tiến theo tỷ lệ (ví dụ `3 Kiếm : 4 Cung` → `6 Kiếm : 8 Cung`).
+- **4 mốc chiến thuật của Bot theo %HP tượng** (có biên độ ngẫu nhiên kết hợp tương quan Điểm sức mạnh):
+  1. `75%–100% HP`: Ưu tiên Thủ; chỉ cử `2–5` quân thám thính/quấy rối tuyến trước; hầu như không dùng phép.
+  2. `50%–75% HP`: Đẩy nhiều quân hơn sang Công nhưng vẫn giữ một phần ở lại Thủ; dùng phép hỗ trợ rất ít để ưu tiên vàng mua quân.
+  3. `25%–50% HP`: Dốc toàn lực tấn công và sử dụng phép hỗ trợ thường xuyên hơn.
+  4. `0%–25% HP`: Bảo toàn tổng điểm sức mạnh quanh vùng phòng thủ và xả phép mạnh để lật thế.
+
+## Phép hỗ trợ định hướng (Tích trữ & Thi triển)
+
+Ngoài triệu hồi lính, cả Người chơi và Bot có thể dùng vàng mua và tích trữ **4 phép hỗ trợ định hướng** (không dùng quả cầu lửa làm phép toàn cục):
+
+1. **Tạo Khiên (`shield`)**: Tạo lá chắn hấp thụ sát thương cho quân mình trong vùng chọn.
+2. **Làm Chậm (`slow`)**: Tạo vùng băng giá giảm tốc di chuyển & tốc đánh của địch.
+3. **Sét Đánh (`lightning`)**: Giáng tia sét sát thương cao + choáng ngắn tại điểm chọn.
+4. **Vụ Nổ (`explosion`)**: Kích nổ diện rộng sát thương lớn tại điểm chọn.
+
+- **UI tích trữ**: Mỗi ô phép có nút dấu **`+`** ở góc phải trên để mua tích trữ nhiều lần (không bắt buộc dùng ngay) và hiển thị **số lượng đang có** ở góc phải dưới. Bấm vào ô phép sẽ chuyển con trỏ sang ngắm định hướng rồi click vị trí để tung chiêu.
+
+## Sự kiện Thính tiếp tế (Supply Drop — mỗi 30 giây)
+
+- Cứ khoảng mỗi **30 giây**, một hòm thính rơi xuống vùng giao tranh trung tuyến mang thưởng ngẫu nhiên (**`1000 vàng`** hoặc **phép hỗ trợ miễn phí**).
+- Lính chạm thính sẽ nhặt và hiển thị biểu tượng thính trên đầu, phải **mang sống về tới tọa độ tâm tượng nhà mình** mới tính thu thập thành công (bị hạ giữa đường thì thính rơi ra tại chỗ để phe kia cướp).
+- **Điều kiện tranh thính**: Người chơi phải đang bật lệnh tổng **Công** hoặc cử **nhóm điều khiển riêng** tiến ra thì lính mới chạy đi nhặt (không tự phá đội hình khi đang Thủ/Rút). Bot ưu tiên tranh thính và tập trung chặn cướp nếu người chơi nhặt trước.
+
+## Phân biệt phe Người chơi vs Bot
+
+- Ngoài bảng màu đội hình (Người chơi: đen thép – lam băng; Bot: đỏ thẫm – đồng tối), quân Bot có **phụ kiện phân biệt rõ về hình dáng** (sừng giáp/mào gai trên mũ chiến binh, khăn đỏ ở thợ mỏ, chóp vương miện hắc ám ở pháp sư/khổng lồ và tượng đá hắc diện thạch viền đỏ).
