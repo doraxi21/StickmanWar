@@ -1,0 +1,33 @@
+{
+  "schema": "stickman-war.v3-prototypes.v1",
+  "route": "procedural-hibit-pipeline + approved-assets + pixelfx",
+  "credit": 0,
+  "ui_locked": "frost_slate (Tiny5 / VT323, top-left units, top-right economy+orders, bottom-center 3x radar)",
+  "map": {
+    "id": "map_frost_wide",
+    "script": "drafts/test_prototypes/generate_v3_frost_map_wide.py",
+    "output_dir": "animation/test/v3/map_frost_wide",
+    "template": "animation/test/v3/map_frost_wide/map_template_frost.json",
+    "world_size": [1920, 360],
+    "viewport": [640, 360],
+    "note": "2x wider (3 full screens) Frost Night panoramic standard layout for future maps"
+  },
+  "props_reused_by_request": [
+    "assets/ổn/gold_mine_2x/gold_mine_2x_base.png",
+    "assets/ổn/gold_mine_2x/gold_mine_2x_glint.png",
+    "assets/ổn/stone_stickman_statue_2x/stone_stickman_statue_2x_base.png"
+  ],
+  "unit_sword": {
+    "script": "drafts/test_prototypes/generate_v3_sword_set.py",
+    "output_dir": "animation/test/v3/sword",
+    "manifest": "animation/test/v3/sword/manifest.json",
+    "canvas": [128, 128],
+    "anchor": [58, 116],
+    "motion_reference": "assets/ổn/black/sword (user-requested run rhythm & 6-action roster)",
+    "actions": ["idle", "run", "attack", "block", "leap_attack", "die"]
+  },
+  "vfx_reused": [
+    "animation/test/v2_hibit/pixelfx_fireball/sheet.png",
+    "animation/test/v2_hibit/pixelfx_explosion/sheet.png"
+  ]
+}

@@ -1,0 +1,474 @@
+{
+  "schema": "video2dsprite.finish.v1",
+  "tool": {
+    "name": "finish_frames",
+    "version": "0.6.0"
+  },
+  "mode": "hibit",
+  "clip": "attack",
+  "character": "swordwrath_v3",
+  "role": "hero",
+  "source": {
+    "frames": "../../../../../drafts/test_prototypes/out/v3_sword_raw/attack",
+    "count": 10,
+    "size": [
+      512,
+      512
+    ],
+    "pattern": "*.png",
+    "registration": null
+  },
+  "rest": {
+    "frame": 0,
+    "topPx": 154,
+    "feetPx": 419,
+    "heightPx": 265,
+    "areaPx": 16269,
+    "stanceX": 246.0,
+    "centroid": [
+      271.1530825496343,
+      279.9570655848546
+    ],
+    "minRun": 6
+  },
+  "anchorMode": "feet",
+  "anchorSource": [
+    246.0,
+    419.0
+  ],
+  "scale": 0.25436090225563907,
+  "scaleSource": "scale-ref",
+  "targetHeight": 69.40563909774436,
+  "scaleRef": {
+    "path": "../run/finish.json",
+    "sha256": "fe62eba4eb8c8a6a96b4950e6f01cf4209d399924f1c614306fd2e10aa73af68",
+    "bytes": 13711,
+    "clip": "run",
+    "character": "swordwrath_v3",
+    "scale": 0.296,
+    "restAreaPx": 16032.0,
+    "areaRatio": 1.014783,
+    "correction": 0.992689,
+    "applied": 1.0,
+    "clamped": false,
+    "areaNorm": false
+  },
+  "size": [
+    128,
+    128
+  ],
+  "anchor": [
+    58,
+    116
+  ],
+  "canvas": {
+    "size": [
+      128,
+      128
+    ],
+    "anchor": [
+      58,
+      116
+    ],
+    "requestedAnchor": [
+      58,
+      116
+    ]
+  },
+  "engine": {
+    "sourceSize": [
+      128,
+      128
+    ],
+    "sourceAnchor": [
+      58,
+      116
+    ],
+    "sampling": "nearest",
+    "pixelArt": true,
+    "note": "engine_export.py package --clean-dir <out>/frames --source-size W,H --source-anchor X,Y (no --registration; add --pixel-art --sampling nearest for pixel and hibit)"
+  },
+  "resampler": "box",
+  "restOutput": {
+    "heightPx": 69.4056,
+    "areaPx": 1052.596,
+    "bodyHeightPx": 67.4056,
+    "outlinePx": 1,
+    "measuredHeightPx": 69,
+    "measuredAreaPx": 1410
+  },
+  "displaySizes": [
+    {
+      "label": "1x",
+      "dir": "frames",
+      "scale": 0.25436090225563907,
+      "size": [
+        128,
+        128
+      ],
+      "anchor": [
+        58,
+        116
+      ],
+      "targetHeight": 69.40563909774436,
+      "flicker": {
+        "pairs": 9,
+        "alphaFlipsPerPair": 1184.778,
+        "indexFlipsPerPair": 266.333,
+        "noiseFlipsPerPair": 0.889,
+        "edgeFlipsPerPair": 0.111
+      },
+      "alphaBinary": true
+    }
+  ],
+  "palette": {
+    "path": "../run/palette.json",
+    "sha256": "ebc8b1b681e3a964a6d3bb999a2571270d6a0f8c66a5b4e9d3867feaa763dbbf",
+    "bytes": 762,
+    "colors": 13,
+    "built": false,
+    "reserved": 0,
+    "transparentIndex": 255,
+    "outlineIndex": 12,
+    "outlineColor": "#0b0f17",
+    "derivedFrom": null
+  },
+  "pixel": null,
+  "hibit": {
+    "schema": "forge.hibit.v1",
+    "alphaThreshold": 0.5,
+    "dither": false,
+    "loopPolicy": "oneshot",
+    "margin": 0.0004,
+    "supersample": 8,
+    "coverage": 0.45,
+    "holdShare": 0.8,
+    "coverageHold": 0.12,
+    "keepContrast": 90.0,
+    "rgbWeights": [
+      0.547723,
+      0.768115,
+      0.331662
+    ],
+    "despeckle": true,
+    "outline": "#0b0f17",
+    "outlineColor": "#0b0f17",
+    "outlinePx": 3600,
+    "bodyColors": 12,
+    "coloursPerFrameMax": 13,
+    "noiseFlipReduction": 0.0,
+    "plainMajority": {
+      "pairs": 9,
+      "alphaFlipsPerPair": 1196.222,
+      "indexFlipsPerPair": 266.222,
+      "noiseFlipsPerPair": 0.889,
+      "edgeFlipsPerPair": 0.111
+    },
+    "heldIndexPx": 0,
+    "lonePixelsFixed": 39
+  },
+  "colourLock": null,
+  "indexedSheet": null,
+  "loopPolicy": "oneshot",
+  "frames": [
+    {
+      "file": "frames/attack_00.png",
+      "sha256": "34fbd36c3c32c09ac44f718f6b21e7c754bd2aa94dbdb9638641f6141710fc72",
+      "sourceFile": "attack_00.png",
+      "sourceSha256": "db2e7e35909d1e0214aa5156e28c6b3093a3774fecf2c694bbd600307c064fd4",
+      "opaquePx": 1410
+    },
+    {
+      "file": "frames/attack_01.png",
+      "sha256": "f73073e42f9ddae45605ebbfcea8582db3c63260a8a639d0e2dc91105db19edb",
+      "sourceFile": "attack_01.png",
+      "sourceSha256": "f8edf4be8f0339a32a161b97edbe0a1bb7c374ae7b6932898a49c906beb8ea38",
+      "opaquePx": 1466
+    },
+    {
+      "file": "frames/attack_02.png",
+      "sha256": "bcea3f78dab8830bb6a95610552f54bdd8db02e5e00e3e7736a465a48992be3d",
+      "sourceFile": "attack_02.png",
+      "sourceSha256": "2654766f5af0db1e0cfc47d167010841351342d201dc3ecd5cbfb8c8f697526f",
+      "opaquePx": 1383
+    },
+    {
+      "file": "frames/attack_03.png",
+      "sha256": "3e553fe4e030a8fd9c3d4a13c081c09ab2d2f8001af4befd1c71dba8849c9f54",
+      "sourceFile": "attack_03.png",
+      "sourceSha256": "514de386423edf919fc56b183321e90666497be8a41e08b4b829532976bedca4",
+      "opaquePx": 1858
+    },
+    {
+      "file": "frames/attack_04.png",
+      "sha256": "9b968c141936edda4edb36d238c5b1e870cb9df14cb8cc60e1bddd0d70647ec6",
+      "sourceFile": "attack_04.png",
+      "sourceSha256": "07f042701d08b77804a3dbd8a54e35dfaf2939dab62a627f15e60e4c2e40926b",
+      "opaquePx": 2148
+    },
+    {
+      "file": "frames/attack_05.png",
+      "sha256": "b5dfb9c34750107f279cf3558cc3f2ed9ebd3ed16fe407aa387a863be5723ea5",
+      "sourceFile": "attack_05.png",
+      "sourceSha256": "9f7f1354bfd830cdcd8f520f03a5ec3d58ec3fad280be6430d00fa9cb596131a",
+      "opaquePx": 1777
+    },
+    {
+      "file": "frames/attack_06.png",
+      "sha256": "4ddb9d7556899a9af053f9fc8244ae336648d57fac197a522d2fd57d8855727f",
+      "sourceFile": "attack_06.png",
+      "sourceSha256": "7b013852da023ff189650d711e0432fb930e5050d3e7a7bf19cfdc2f334a3865",
+      "opaquePx": 1413
+    },
+    {
+      "file": "frames/attack_07.png",
+      "sha256": "c8c5a5d9193a7852b138b2dfa8f9d791122b76e4ede610925aa9c4929865140f",
+      "sourceFile": "attack_07.png",
+      "sourceSha256": "1350d8febc17effb6fa0e48f4f7bda0f4e3c024f4a80ed5272a81f060520730d",
+      "opaquePx": 1437
+    },
+    {
+      "file": "frames/attack_08.png",
+      "sha256": "0acb1b55854a9aadade6c1aef6c8c41508f22431b4bc68aadd7741f706d0311b",
+      "sourceFile": "attack_08.png",
+      "sourceSha256": "523034916c97ccfae0c5fa4e63e9e8596623a2535f2bf2d8a76f86a76959ad8d",
+      "opaquePx": 1430
+    },
+    {
+      "file": "frames/attack_09.png",
+      "sha256": "22eaa4eaf1d6bb82da8ec07babcac13ac0fa5df2bb3946a325611175a178f55a",
+      "sourceFile": "attack_09.png",
+      "sourceSha256": "7fcc753b795dc66e352472fdf6a1d9bf9d336f01d98238d339bb09f482bf4d12",
+      "opaquePx": 1434
+    }
+  ],
+  "flicker": {
+    "pairs": 9,
+    "alphaFlipsPerPair": 1184.778,
+    "indexFlipsPerPair": 266.333,
+    "noiseFlipsPerPair": 0.889,
+    "edgeFlipsPerPair": 0.111
+  },
+  "specksRemoved": 60,
+  "alphaBinary": true,
+  "review": {
+    "path": "review-contact.png",
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ]
+  },
+  "qa": {
+    "status": "warn",
+    "method": "finish_frames hibit v1 (the hi-bit studio recipe, forge_hibit): the hd registration; one palette per character (given, or k-means++ on luminance-weighted RGB of up to 200000 opaque source pixels, 16 colours by default); every sub-pixel of an 8x8 supersampled box downscale takes its nearest palette colour and every output pixel the colour covering most of its cell (a majority vote, never a blend; under 45% coverage transparent; the previous frame's colour kept while it holds 80% of the winner, an opaque cell kept down to 33%); forge_palette.quantize_sequence and cleanup_alpha; forge_hibit.clean_isolated (a lone pixel takes its 4-neighbours' majority unless 90 apart in luminance-weighted RGB, so eyes and glints stay; 1 px islands dropped), 2 passes; a 1 px outline outside the 4-connected silhouette in a colour taken from the image (auto: the dominant saturated hue, OKLab L 0.22), a given #RRGGBB, the palette's dark shade (selective) or its darkest colour (dark); the target height includes the outline; no lift, no dither, binary alpha; flicker counted against the smooth box frames, held vs the same majority without hysteresis",
+    "notProven": [
+      "identity, pose and readability at the finished size (look at review-contact.png and the frames)",
+      "that the target height suits the game camera and the rest of the cast (run lineup)",
+      "loop seams and timing (gait_loop, retime); finished frames keep the source names",
+      "hysteresis follows file order: the seam pair of a loop window chosen later is not held",
+      "the palette's fit to the character's other clips (finish them with --palette and this clip's palette.json)",
+      "that the outline colour reads against the game's backgrounds (auto takes it from the sprite)"
+    ],
+    "checks": [
+      {
+        "id": "canvas-fit",
+        "status": "warn",
+        "value": {
+          "targetHeight": 80.44,
+          "fittedHeight": 69.406
+        },
+        "threshold": [
+          128,
+          128
+        ],
+        "note": "the clip did not fit the canvas at the target; it was finished smaller"
+      },
+      {
+        "id": "no-upscale",
+        "status": "pass",
+        "value": 0.254361,
+        "threshold": 1.0
+      },
+      {
+        "id": "rest-height",
+        "status": "pass",
+        "value": 0.406,
+        "threshold": 1.5,
+        "note": "|measured - nominal| rest-pose body height at 1x (outline included), output px"
+      },
+      {
+        "id": "empty-frames",
+        "status": "pass",
+        "value": [],
+        "threshold": 0
+      },
+      {
+        "id": "flicker",
+        "status": "skipped",
+        "value": {
+          "pairs": 9,
+          "alphaFlipsPerPair": 1184.778,
+          "indexFlipsPerPair": 266.333,
+          "noiseFlipsPerPair": 0.889,
+          "edgeFlipsPerPair": 0.111
+        },
+        "threshold": null
+      },
+      {
+        "id": "pixel-reduction",
+        "status": "warn",
+        "value": 3.931,
+        "threshold": 4.0,
+        "note": "source px per output px; pixel art comes from about 8-12x"
+      },
+      {
+        "id": "alpha-binary",
+        "status": "pass",
+        "value": true,
+        "threshold": true
+      },
+      {
+        "id": "palette-fit",
+        "status": "pass",
+        "value": {
+          "colorsUsed": 13,
+          "paletteColors": 13,
+          "offPaletteColors": 0,
+          "coloursPerFrameMax": 13
+        },
+        "threshold": 0
+      },
+      {
+        "id": "hysteresis",
+        "status": "pass",
+        "value": {
+          "noiseFlipsPerPair": 0.889,
+          "perFrameNearest": 0.889,
+          "reduction": 0.0
+        },
+        "threshold": "<= per-frame nearest"
+      }
+    ],
+    "inputs": [
+      {
+        "path": "../../../../../drafts/test_prototypes/out/v3_sword_raw/attack/attack_00.png",
+        "sha256": "db2e7e35909d1e0214aa5156e28c6b3093a3774fecf2c694bbd600307c064fd4"
+      },
+      {
+        "path": "../../../../../drafts/test_prototypes/out/v3_sword_raw/attack/attack_01.png",
+        "sha256": "f8edf4be8f0339a32a161b97edbe0a1bb7c374ae7b6932898a49c906beb8ea38"
+      },
+      {
+        "path": "../../../../../drafts/test_prototypes/out/v3_sword_raw/attack/attack_02.png",
+        "sha256": "2654766f5af0db1e0cfc47d167010841351342d201dc3ecd5cbfb8c8f697526f"
+      },
+      {
+        "path": "../../../../../drafts/test_prototypes/out/v3_sword_raw/attack/attack_03.png",
+        "sha256": "514de386423edf919fc56b183321e90666497be8a41e08b4b829532976bedca4"
+      },
+      {
+        "path": "../../../../../drafts/test_prototypes/out/v3_sword_raw/attack/attack_04.png",
+        "sha256": "07f042701d08b77804a3dbd8a54e35dfaf2939dab62a627f15e60e4c2e40926b"
+      },
+      {
+        "path": "../../../../../drafts/test_prototypes/out/v3_sword_raw/attack/attack_05.png",
+        "sha256": "9f7f1354bfd830cdcd8f520f03a5ec3d58ec3fad280be6430d00fa9cb596131a"
+      },
+      {
+        "path": "../../../../../drafts/test_prototypes/out/v3_sword_raw/attack/attack_06.png",
+        "sha256": "7b013852da023ff189650d711e0432fb930e5050d3e7a7bf19cfdc2f334a3865"
+      },
+      {
+        "path": "../../../../../drafts/test_prototypes/out/v3_sword_raw/attack/attack_07.png",
+        "sha256": "1350d8febc17effb6fa0e48f4f7bda0f4e3c024f4a80ed5272a81f060520730d"
+      },
+      {
+        "path": "../../../../../drafts/test_prototypes/out/v3_sword_raw/attack/attack_08.png",
+        "sha256": "523034916c97ccfae0c5fa4e63e9e8596623a2535f2bf2d8a76f86a76959ad8d"
+      },
+      {
+        "path": "../../../../../drafts/test_prototypes/out/v3_sword_raw/attack/attack_09.png",
+        "sha256": "7fcc753b795dc66e352472fdf6a1d9bf9d336f01d98238d339bb09f482bf4d12"
+      },
+      {
+        "path": "../run/finish.json",
+        "sha256": "fe62eba4eb8c8a6a96b4950e6f01cf4209d399924f1c614306fd2e10aa73af68",
+        "bytes": 13711
+      },
+      {
+        "path": "../run/palette.json",
+        "sha256": "ebc8b1b681e3a964a6d3bb999a2571270d6a0f8c66a5b4e9d3867feaa763dbbf",
+        "bytes": 762
+      }
+    ],
+    "outputs": [
+      {
+        "path": "frames/attack_00.png",
+        "sha256": "34fbd36c3c32c09ac44f718f6b21e7c754bd2aa94dbdb9638641f6141710fc72",
+        "bytes": 1540
+      },
+      {
+        "path": "frames/attack_01.png",
+        "sha256": "f73073e42f9ddae45605ebbfcea8582db3c63260a8a639d0e2dc91105db19edb",
+        "bytes": 1492
+      },
+      {
+        "path": "frames/attack_02.png",
+        "sha256": "bcea3f78dab8830bb6a95610552f54bdd8db02e5e00e3e7736a465a48992be3d",
+        "bytes": 1488
+      },
+      {
+        "path": "frames/attack_03.png",
+        "sha256": "3e553fe4e030a8fd9c3d4a13c081c09ab2d2f8001af4befd1c71dba8849c9f54",
+        "bytes": 1684
+      },
+      {
+        "path": "frames/attack_04.png",
+        "sha256": "9b968c141936edda4edb36d238c5b1e870cb9df14cb8cc60e1bddd0d70647ec6",
+        "bytes": 1666
+      },
+      {
+        "path": "frames/attack_05.png",
+        "sha256": "b5dfb9c34750107f279cf3558cc3f2ed9ebd3ed16fe407aa387a863be5723ea5",
+        "bytes": 1663
+      },
+      {
+        "path": "frames/attack_06.png",
+        "sha256": "4ddb9d7556899a9af053f9fc8244ae336648d57fac197a522d2fd57d8855727f",
+        "bytes": 1480
+      },
+      {
+        "path": "frames/attack_07.png",
+        "sha256": "c8c5a5d9193a7852b138b2dfa8f9d791122b76e4ede610925aa9c4929865140f",
+        "bytes": 1411
+      },
+      {
+        "path": "frames/attack_08.png",
+        "sha256": "0acb1b55854a9aadade6c1aef6c8c41508f22431b4bc68aadd7741f706d0311b",
+        "bytes": 1507
+      },
+      {
+        "path": "frames/attack_09.png",
+        "sha256": "22eaa4eaf1d6bb82da8ec07babcac13ac0fa5df2bb3946a325611175a178f55a",
+        "bytes": 1519
+      },
+      {
+        "path": "review-contact.png",
+        "sha256": "5425f2faacbe4dc22935db8b5a199066d2ea52ca9ecbb0f28d2a7f301fb6abf5",
+        "bytes": 29882
+      }
+    ],
+    "tool": {
+      "name": "finish_frames",
+      "version": "0.6.0"
+    }
+  }
+}

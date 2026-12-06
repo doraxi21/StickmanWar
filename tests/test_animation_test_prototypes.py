@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TEST_ANIM = ROOT / "animation" / "test"
 V1 = TEST_ANIM / "v1_vector"
 V2 = TEST_ANIM / "v2_hibit"
+V3 = TEST_ANIM / "v3"
 PROTOTYPES = ROOT / "drafts" / "test_prototypes"
 
 
@@ -17,6 +18,7 @@ class AnimationTestPrototypesTest(unittest.TestCase):
         self.assertTrue((TEST_ANIM / "index.html").exists())
         self.assertTrue((V1 / "index.html").exists())
         self.assertTrue((V2 / "index.html").exists())
+        self.assertTrue((V3 / "index.html").exists())
         # No mixed prototype folders left at animation/test root
         for moved in (
             "ui_concepts",
@@ -146,6 +148,44 @@ class AnimationTestPrototypesTest(unittest.TestCase):
         self.assertEqual(ex_meta["effect"]["frames"], 131)
         for req in ("sheet.png", "sheet.json", "preview.gif", "CREDITS.txt", "preview.html"):
             self.assertTrue((ex / req).exists(), req)
+
+    def test_v3_wide_frost_and_6action_sword(self):
+        v3_prov = json.loads((PROTOTYPES / "v3_provenance.json").read_text(encoding="utf-8"))
+        self.assertEqual(v3_prov["map"]["world_size"], [1920, 360])
+        self.assertEqual(v3_prov["unit_sword"]["actions"], ["idle", "run", "attack", "block", "leap_attack", "die"])
+
+        gitignore = (ROOT / ".gitignore").read_text(encoding="utf-8")
+        self.assertIn("animation/test/v3/**/*.png", gitignore)
+        self.assertIn("animation/test/v3/**/*.gif", gitignore)
+
+        # Wide 1920x360 Frost map + template
+        m = V3 / "map_frost_wide"
+        tpl = json.loads((m / "map_template_frost.json").read_text(encoding="utf-8"))
+        self.assertEqual(tpl["world_size"], [1920, 360])
+        self.assertEqual(tpl["screen_span"], 3.0)
+        with Image.open(m / "plate_frost_1920.png") as plate:
+            self.assertEqual(plate.size, (1920, 360))
+        for lf in ("layer_sky_moon.png", "layer_mountains_1280.png", "layer_trees_1600.png", "layer_ground_1920.png"):
+            self.assertTrue((m / lf).exists(), lf)
+
+        # Unified 128x128 6-action Swordwrath Hi-Bit set
+        sw = V3 / "sword"
+        manifest = json.loads((sw / "manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual([a["action"] for a in manifest["actions"]], ["idle", "run", "attack", "block", "leap_attack", "die"])
+        for a in manifest["actions"]:
+            self.assertEqual(a["frameSize"], [128, 128])
+            sheet_p = sw / a["sheet"]
+            self.assertTrue(sheet_p.exists(), str(sheet_p))
+            with Image.open(sheet_p) as sh:
+                self.assertEqual(sh.size, (128 * a["frames"], 128))
+        self.assertTrue((sw / "all_actions_contact.png").exists())
+        self.assertTrue((sw / "preview.html").exists())
+
+        # v3 battlefield HTML + JS syntax check
+        self.assertTrue((V3 / "index.html").exists())
+        self.assertIn("../../../ui/fonts.css", (V3 / "index.html").read_text(encoding="utf-8"))
+        res = subprocess.run(["node", "--check", str(V3 / "v3_battlefield.js")], capture_output=True, text=True, check=False)
+        self.assertEqual(res.returncode, 0, res.stderr)
 
 
 if __name__ == "__main__":

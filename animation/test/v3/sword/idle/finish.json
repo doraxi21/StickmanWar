@@ -1,0 +1,427 @@
+{
+  "schema": "video2dsprite.finish.v1",
+  "tool": {
+    "name": "finish_frames",
+    "version": "0.6.0"
+  },
+  "mode": "hibit",
+  "clip": "idle",
+  "character": "swordwrath_v3",
+  "role": "hero",
+  "source": {
+    "frames": "../../../../../drafts/test_prototypes/out/v3_sword_raw/idle",
+    "count": 8,
+    "size": [
+      512,
+      512
+    ],
+    "pattern": "*.png",
+    "registration": null
+  },
+  "rest": {
+    "frame": 0,
+    "topPx": 154,
+    "feetPx": 419,
+    "heightPx": 265,
+    "areaPx": 16255,
+    "stanceX": 246.0,
+    "centroid": [
+      270.9887726853276,
+      280.4634573977238
+    ],
+    "minRun": 6
+  },
+  "anchorMode": "feet",
+  "anchorSource": [
+    246.0,
+    419.0
+  ],
+  "scale": 0.296,
+  "scaleSource": "scale-ref",
+  "targetHeight": 80.44,
+  "scaleRef": {
+    "path": "../run/finish.json",
+    "sha256": "fe62eba4eb8c8a6a96b4950e6f01cf4209d399924f1c614306fd2e10aa73af68",
+    "bytes": 13711,
+    "clip": "run",
+    "character": "swordwrath_v3",
+    "scale": 0.296,
+    "restAreaPx": 16032.0,
+    "areaRatio": 1.01391,
+    "correction": 0.993117,
+    "applied": 1.0,
+    "clamped": false,
+    "areaNorm": false
+  },
+  "size": [
+    128,
+    128
+  ],
+  "anchor": [
+    58,
+    116
+  ],
+  "canvas": {
+    "size": [
+      128,
+      128
+    ],
+    "anchor": [
+      58,
+      116
+    ],
+    "requestedAnchor": [
+      58,
+      116
+    ]
+  },
+  "engine": {
+    "sourceSize": [
+      128,
+      128
+    ],
+    "sourceAnchor": [
+      58,
+      116
+    ],
+    "sampling": "nearest",
+    "pixelArt": true,
+    "note": "engine_export.py package --clean-dir <out>/frames --source-size W,H --source-anchor X,Y (no --registration; add --pixel-art --sampling nearest for pixel and hibit)"
+  },
+  "resampler": "box",
+  "restOutput": {
+    "heightPx": 80.44,
+    "areaPx": 1424.198,
+    "bodyHeightPx": 78.44,
+    "outlinePx": 1,
+    "measuredHeightPx": 81,
+    "measuredAreaPx": 1868
+  },
+  "displaySizes": [
+    {
+      "label": "1x",
+      "dir": "frames",
+      "scale": 0.296,
+      "size": [
+        128,
+        128
+      ],
+      "anchor": [
+        58,
+        116
+      ],
+      "targetHeight": 80.44,
+      "flicker": {
+        "pairs": 8,
+        "alphaFlipsPerPair": 237.0,
+        "indexFlipsPerPair": 176.25,
+        "noiseFlipsPerPair": 4.5,
+        "edgeFlipsPerPair": 0.625
+      },
+      "alphaBinary": true
+    }
+  ],
+  "palette": {
+    "path": "../run/palette.json",
+    "sha256": "ebc8b1b681e3a964a6d3bb999a2571270d6a0f8c66a5b4e9d3867feaa763dbbf",
+    "bytes": 762,
+    "colors": 13,
+    "built": false,
+    "reserved": 0,
+    "transparentIndex": 255,
+    "outlineIndex": 12,
+    "outlineColor": "#0b0f17",
+    "derivedFrom": null
+  },
+  "pixel": null,
+  "hibit": {
+    "schema": "forge.hibit.v1",
+    "alphaThreshold": 0.5,
+    "dither": false,
+    "loopPolicy": "cycle",
+    "margin": 0.0004,
+    "supersample": 8,
+    "coverage": 0.45,
+    "holdShare": 0.8,
+    "coverageHold": 0.12,
+    "keepContrast": 90.0,
+    "rgbWeights": [
+      0.547723,
+      0.768115,
+      0.331662
+    ],
+    "despeckle": true,
+    "outline": "#0b0f17",
+    "outlineColor": "#0b0f17",
+    "outlinePx": 3148,
+    "bodyColors": 12,
+    "coloursPerFrameMax": 13,
+    "noiseFlipReduction": 0.1818,
+    "plainMajority": {
+      "pairs": 8,
+      "alphaFlipsPerPair": 253.25,
+      "indexFlipsPerPair": 189.0,
+      "noiseFlipsPerPair": 5.5,
+      "edgeFlipsPerPair": 1.0
+    },
+    "heldIndexPx": 0,
+    "lonePixelsFixed": 26
+  },
+  "colourLock": null,
+  "indexedSheet": null,
+  "loopPolicy": "cycle",
+  "frames": [
+    {
+      "file": "frames/idle_00.png",
+      "sha256": "3741b607e4103ff7696380407e0914d1d7f11acdc755a8abe6cf9c1b164b962e",
+      "sourceFile": "idle_00.png",
+      "sourceSha256": "86c483c14ff8fe6401a3489231922b9d1deef697fcfd6789f3f3f44f6ff351a0",
+      "opaquePx": 1868
+    },
+    {
+      "file": "frames/idle_01.png",
+      "sha256": "84e1a20ab65385ff18004345b264483801ad40ab9b94706429651cd61afa59bb",
+      "sourceFile": "idle_01.png",
+      "sourceSha256": "50641b30e4affbdacf303eb28e8e29f6d0c744e6cbd26a5d997cc59a271299a9",
+      "opaquePx": 1847
+    },
+    {
+      "file": "frames/idle_02.png",
+      "sha256": "61e27f8e54cc8bf1f0784e3edd097c2f823306a6cff032346bc9b1e8f597f8f9",
+      "sourceFile": "idle_02.png",
+      "sourceSha256": "1fe63f7384d5bfdd29fa79741d018816ed2ac13de70ea5d6fec9c2b265961dbd",
+      "opaquePx": 1850
+    },
+    {
+      "file": "frames/idle_03.png",
+      "sha256": "7863d200efa0ecec5b8f1c8263d544b7ca4adbf978e73f9dd6c22f3fb8cbe001",
+      "sourceFile": "idle_03.png",
+      "sourceSha256": "4aeb1f9c509cd2d2f4e940030364d4cf66ea51623ffbbcd9382988d5cfc6fb11",
+      "opaquePx": 1876
+    },
+    {
+      "file": "frames/idle_04.png",
+      "sha256": "c84d901da63c5ea3695c5293811996c9881c63724104dfba315cd1082b74c869",
+      "sourceFile": "idle_04.png",
+      "sourceSha256": "86c483c14ff8fe6401a3489231922b9d1deef697fcfd6789f3f3f44f6ff351a0",
+      "opaquePx": 1863
+    },
+    {
+      "file": "frames/idle_05.png",
+      "sha256": "2a468026b44350e47740e2299211908d8cbded9a9be23d5ba8543d6faea0f9bd",
+      "sourceFile": "idle_05.png",
+      "sourceSha256": "cbdcbf3fb25e59ba32b434507d79f2eac5e4ba6c4c0249596ba7efddeef9bbcc",
+      "opaquePx": 1833
+    },
+    {
+      "file": "frames/idle_06.png",
+      "sha256": "1b9d7579bc3eccc667eff7cc3208eef87915be71a0d6a122a50a268287a3b66e",
+      "sourceFile": "idle_06.png",
+      "sourceSha256": "437ea737ed9caaf3a82cc9d6c1f0d856cfc78d3f0f4b165b18969ee29ff4574b",
+      "opaquePx": 1845
+    },
+    {
+      "file": "frames/idle_07.png",
+      "sha256": "a7a5fa76967175b75c7f2d106a70ae4d726335258129fadfbbde1e55ce9a6076",
+      "sourceFile": "idle_07.png",
+      "sourceSha256": "35b8e6a0895e103653fca68363ef0edbdb74b71320c408673893d18b29561904",
+      "opaquePx": 1868
+    }
+  ],
+  "flicker": {
+    "pairs": 8,
+    "alphaFlipsPerPair": 237.0,
+    "indexFlipsPerPair": 176.25,
+    "noiseFlipsPerPair": 4.5,
+    "edgeFlipsPerPair": 0.625
+  },
+  "specksRemoved": 46,
+  "alphaBinary": true,
+  "review": {
+    "path": "review-contact.png",
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ]
+  },
+  "qa": {
+    "status": "warn",
+    "method": "finish_frames hibit v1 (the hi-bit studio recipe, forge_hibit): the hd registration; one palette per character (given, or k-means++ on luminance-weighted RGB of up to 200000 opaque source pixels, 16 colours by default); every sub-pixel of an 8x8 supersampled box downscale takes its nearest palette colour and every output pixel the colour covering most of its cell (a majority vote, never a blend; under 45% coverage transparent; the previous frame's colour kept while it holds 80% of the winner, an opaque cell kept down to 33%); forge_palette.quantize_sequence and cleanup_alpha; forge_hibit.clean_isolated (a lone pixel takes its 4-neighbours' majority unless 90 apart in luminance-weighted RGB, so eyes and glints stay; 1 px islands dropped), 2 passes; a 1 px outline outside the 4-connected silhouette in a colour taken from the image (auto: the dominant saturated hue, OKLab L 0.22), a given #RRGGBB, the palette's dark shade (selective) or its darkest colour (dark); the target height includes the outline; no lift, no dither, binary alpha; flicker counted against the smooth box frames, held vs the same majority without hysteresis",
+    "notProven": [
+      "identity, pose and readability at the finished size (look at review-contact.png and the frames)",
+      "that the target height suits the game camera and the rest of the cast (run lineup)",
+      "loop seams and timing (gait_loop, retime); finished frames keep the source names",
+      "hysteresis follows file order: the seam pair of a loop window chosen later is not held",
+      "the palette's fit to the character's other clips (finish them with --palette and this clip's palette.json)",
+      "that the outline colour reads against the game's backgrounds (auto takes it from the sprite)"
+    ],
+    "checks": [
+      {
+        "id": "no-upscale",
+        "status": "pass",
+        "value": 0.296,
+        "threshold": 1.0
+      },
+      {
+        "id": "rest-height",
+        "status": "pass",
+        "value": 0.56,
+        "threshold": 1.5,
+        "note": "|measured - nominal| rest-pose body height at 1x (outline included), output px"
+      },
+      {
+        "id": "empty-frames",
+        "status": "pass",
+        "value": [],
+        "threshold": 0
+      },
+      {
+        "id": "flicker",
+        "status": "skipped",
+        "value": {
+          "pairs": 8,
+          "alphaFlipsPerPair": 237.0,
+          "indexFlipsPerPair": 176.25,
+          "noiseFlipsPerPair": 4.5,
+          "edgeFlipsPerPair": 0.625
+        },
+        "threshold": null
+      },
+      {
+        "id": "pixel-reduction",
+        "status": "warn",
+        "value": 3.378,
+        "threshold": 4.0,
+        "note": "source px per output px; pixel art comes from about 8-12x"
+      },
+      {
+        "id": "alpha-binary",
+        "status": "pass",
+        "value": true,
+        "threshold": true
+      },
+      {
+        "id": "palette-fit",
+        "status": "pass",
+        "value": {
+          "colorsUsed": 13,
+          "paletteColors": 13,
+          "offPaletteColors": 0,
+          "coloursPerFrameMax": 13
+        },
+        "threshold": 0
+      },
+      {
+        "id": "hysteresis",
+        "status": "pass",
+        "value": {
+          "noiseFlipsPerPair": 4.5,
+          "perFrameNearest": 5.5,
+          "reduction": 0.1818
+        },
+        "threshold": "<= per-frame nearest"
+      }
+    ],
+    "inputs": [
+      {
+        "path": "../../../../../drafts/test_prototypes/out/v3_sword_raw/idle/idle_00.png",
+        "sha256": "86c483c14ff8fe6401a3489231922b9d1deef697fcfd6789f3f3f44f6ff351a0"
+      },
+      {
+        "path": "../../../../../drafts/test_prototypes/out/v3_sword_raw/idle/idle_01.png",
+        "sha256": "50641b30e4affbdacf303eb28e8e29f6d0c744e6cbd26a5d997cc59a271299a9"
+      },
+      {
+        "path": "../../../../../drafts/test_prototypes/out/v3_sword_raw/idle/idle_02.png",
+        "sha256": "1fe63f7384d5bfdd29fa79741d018816ed2ac13de70ea5d6fec9c2b265961dbd"
+      },
+      {
+        "path": "../../../../../drafts/test_prototypes/out/v3_sword_raw/idle/idle_03.png",
+        "sha256": "4aeb1f9c509cd2d2f4e940030364d4cf66ea51623ffbbcd9382988d5cfc6fb11"
+      },
+      {
+        "path": "../../../../../drafts/test_prototypes/out/v3_sword_raw/idle/idle_04.png",
+        "sha256": "86c483c14ff8fe6401a3489231922b9d1deef697fcfd6789f3f3f44f6ff351a0"
+      },
+      {
+        "path": "../../../../../drafts/test_prototypes/out/v3_sword_raw/idle/idle_05.png",
+        "sha256": "cbdcbf3fb25e59ba32b434507d79f2eac5e4ba6c4c0249596ba7efddeef9bbcc"
+      },
+      {
+        "path": "../../../../../drafts/test_prototypes/out/v3_sword_raw/idle/idle_06.png",
+        "sha256": "437ea737ed9caaf3a82cc9d6c1f0d856cfc78d3f0f4b165b18969ee29ff4574b"
+      },
+      {
+        "path": "../../../../../drafts/test_prototypes/out/v3_sword_raw/idle/idle_07.png",
+        "sha256": "35b8e6a0895e103653fca68363ef0edbdb74b71320c408673893d18b29561904"
+      },
+      {
+        "path": "../run/finish.json",
+        "sha256": "fe62eba4eb8c8a6a96b4950e6f01cf4209d399924f1c614306fd2e10aa73af68",
+        "bytes": 13711
+      },
+      {
+        "path": "../run/palette.json",
+        "sha256": "ebc8b1b681e3a964a6d3bb999a2571270d6a0f8c66a5b4e9d3867feaa763dbbf",
+        "bytes": 762
+      }
+    ],
+    "outputs": [
+      {
+        "path": "frames/idle_00.png",
+        "sha256": "3741b607e4103ff7696380407e0914d1d7f11acdc755a8abe6cf9c1b164b962e",
+        "bytes": 1730
+      },
+      {
+        "path": "frames/idle_01.png",
+        "sha256": "84e1a20ab65385ff18004345b264483801ad40ab9b94706429651cd61afa59bb",
+        "bytes": 1743
+      },
+      {
+        "path": "frames/idle_02.png",
+        "sha256": "61e27f8e54cc8bf1f0784e3edd097c2f823306a6cff032346bc9b1e8f597f8f9",
+        "bytes": 1699
+      },
+      {
+        "path": "frames/idle_03.png",
+        "sha256": "7863d200efa0ecec5b8f1c8263d544b7ca4adbf978e73f9dd6c22f3fb8cbe001",
+        "bytes": 1723
+      },
+      {
+        "path": "frames/idle_04.png",
+        "sha256": "c84d901da63c5ea3695c5293811996c9881c63724104dfba315cd1082b74c869",
+        "bytes": 1729
+      },
+      {
+        "path": "frames/idle_05.png",
+        "sha256": "2a468026b44350e47740e2299211908d8cbded9a9be23d5ba8543d6faea0f9bd",
+        "bytes": 1742
+      },
+      {
+        "path": "frames/idle_06.png",
+        "sha256": "1b9d7579bc3eccc667eff7cc3208eef87915be71a0d6a122a50a268287a3b66e",
+        "bytes": 1739
+      },
+      {
+        "path": "frames/idle_07.png",
+        "sha256": "a7a5fa76967175b75c7f2d106a70ae4d726335258129fadfbbde1e55ce9a6076",
+        "bytes": 1709
+      },
+      {
+        "path": "review-contact.png",
+        "sha256": "2a31de599dde00ee9d291abcd958f563d81c17798dadb822e56d592618891e28",
+        "bytes": 19384
+      }
+    ],
+    "tool": {
+      "name": "finish_frames",
+      "version": "0.6.0"
+    }
+  }
+}

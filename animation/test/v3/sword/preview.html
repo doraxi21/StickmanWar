@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>v3 Swordwrath Hi-Bit — Full 6-Action Showcase</title>
+<style>
+  body { margin:0; font-family: system-ui, sans-serif; background:#0e151d; color:#eef3f8; display:grid; place-items:center; min-height:100vh; padding:18px; }
+  .wrap { width:min(1060px, 96vw); background:#16202a; border:2px solid #2e3e4f; border-radius:10px; padding:18px; }
+  h1 { margin:0 0 6px; font-size:21px; }
+  p { margin:0 0 12px; color:#9bb0c4; font-size:13px; }
+  canvas { display:block; width:100%; aspect-ratio:16 / 8; image-rendering:pixelated; border:2px solid #2e3e4f; border-radius:6px; }
+  .tabs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+  .tab { background:#22303e; color:#dfe8f2; border:1px solid #3c5166; padding:7px 14px; border-radius:6px; cursor:pointer; font-weight:700; font-size:13px; }
+  .tab[aria-pressed="true"] { background:#81c8cb; color:#0b1218; border-color:#d8f5f7; }
+  .bar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:12px; font-size:13px; }
+  button, select { background:#22303e; color:#fff; border:1px solid #3c5166; padding:6px 12px; border-radius:5px; cursor:pointer; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>v3 Swordwrath Hi-Bit — Trọn Bộ 6 Hoạt Ảnh (<code>idle · run · attack · block · leap_attack · die</code>)</h1>
+  <p>Nâng cấp dáng chạy tự nhiên hơn (tham khảo nhịp sải chân <code>assets/ổn/black/sword</code>), giữ nguyên phong cách giáp thép + khăn/đai đỏ Hi-Bit, dùng chung 1 palette khóa.</p>
+  <div class="tabs" id="tabs"></div>
+  <canvas id="cv" width="640" height="320"></canvas>
+  <div class="bar">
+    <button id="play">Tạm dừng</button>
+    <button id="prev">◀ Frame</button>
+    <button id="next">Frame ▶</button>
+    <label>Zoom: <select id="zoom"><option value="1">1× (Game size)</option><option value="2" selected>2× (Hi-Bit crisp)</option><option value="3">3× (Inspect)</option></select></label>
+    <label><input id="flip" type="checkbox"> flipX</label>
+    <label><input id="scroll" type="checkbox" checked> Chạy mặt đất khi Run</label>
+    <span id="info" style="margin-left:auto;color:#e8ba66">run · f00 / 10</span>
+    <a href="../index.html" style="color:#81c8cb">← Mở Battlefield v3</a>
+  </div>
+</div>
+<script>
+const ACTIONS = [{"action": "idle", "frames": 8, "fps": 10, "loop": true, "frameSize": [128, 128], "anchor": [58, 116], "sheet": "idle/idle_sheet_1x.png", "gif": "idle/idle_2x.gif"}, {"action": "run", "frames": 10, "fps": 15, "loop": true, "frameSize": [128, 128], "anchor": [58, 116], "sheet": "run/run_sheet_1x.png", "gif": "run/run_2x.gif"}, {"action": "attack", "frames": 10, "fps": 18, "loop": false, "frameSize": [128, 128], "anchor": [58, 116], "sheet": "attack/attack_sheet_1x.png", "gif": "attack/attack_2x.gif"}, {"action": "block", "frames": 6, "fps": 12, "loop": false, "frameSize": [128, 128], "anchor": [58, 116], "sheet": "block/block_sheet_1x.png", "gif": "block/block_2x.gif"}, {"action": "leap_attack", "frames": 12, "fps": 16, "loop": false, "frameSize": [128, 128], "anchor": [58, 116], "sheet": "leap_attack/leap_attack_sheet_1x.png", "gif": "leap_attack/leap_attack_2x.gif"}, {"action": "die", "frames": 8, "fps": 12, "loop": false, "frameSize": [128, 128], "anchor": [58, 116], "sheet": "die/die_sheet_1x.png", "gif": "die/die_2x.gif"}];
+const sheets = {};
+ACTIONS.forEach(a => { const im = new Image(); im.src = a.sheet; sheets[a.action] = im; });
+const bgImg = new Image(); bgImg.src = '../map_frost_wide/plate_frost_1920.png';
+
+const tabs = document.getElementById('tabs');
+let cur = ACTIONS.find(a => a.action === 'run') || ACTIONS[0];
+let playing = true, frame = 0, acc = 0, last = performance.now(), gx = 0;
+
+function renderTabs() {
+  tabs.replaceChildren();
+  for (const a of ACTIONS) {
+    const b = document.createElement('button');
+    b.className = 'tab';
+    b.textContent = `${a.action.toUpperCase()} (${a.frames}f)`;
+    b.setAttribute('aria-pressed', String(a.action === cur.action));
+    b.onclick = () => { cur = a; frame = 0; acc = 0; playing = true; renderTabs(); };
+    tabs.append(b);
+  }
+}
+renderTabs();
+
+document.getElementById('play').onclick = e => { playing = !playing; e.target.textContent = playing ? 'Tạm dừng' : 'Phát'; };
+document.getElementById('prev').onclick = () => { playing = false; frame = (frame - 1 + cur.frames) % cur.frames; };
+document.getElementById('next').onclick = () => { playing = false; frame = (frame + 1) % cur.frames; };
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const zoomSel = document.getElementById('zoom'), flipCb = document.getElementById('flip'), scrollCb = document.getElementById('scroll'), info = document.getElementById('info');
+
+function loop(now) {
+  const dt = Math.min((now - last) / 1000, 0.1); last = now;
+  if (playing) {
+    acc += dt;
+    while (acc >= 1 / cur.fps) { acc -= 1 / cur.fps; frame = (frame + 1) % cur.frames; }
+    if (scrollCb.checked && cur.action === 'run') {
+      gx = (gx + (flipCb.checked ? -110 : 110) * dt + 1280) % 1280;
+    }
+  }
+  ctx.imageSmoothingEnabled = false;
+  if (bgImg.complete && bgImg.naturalWidth) {
+    ctx.drawImage(bgImg, Math.round(gx), 20, 640, 320, 0, 0, 640, 320);
+  } else {
+    ctx.fillStyle = '#182433'; ctx.fillRect(0, 0, 640, 320);
+    ctx.fillStyle = '#d4f4fa'; ctx.fillRect(0, 175, 640, 145);
+  }
+  const z = Number(zoomSel.value);
+  const im = sheets[cur.action];
+  const [fw, fh] = cur.frameSize;
+  const [ax, ay] = cur.anchor;
+  const baseY = 264;
+  ctx.fillStyle = 'rgba(0,0,0,0.28)';
+  ctx.fillRect(320 - 16 * z, baseY - 2, 32 * z, 4 * z);
+  if (im && im.complete && im.naturalWidth) {
+    ctx.save();
+    ctx.translate(320, baseY);
+    if (flipCb.checked) ctx.scale(-1, 1);
+    ctx.drawImage(im, frame * fw, 0, fw, fh, Math.round(-ax * z), Math.round(-ay * z), fw * z, fh * z);
+    ctx.restore();
+  }
+  info.textContent = `${cur.action} · f${String(frame).padStart(2,'0')} / ${cur.frames} @ ${cur.fps}fps`;
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

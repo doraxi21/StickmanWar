@@ -52,3 +52,5 @@ animation/test/v1_vector/**/*.png
 animation/test/v1_vector/**/*.gif
 animation/test/v2_hibit/**/*.png
 animation/test/v2_hibit/**/*.gif
+animation/test/v3/**/*.png
+animation/test/v3/**/*.gif

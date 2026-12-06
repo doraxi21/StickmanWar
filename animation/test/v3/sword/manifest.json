@@ -1,0 +1,103 @@
+{
+  "unit": "sword",
+  "version": "v3_hibit",
+  "palette": "run/palette.json",
+  "actions": [
+    {
+      "action": "idle",
+      "frames": 8,
+      "fps": 10,
+      "loop": true,
+      "frameSize": [
+        128,
+        128
+      ],
+      "anchor": [
+        58,
+        116
+      ],
+      "sheet": "idle/idle_sheet_1x.png",
+      "gif": "idle/idle_2x.gif"
+    },
+    {
+      "action": "run",
+      "frames": 10,
+      "fps": 15,
+      "loop": true,
+      "frameSize": [
+        128,
+        128
+      ],
+      "anchor": [
+        58,
+        116
+      ],
+      "sheet": "run/run_sheet_1x.png",
+      "gif": "run/run_2x.gif"
+    },
+    {
+      "action": "attack",
+      "frames": 10,
+      "fps": 18,
+      "loop": false,
+      "frameSize": [
+        128,
+        128
+      ],
+      "anchor": [
+        58,
+        116
+      ],
+      "sheet": "attack/attack_sheet_1x.png",
+      "gif": "attack/attack_2x.gif"
+    },
+    {
+      "action": "block",
+      "frames": 6,
+      "fps": 12,
+      "loop": false,
+      "frameSize": [
+        128,
+        128
+      ],
+      "anchor": [
+        58,
+        116
+      ],
+      "sheet": "block/block_sheet_1x.png",
+      "gif": "block/block_2x.gif"
+    },
+    {
+      "action": "leap_attack",
+      "frames": 12,
+      "fps": 16,
+      "loop": false,
+      "frameSize": [
+        128,
+        128
+      ],
+      "anchor": [
+        58,
+        116
+      ],
+      "sheet": "leap_attack/leap_attack_sheet_1x.png",
+      "gif": "leap_attack/leap_attack_2x.gif"
+    },
+    {
+      "action": "die",
+      "frames": 8,
+      "fps": 12,
+      "loop": false,
+      "frameSize": [
+        128,
+        128
+      ],
+      "anchor": [
+        58,
+        116
+      ],
+      "sheet": "die/die_sheet_1x.png",
+      "gif": "die/die_2x.gif"
+    }
+  ]
+}

@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>v3 — Frost Night Wide (1920×360) · Swordwrath 6-Action Hi-Bit Demo</title>
+<link rel="stylesheet" href="../../../ui/fonts.css">
+<style>
+  :root {
+    --bg: #10191e;
+    --panel: #1a252b;
+    --line: #334047;
+    --text: #f3f0e6;
+    --muted: #a5b3b8;
+    --gold: #e8ba66;
+    --teamBlue: #81c8cb;
+    --teamRed: #e99981;
+    --outline: #080d10;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh;
+    background: var(--bg); color: var(--text);
+    font-family: 'VT323', ui-monospace, monospace;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 14px;
+  }
+  .stage-wrap {
+    position: relative; width: min(1280px, 98vw); aspect-ratio: 16 / 9;
+    border: 4px solid var(--outline); box-shadow: 0 24px 64px rgba(0,0,0,0.75);
+    overflow: hidden; background: #0b192c;
+  }
+  canvas#battle { width: 100%; height: 100%; display: block; image-rendering: pixelated; cursor: crosshair; }
+
+  .px-panel {
+    background: rgba(26, 37, 43, 0.90);
+    border: 2px solid var(--outline);
+    box-shadow: inset 0 0 0 2px var(--line), 4px 4px 0 rgba(8,13,16,0.65);
+  }
+
+  /* Winning Frost Slate UI layout */
+  .top-left {
+    position: absolute; top: 12px; left: 12px;
+    display: flex; gap: 6px; padding: 6px;
+  }
+  .u-btn {
+    min-width: 54px; min-height: 54px;
+    background: #141e24; border: 2px solid var(--line); color: var(--text);
+    font-family: 'VT323', monospace; cursor: pointer; padding: 3px 5px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .u-btn:hover { border-color: var(--gold); background: #21313a; }
+  .u-btn .ic { font-size: 20px; line-height: 1; }
+  .u-btn .c { font-size: 16px; color: var(--gold); line-height: 1.1; }
+
+  .night-tag {
+    position: absolute; top: 82px; left: 12px;
+    padding: 4px 12px; font-family: 'Tiny5', monospace; font-size: 19px;
+    color: var(--teamBlue); letter-spacing: 1px;
+  }
+
+  .top-right {
+    position: absolute; top: 12px; right: 12px;
+    display: flex; flex-direction: column; gap: 8px; align-items: flex-end;
+  }
+  .stat-row { padding: 5px 12px; display: flex; gap: 16px; font-size: 22px; }
+  .ord-cluster { padding: 6px; display: flex; gap: 6px; }
+  .ord-btn {
+    min-width: 48px; min-height: 44px;
+    background: #141e24; border: 2px solid var(--line); color: var(--text);
+    font-family: 'VT323', monospace; font-size: 18px; padding: 4px 10px; cursor: pointer;
+  }
+  .ord-btn[aria-pressed="true"] { background: var(--teamBlue); color: var(--outline); border-color: var(--text); }
+
+  /* Expanded 3-screen pixel radar */
+  .radar-pod {
+    position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
+    padding: 5px 10px; display: flex; align-items: center; gap: 10px;
+  }
+  canvas#minimap { width: 320px; height: 28px; display: block; border: 2px solid var(--outline); image-rendering: pixelated; cursor: pointer; }
+  .radar-pod span { font-size: 16px; color: var(--muted); }
+
+  .meta {
+    width: min(1280px, 98vw); margin-top: 10px;
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    font-family: system-ui, sans-serif; font-size: 13px; color: #b7c6ce;
+  }
+  .meta a, .meta button {
+    background: #1a252b; color: #f3f0e6; border: 1px solid #334047;
+    padding: 6px 12px; border-radius: 5px; text-decoration: none; cursor: pointer; font-size: 12px;
+  }
+  .meta a.hi { background: #81c8cb; color: #080d10; font-weight: 700; border-color: #c9f0f2; }
+  .pill { background: rgba(129,200,203,0.12); border: 1px solid rgba(129,200,203,0.35); padding: 6px 12px; border-radius: 6px; }
+</style>
+</head>
+<body>
+<div class="stage-wrap">
+  <canvas id="battle" width="640" height="360"></canvas>
+
+  <div class="px-panel top-left">
+    <button class="u-btn" data-buy="miner" title="Thợ mỏ [1]"><span class="ic">⛏</span><span class="c">150</span></button>
+    <button class="u-btn" data-buy="sword" title="Kiếm sĩ Hi-Bit v3 (6 actions) [2]"><span class="ic">⚔</span><span class="c">125</span></button>
+    <button class="u-btn" data-buy="archer" title="Cung thủ [3]"><span class="ic">🏹</span><span class="c">300</span></button>
+    <button class="u-btn" data-buy="sparta" title="Giáo khiên [4]"><span class="ic">🛡</span><span class="c">500</span></button>
+    <button class="u-btn" data-buy="mage" title="Pháp sư [5]"><span class="ic">🔥</span><span class="c">1200</span></button>
+    <button class="u-btn" id="fireBtn" title="Bắn Cầu Lửa pixelfx [F]"><span class="ic">☄</span><span class="c">[F]</span></button>
+    <button class="u-btn" id="leapBtn" title="Kiếm sĩ Nhảy Chém [L]"><span class="ic">⚡</span><span class="c">[L]</span></button>
+  </div>
+
+  <div class="px-panel night-tag">V3 · FROST STANDARD (1920×360)</div>
+
+  <div class="top-right">
+    <div class="px-panel stat-row">
+      <span style="color:var(--gold)">◆ <b id="gold">640</b></span>
+      <span>QUÂN <b id="pop">7/40</b></span>
+      <span id="clock">00:00</span>
+    </div>
+    <div class="px-panel ord-cluster">
+      <button class="ord-btn" data-ord="retreat">RÚT [W]</button>
+      <button class="ord-btn" data-ord="defend">THỦ [Q]</button>
+      <button class="ord-btn" data-ord="attack" aria-pressed="true">CÔNG [E]</button>
+      <button class="ord-btn" id="pauseBtn">Ⅱ</button>
+    </div>
+  </div>
+
+  <div class="px-panel radar-pod">
+    <span>RADAR 3×</span>
+    <canvas id="minimap" width="320" height="28"></canvas>
+    <span>KÉO / A-D</span>
+  </div>
+</div>
+
+<div class="meta">
+  <div class="pill"><strong>v3 Frost Standard (Map rộng ×2 = 1920px):</strong> Dùng <code>gold_mine_2x</code> + <code>stone_stickman_statue_2x</code>, đủ 6 animation <code>sword</code> (<code>idle / run / attack / block / leap_attack / die</code>) + <code>pixelfx</code> Cầu Lửa &amp; Nổ!</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <button id="resetBtn">Chơi lại</button>
+    <a class="hi" href="sword/preview.html">Xem riêng 6 Animation Sword →</a>
+    <a href="sword/all_actions_contact.png">Contact Sheet 6 Actions</a>
+    <a href="map_frost_wide/plate_frost_1920.png">Xem Map 1920px</a>
+    <a href="../index.html">← Tất cả phiên bản</a>
+  </div>
+</div>
+
+<script src="./v3_battlefield.js"></script>
+<script>
+const bf = window.createV3Battlefield({
+  canvas: document.getElementById('battle'),
+  minimapCanvas: document.getElementById('minimap'),
+  onHudUpdate(h) {
+    document.getElementById('gold').textContent = h.gold;
+    document.getElementById('pop').textContent = `${h.pop}/40`;
+    const m = String(Math.floor(h.time / 60)).padStart(2, '0');
+    const s = String(Math.floor(h.time % 60)).padStart(2, '0');
+    document.getElementById('clock').textContent = `${m}:${s}`;
+    document.getElementById('pauseBtn').textContent = h.paused ? '▶' : 'Ⅱ';
+    document.querySelectorAll('[data-ord]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ord === h.order)));
+  },
+});
+document.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => bf.recruit(b.dataset.buy));
+document.querySelectorAll('[data-ord]').forEach(b => b.onclick = () => bf.setOrder(b.dataset.ord));
+document.getElementById('fireBtn').onclick = () => bf.castFireball();
+document.getElementById('leapBtn').onclick = () => bf.triggerLeap();
+document.getElementById('pauseBtn').onclick = () => bf.togglePause();
+document.getElementById('resetBtn').onclick = () => bf.reset();
+</script>
+</body>
+</html>
