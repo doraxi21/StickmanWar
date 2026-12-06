@@ -1,8 +1,8 @@
 {
-  "schema": "stickman-war.v3-prototypes.v1",
+  "schema": "stickman-war.v3-prototypes.v2",
   "route": "procedural-hibit-pipeline + approved-assets + pixelfx",
   "credit": 0,
-  "ui_locked": "frost_slate (Tiny5 / VT323, top-left units, top-right economy+orders, bottom-center 3x radar)",
+  "ui_locked": "frost_slate (Tiny5 / VT323, top-left 6 units + spell, top-right economy+orders, bottom-center 3x radar)",
   "map": {
     "id": "map_frost_wide",
     "script": "drafts/test_prototypes/generate_v3_frost_map_wide.py",
@@ -17,15 +17,70 @@
     "assets/ổn/gold_mine_2x/gold_mine_2x_glint.png",
     "assets/ổn/stone_stickman_statue_2x/stone_stickman_statue_2x_base.png"
   ],
-  "unit_sword": {
-    "script": "drafts/test_prototypes/generate_v3_sword_set.py",
-    "output_dir": "animation/test/v3/sword",
-    "manifest": "animation/test/v3/sword/manifest.json",
-    "canvas": [128, 128],
-    "anchor": [58, 116],
-    "motion_reference": "assets/ổn/black/sword (user-requested run rhythm & 6-action roster)",
-    "actions": ["idle", "run", "attack", "block", "leap_attack", "die"]
+  "shared_rig_helper": "drafts/test_prototypes/v3_units/rig_math.py",
+  "units": {
+    "miner": {
+      "script": "drafts/test_prototypes/v3_units/gen_miner.py",
+      "output_dir": "animation/test/v3/miner",
+      "manifest": "animation/test/v3/miner/manifest.json",
+      "canvas": [128, 128],
+      "anchor": [58, 116],
+      "motion_reference": "assets/ổn/black/miner (user-requested action roster)",
+      "actions": ["idle", "walk", "mine", "die"]
+    },
+    "sword": {
+      "script": "drafts/test_prototypes/generate_v3_sword_set.py",
+      "output_dir": "animation/test/v3/sword",
+      "manifest": "animation/test/v3/sword/manifest.json",
+      "canvas": [128, 128],
+      "anchor": [58, 116],
+      "motion_reference": "assets/ổn/black/sword (user-requested run rhythm & 6-action roster)",
+      "actions": ["idle", "run", "attack", "block", "leap_attack", "die"]
+    },
+    "archer": {
+      "script": "drafts/test_prototypes/v3_units/gen_archer.py",
+      "output_dir": "animation/test/v3/archer",
+      "manifest": "animation/test/v3/archer/manifest.json",
+      "canvas": [128, 128],
+      "anchor": [58, 116],
+      "motion_reference": "assets/ổn/black/archer (user-requested action roster)",
+      "actions": ["idle", "run", "attack", "die"],
+      "items": ["animation/test/v3/archer/items/arrow.png"]
+    },
+    "sparta": {
+      "script": "drafts/test_prototypes/v3_units/gen_sparta.py",
+      "output_dir": "animation/test/v3/sparta",
+      "manifest": "animation/test/v3/sparta/manifest.json",
+      "canvas": [128, 128],
+      "anchor": [58, 116],
+      "motion_reference": "assets/ổn/black/sparta (user-requested 10-action roster + spear)",
+      "actions": ["idle", "run", "block", "jab", "throw", "draw_sword", "slash_down", "slash_jab", "draw_spear", "die"],
+      "items": ["animation/test/v3/sparta/items/spear.png"]
+    },
+    "mage": {
+      "script": "drafts/test_prototypes/v3_units/gen_mage.py",
+      "output_dir": "animation/test/v3/mage",
+      "manifest": "animation/test/v3/mage/manifest.json",
+      "canvas": [128, 128],
+      "anchor": [58, 116],
+      "motion_reference": "assets/ổn/black/mage (user-requested 6-action roster)",
+      "actions": ["idle", "walk", "fly", "cast_single", "cast_aoe", "die"]
+    },
+    "giant": {
+      "script": "drafts/test_prototypes/v3_units/gen_giant.py",
+      "output_dir": "animation/test/v3/giant",
+      "manifest": "animation/test/v3/giant/manifest.json",
+      "canvas": [192, 192],
+      "anchor": [92, 178],
+      "motion_reference": "assets/ổn/black/giant (user-requested action roster)",
+      "actions": ["idle", "walk", "smash", "stomp", "die"]
+    }
   },
+  "interactive_pages": [
+    "animation/test/v3/index.html",
+    "animation/test/v3/v3_battlefield.js",
+    "animation/test/v3/units_gallery.html"
+  ],
   "vfx_reused": [
     "animation/test/v2_hibit/pixelfx_fireball/sheet.png",
     "animation/test/v2_hibit/pixelfx_explosion/sheet.png"

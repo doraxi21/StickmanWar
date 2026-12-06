@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>v3 — Trưng Bày Đủ 6 Unit Hi-Bit Pixel High Graphics</title>
+<style>
+  :root { --bg:#0d141c; --card:#16202a; --line:#2d3d4e; --text:#eef3f8; --muted:#97abc0; --cyan:#81c8cb; --gold:#e8ba66; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:'Segoe UI', system-ui, sans-serif; padding:26px 20px 44px; }
+  .wrap { max-width:1240px; margin:0 auto; }
+  header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:12px; border-bottom:1px solid var(--line); padding-bottom:14px; margin-bottom:20px; }
+  h1 { margin:0 0 6px; font-size:26px; }
+  .sub { margin:0; color:var(--muted); font-size:14px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(360px, 1fr)); gap:18px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; display:flex; flex-direction:column; gap:10px; }
+  .card h2 { margin:0; font-size:18px; display:flex; justify-content:space-between; align-items:center; }
+  .tag { font-size:11px; background:#233342; color:var(--cyan); padding:3px 8px; border-radius:999px; border:1px solid #395066; }
+  .stage { background:#d4f4fa; border:2px solid #2a3c4e; border-radius:8px; height:172px; display:flex; justify-content:space-around; align-items:flex-end; padding:10px; overflow:hidden; }
+  .stage img { max-height:152px; image-rendering:pixelated; object-fit:contain; }
+  p { margin:0; color:var(--muted); font-size:13px; line-height:1.5; }
+  .links { display:flex; flex-wrap:wrap; gap:8px; margin-top:auto; }
+  a.btn { background:var(--cyan); color:#071014; text-decoration:none; font-weight:700; font-size:12.5px; padding:7px 13px; border-radius:6px; }
+  a.ghost { background:#23303f; color:#e6eef6; text-decoration:none; font-size:12.5px; padding:7px 11px; border-radius:6px; border:1px solid #3a4f66; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>v3 — Đủ 6 Unit Hi-Bit Pixel High Graphics (35 Hoạt Ảnh)</h1>
+      <p class="sub">Mỗi unit có thiết kế giáp/vũ khí &amp; bảng màu khóa riêng qua <code>finish_frames.py hibit</code>, đồng bộ dáng chạy tự nhiên và khung chân chuẩn.</p>
+    </div>
+    <a class="btn" href="index.html">← Chơi thử cả 6 Unit trên Map Frost 1920px</a>
+  </header>
+
+  <div class="grid">
+    <section class="card">
+      <h2>⛏ Miner (Thợ mỏ) <span class="tag">4 actions · 128×128</span></h2>
+      <div class="stage">
+        <img src="miner/walk/walk_2x.gif" alt="Miner walk">
+        <img src="miner/mine/mine_2x.gif" alt="Miner mine">
+      </div>
+      <p>Mũ da đèn pha vàng, bao quặng vàng trên lưng, cuốc thép bổ mỏ. Hoạt ảnh: <code>idle · walk · mine · die</code>.</p>
+      <div class="links">
+        <a class="btn" href="miner/preview.html">Xem từng action →</a>
+        <a class="ghost" href="miner/all_actions_contact.png">Contact Sheet</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>⚔ Sword (Kiếm sĩ) <span class="tag">6 actions · 128×128</span></h2>
+      <div class="stage">
+        <img src="sword/run/run_2x.gif" alt="Sword run">
+        <img src="sword/attack/attack_2x.gif" alt="Sword attack">
+      </div>
+      <p>Mũ Corinthian thép, giáp vai/ống chân, khăn &amp; đai đỏ, kiếm cánh vàng. Hoạt ảnh: <code>idle · run · attack · block · leap_attack · die</code>.</p>
+      <div class="links">
+        <a class="btn" href="sword/preview.html">Xem từng action →</a>
+        <a class="ghost" href="sword/all_actions_contact.png">Contact Sheet</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>🏹 Archer (Cung thủ) <span class="tag">4 actions + arrow · 128×128</span></h2>
+      <div class="stage">
+        <img src="archer/run/run_2x.gif" alt="Archer run">
+        <img src="archer/attack/attack_2x.gif" alt="Archer attack">
+      </div>
+      <p>Mũ trùm xanh rừng, ống tên đeo lưng, cung gỗ cong kéo dây &amp; bắn mũi tên thép. Hoạt ảnh: <code>idle · run · attack · die</code>.</p>
+      <div class="links">
+        <a class="btn" href="archer/preview.html">Xem từng action →</a>
+        <a class="ghost" href="archer/all_actions_contact.png">Contact Sheet</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>🛡 Sparta (Giáo khiên) <span class="tag">10 actions + spear · 128×128</span></h2>
+      <div class="stage">
+        <img src="sparta/run/run_2x.gif" alt="Sparta run">
+        <img src="sparta/throw/throw_2x.gif" alt="Sparta throw">
+      </div>
+      <p>Mũ đồng mào đỏ, áo choàng đỏ, khiên tròn lớn, giáo dài &amp; kiếm ngắn. Đủ 10 hoạt ảnh: <code>idle · run · block · jab · throw · draw_sword · slash_down · slash_jab · draw_spear · die</code>.</p>
+      <div class="links">
+        <a class="btn" href="sparta/preview.html">Xem từng action →</a>
+        <a class="ghost" href="sparta/all_actions_contact.png">Contact Sheet</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>🔥 Mage (Pháp sư) <span class="tag">6 actions · 128×128</span></h2>
+      <div class="stage">
+        <img src="mage/fly/fly_2x.gif" alt="Mage fly">
+        <img src="mage/cast_aoe/cast_aoe_2x.gif" alt="Mage cast AOE">
+      </div>
+      <p>Mũ phù thủy tím viền vàng, áo choàng lơ lửng, quyền trượng cầu lửa bùng sáng. Hoạt ảnh: <code>idle · walk · fly · cast_single · cast_aoe · die</code>.</p>
+      <div class="links">
+        <a class="btn" href="mage/preview.html">Xem từng action →</a>
+        <a class="ghost" href="mage/all_actions_contact.png">Contact Sheet</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>🗿 Giant (Khổng lồ) <span class="tag">5 actions · 192×192</span></h2>
+      <div class="stage">
+        <img src="giant/walk/walk_2x.gif" alt="Giant walk">
+        <img src="giant/smash/smash_2x.gif" alt="Giant smash">
+      </div>
+      <p>Khổng lồ vạm vỡ gấp ~1.8× lính thường, đeo cùm sắt, vác thân cây thông đập đất &amp; dậm rung chấn. Hoạt ảnh: <code>idle · walk · smash · stomp · die</code>.</p>
+      <div class="links">
+        <a class="btn" href="giant/preview.html">Xem từng action →</a>
+        <a class="ghost" href="giant/all_actions_contact.png">Contact Sheet</a>
+      </div>
+    </section>
+  </div>
+</div>
+</body>
+</html>

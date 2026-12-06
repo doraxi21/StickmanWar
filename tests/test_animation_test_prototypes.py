@@ -149,10 +149,23 @@ class AnimationTestPrototypesTest(unittest.TestCase):
         for req in ("sheet.png", "sheet.json", "preview.gif", "CREDITS.txt", "preview.html"):
             self.assertTrue((ex / req).exists(), req)
 
-    def test_v3_wide_frost_and_6action_sword(self):
+    def test_v3_wide_frost_and_all_6_hibit_units(self):
+        expected_units = {
+            "miner": ([128, 128], ["idle", "walk", "mine", "die"], []),
+            "sword": ([128, 128], ["idle", "run", "attack", "block", "leap_attack", "die"], []),
+            "archer": ([128, 128], ["idle", "run", "attack", "die"], ["items/arrow.png"]),
+            "sparta": (
+                [128, 128],
+                ["idle", "run", "block", "jab", "throw", "draw_sword", "slash_down", "slash_jab", "draw_spear", "die"],
+                ["items/spear.png"],
+            ),
+            "mage": ([128, 128], ["idle", "walk", "fly", "cast_single", "cast_aoe", "die"], []),
+            "giant": ([192, 192], ["idle", "walk", "smash", "stomp", "die"], []),
+        }
+
         v3_prov = json.loads((PROTOTYPES / "v3_provenance.json").read_text(encoding="utf-8"))
         self.assertEqual(v3_prov["map"]["world_size"], [1920, 360])
-        self.assertEqual(v3_prov["unit_sword"]["actions"], ["idle", "run", "attack", "block", "leap_attack", "die"])
+        self.assertEqual(set(v3_prov["units"].keys()), set(expected_units.keys()))
 
         gitignore = (ROOT / ".gitignore").read_text(encoding="utf-8")
         self.assertIn("animation/test/v3/**/*.png", gitignore)
@@ -168,21 +181,31 @@ class AnimationTestPrototypesTest(unittest.TestCase):
         for lf in ("layer_sky_moon.png", "layer_mountains_1280.png", "layer_trees_1600.png", "layer_ground_1920.png"):
             self.assertTrue((m / lf).exists(), lf)
 
-        # Unified 128x128 6-action Swordwrath Hi-Bit set
-        sw = V3 / "sword"
-        manifest = json.loads((sw / "manifest.json").read_text(encoding="utf-8"))
-        self.assertEqual([a["action"] for a in manifest["actions"]], ["idle", "run", "attack", "block", "leap_attack", "die"])
-        for a in manifest["actions"]:
-            self.assertEqual(a["frameSize"], [128, 128])
-            sheet_p = sw / a["sheet"]
-            self.assertTrue(sheet_p.exists(), str(sheet_p))
-            with Image.open(sheet_p) as sh:
-                self.assertEqual(sh.size, (128 * a["frames"], 128))
-        self.assertTrue((sw / "all_actions_contact.png").exists())
-        self.assertTrue((sw / "preview.html").exists())
+        # All 6 unified Hi-Bit unit sets (35 animations total)
+        total_actions = 0
+        for unit, (cell_size, exp_actions, exp_items) in expected_units.items():
+            udir = V3 / unit
+            self.assertEqual(v3_prov["units"][unit]["actions"], exp_actions)
+            manifest = json.loads((udir / "manifest.json").read_text(encoding="utf-8"))
+            self.assertEqual([a["action"] for a in manifest["actions"]], exp_actions)
+            total_actions += len(exp_actions)
+            for a in manifest["actions"]:
+                self.assertEqual(a["frameSize"], cell_size, f"{unit}/{a['action']}")
+                sheet_p = udir / a["sheet"]
+                self.assertTrue(sheet_p.exists(), str(sheet_p))
+                with Image.open(sheet_p) as sh:
+                    self.assertEqual(sh.size, (cell_size[0] * a["frames"], cell_size[1]), f"{unit}/{a['action']}")
+                    alpha_vals = set(sh.getchannel("A").get_flattened_data())
+                    self.assertTrue(alpha_vals.issubset({0, 255}), f"{unit}/{a['action']} non-binary alpha")
+            for item_rel in exp_items:
+                self.assertTrue((udir / item_rel).exists(), f"{unit}/{item_rel}")
+            self.assertTrue((udir / "all_actions_contact.png").exists(), f"{unit}/all_actions_contact.png")
+            self.assertTrue((udir / "preview.html").exists(), f"{unit}/preview.html")
+        self.assertEqual(total_actions, 35)
 
-        # v3 battlefield HTML + JS syntax check
+        # v3 battlefield + gallery HTML + JS syntax check
         self.assertTrue((V3 / "index.html").exists())
+        self.assertTrue((V3 / "units_gallery.html").exists())
         self.assertIn("../../../ui/fonts.css", (V3 / "index.html").read_text(encoding="utf-8"))
         res = subprocess.run(["node", "--check", str(V3 / "v3_battlefield.js")], capture_output=True, text=True, check=False)
         self.assertEqual(res.returncode, 0, res.stderr)

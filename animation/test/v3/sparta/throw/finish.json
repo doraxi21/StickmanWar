@@ -1,0 +1,427 @@
+{
+  "schema": "video2dsprite.finish.v1",
+  "tool": {
+    "name": "finish_frames",
+    "version": "0.6.0"
+  },
+  "mode": "hibit",
+  "clip": "throw",
+  "character": "sparta_v3",
+  "role": "hero",
+  "source": {
+    "frames": "../../../../../drafts/test_prototypes/out/v3_units_raw/sparta/throw",
+    "count": 8,
+    "size": [
+      512,
+      512
+    ],
+    "pattern": "*.png",
+    "registration": null
+  },
+  "rest": {
+    "frame": 0,
+    "topPx": 144,
+    "feetPx": 419,
+    "heightPx": 275,
+    "areaPx": 20027,
+    "stanceX": 255.0,
+    "centroid": [
+      262.5509811754132,
+      273.2711090028462
+    ],
+    "minRun": 6
+  },
+  "anchorMode": "feet",
+  "anchorSource": [
+    255.0,
+    419.0
+  ],
+  "scale": 0.2988505747126437,
+  "scaleSource": "scale-ref",
+  "targetHeight": 84.18390804597702,
+  "scaleRef": {
+    "path": "../run/finish.json",
+    "sha256": "10bde6bd53220b2aa114b10b16de2aa1db8cc116381d62eb24c4f1e7094a00f4",
+    "bytes": 12535,
+    "clip": "run",
+    "character": "sparta_v3",
+    "scale": 0.2988505747126437,
+    "restAreaPx": 20921.0,
+    "areaRatio": 0.957268,
+    "correction": 1.022076,
+    "applied": 1.0,
+    "clamped": false,
+    "areaNorm": false
+  },
+  "size": [
+    128,
+    128
+  ],
+  "anchor": [
+    58,
+    116
+  ],
+  "canvas": {
+    "size": [
+      128,
+      128
+    ],
+    "anchor": [
+      58,
+      116
+    ],
+    "requestedAnchor": [
+      58,
+      116
+    ]
+  },
+  "engine": {
+    "sourceSize": [
+      128,
+      128
+    ],
+    "sourceAnchor": [
+      58,
+      116
+    ],
+    "sampling": "nearest",
+    "pixelArt": true,
+    "note": "engine_export.py package --clean-dir <out>/frames --source-size W,H --source-anchor X,Y (no --registration; add --pixel-art --sampling nearest for pixel and hibit)"
+  },
+  "resampler": "box",
+  "restOutput": {
+    "heightPx": 84.1839,
+    "areaPx": 1788.645,
+    "bodyHeightPx": 82.1839,
+    "outlinePx": 1,
+    "measuredHeightPx": 84,
+    "measuredAreaPx": 2253
+  },
+  "displaySizes": [
+    {
+      "label": "1x",
+      "dir": "frames",
+      "scale": 0.2988505747126437,
+      "size": [
+        128,
+        128
+      ],
+      "anchor": [
+        58,
+        116
+      ],
+      "targetHeight": 84.18390804597702,
+      "flicker": {
+        "pairs": 7,
+        "alphaFlipsPerPair": 1342.857,
+        "indexFlipsPerPair": 474.143,
+        "noiseFlipsPerPair": 0.429,
+        "edgeFlipsPerPair": 0.0
+      },
+      "alphaBinary": true
+    }
+  ],
+  "palette": {
+    "path": "../run/palette.json",
+    "sha256": "93af512d5114cc03932792ec481b261595fec93009435813e7976e8f1a6274f7",
+    "bytes": 798,
+    "colors": 14,
+    "built": false,
+    "reserved": 0,
+    "transparentIndex": 255,
+    "outlineIndex": 13,
+    "outlineColor": "#0b0f17",
+    "derivedFrom": null
+  },
+  "pixel": null,
+  "hibit": {
+    "schema": "forge.hibit.v1",
+    "alphaThreshold": 0.5,
+    "dither": false,
+    "loopPolicy": "oneshot",
+    "margin": 0.0004,
+    "supersample": 8,
+    "coverage": 0.45,
+    "holdShare": 0.8,
+    "coverageHold": 0.12,
+    "keepContrast": 90.0,
+    "rgbWeights": [
+      0.547723,
+      0.768115,
+      0.331662
+    ],
+    "despeckle": true,
+    "outline": "#0b0f17",
+    "outlineColor": "#0b0f17",
+    "outlinePx": 3307,
+    "bodyColors": 13,
+    "coloursPerFrameMax": 14,
+    "noiseFlipReduction": 0.9031,
+    "plainMajority": {
+      "pairs": 7,
+      "alphaFlipsPerPair": 1360.714,
+      "indexFlipsPerPair": 476.429,
+      "noiseFlipsPerPair": 4.429,
+      "edgeFlipsPerPair": 0.143
+    },
+    "heldIndexPx": 67,
+    "lonePixelsFixed": 20
+  },
+  "colourLock": null,
+  "indexedSheet": null,
+  "loopPolicy": "oneshot",
+  "frames": [
+    {
+      "file": "frames/throw_00.png",
+      "sha256": "53a73d900c22fb0ae4d5bbc882a6c58928573735c922d291153d88f6d70747cd",
+      "sourceFile": "throw_00.png",
+      "sourceSha256": "4d3fd848fc7677eea1ba7c8b1e423dbb9863192b692734a20557c0292fe67e2a",
+      "opaquePx": 2253
+    },
+    {
+      "file": "frames/throw_01.png",
+      "sha256": "2f70b2aeeefa3c01c0d67f83299620ab86bb4f85283fc190a2eb3f59d173d066",
+      "sourceFile": "throw_01.png",
+      "sourceSha256": "d5aaaa8d13d02269e413996c39af04d6da57d0d6187d0b691369eea5432e829e",
+      "opaquePx": 2398
+    },
+    {
+      "file": "frames/throw_02.png",
+      "sha256": "c1e39877155a8757c4f1bd0961c703aaf6e8cca5b4588e82ab91873d3595e7d1",
+      "sourceFile": "throw_02.png",
+      "sourceSha256": "3eba77912472cbfe8c1d857168321f5d0ea1b827580f5dd6b3c28547f4aecbda",
+      "opaquePx": 2338
+    },
+    {
+      "file": "frames/throw_03.png",
+      "sha256": "f12f85b570d4b71848321ac9df93f2894865f7c057311aca80d5c160df4ce4ea",
+      "sourceFile": "throw_03.png",
+      "sourceSha256": "0b8971ef015cc81fda25fede92bca47ce6282ce714fedd556f06c2964df27f60",
+      "opaquePx": 2378
+    },
+    {
+      "file": "frames/throw_04.png",
+      "sha256": "cd74a899ff1f708807978a147c418d313dca3fb98a618f8ff2f4d3e26ab16b04",
+      "sourceFile": "throw_04.png",
+      "sourceSha256": "434e446c7ddd8482783890df16d9dddf07e0e7f0457c56313a6477da42d8c268",
+      "opaquePx": 2105
+    },
+    {
+      "file": "frames/throw_05.png",
+      "sha256": "01cb41199c4dd7ae196d9eb08272f32cbd33f46dafc6e9edf3fea2a77bc4d4f6",
+      "sourceFile": "throw_05.png",
+      "sourceSha256": "832b244a02dd7c3ee218d5c2469de65ec53b574e20192a419bb18e7e83719c6b",
+      "opaquePx": 2047
+    },
+    {
+      "file": "frames/throw_06.png",
+      "sha256": "55591642a4b1923a0b446281b73706979136bff5394ab413c503070412e427cd",
+      "sourceFile": "throw_06.png",
+      "sourceSha256": "57b58fcf9bc721cd48a0893af1ed70b231c6fb1d20e484c6b59419b19ea9a30e",
+      "opaquePx": 2043
+    },
+    {
+      "file": "frames/throw_07.png",
+      "sha256": "fcee8e8bb6e91e3ef37dd5328274b1c73a98c6e34da04be5f81e509e6b1ad181",
+      "sourceFile": "throw_07.png",
+      "sourceSha256": "785e99559b5d2ead599b1e89af6eecbc045f0c4218b17e44646b4b329fc83d81",
+      "opaquePx": 2069
+    }
+  ],
+  "flicker": {
+    "pairs": 7,
+    "alphaFlipsPerPair": 1342.857,
+    "indexFlipsPerPair": 474.143,
+    "noiseFlipsPerPair": 0.429,
+    "edgeFlipsPerPair": 0.0
+  },
+  "specksRemoved": 30,
+  "alphaBinary": true,
+  "review": {
+    "path": "review-contact.png",
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ]
+  },
+  "qa": {
+    "status": "warn",
+    "method": "finish_frames hibit v1 (the hi-bit studio recipe, forge_hibit): the hd registration; one palette per character (given, or k-means++ on luminance-weighted RGB of up to 200000 opaque source pixels, 16 colours by default); every sub-pixel of an 8x8 supersampled box downscale takes its nearest palette colour and every output pixel the colour covering most of its cell (a majority vote, never a blend; under 45% coverage transparent; the previous frame's colour kept while it holds 80% of the winner, an opaque cell kept down to 33%); forge_palette.quantize_sequence and cleanup_alpha; forge_hibit.clean_isolated (a lone pixel takes its 4-neighbours' majority unless 90 apart in luminance-weighted RGB, so eyes and glints stay; 1 px islands dropped), 2 passes; a 1 px outline outside the 4-connected silhouette in a colour taken from the image (auto: the dominant saturated hue, OKLab L 0.22), a given #RRGGBB, the palette's dark shade (selective) or its darkest colour (dark); the target height includes the outline; no lift, no dither, binary alpha; flicker counted against the smooth box frames, held vs the same majority without hysteresis",
+    "notProven": [
+      "identity, pose and readability at the finished size (look at review-contact.png and the frames)",
+      "that the target height suits the game camera and the rest of the cast (run lineup)",
+      "loop seams and timing (gait_loop, retime); finished frames keep the source names",
+      "hysteresis follows file order: the seam pair of a loop window chosen later is not held",
+      "the palette's fit to the character's other clips (finish them with --palette and this clip's palette.json)",
+      "that the outline colour reads against the game's backgrounds (auto takes it from the sprite)"
+    ],
+    "checks": [
+      {
+        "id": "no-upscale",
+        "status": "pass",
+        "value": 0.298851,
+        "threshold": 1.0
+      },
+      {
+        "id": "rest-height",
+        "status": "pass",
+        "value": 0.184,
+        "threshold": 1.5,
+        "note": "|measured - nominal| rest-pose body height at 1x (outline included), output px"
+      },
+      {
+        "id": "empty-frames",
+        "status": "pass",
+        "value": [],
+        "threshold": 0
+      },
+      {
+        "id": "flicker",
+        "status": "skipped",
+        "value": {
+          "pairs": 7,
+          "alphaFlipsPerPair": 1342.857,
+          "indexFlipsPerPair": 474.143,
+          "noiseFlipsPerPair": 0.429,
+          "edgeFlipsPerPair": 0.0
+        },
+        "threshold": null
+      },
+      {
+        "id": "pixel-reduction",
+        "status": "warn",
+        "value": 3.346,
+        "threshold": 4.0,
+        "note": "source px per output px; pixel art comes from about 8-12x"
+      },
+      {
+        "id": "alpha-binary",
+        "status": "pass",
+        "value": true,
+        "threshold": true
+      },
+      {
+        "id": "palette-fit",
+        "status": "pass",
+        "value": {
+          "colorsUsed": 14,
+          "paletteColors": 14,
+          "offPaletteColors": 0,
+          "coloursPerFrameMax": 14
+        },
+        "threshold": 0
+      },
+      {
+        "id": "hysteresis",
+        "status": "pass",
+        "value": {
+          "noiseFlipsPerPair": 0.429,
+          "perFrameNearest": 4.429,
+          "reduction": 0.9031
+        },
+        "threshold": "<= per-frame nearest"
+      }
+    ],
+    "inputs": [
+      {
+        "path": "../../../../../drafts/test_prototypes/out/v3_units_raw/sparta/throw/throw_00.png",
+        "sha256": "4d3fd848fc7677eea1ba7c8b1e423dbb9863192b692734a20557c0292fe67e2a"
+      },
+      {
+        "path": "../../../../../drafts/test_prototypes/out/v3_units_raw/sparta/throw/throw_01.png",
+        "sha256": "d5aaaa8d13d02269e413996c39af04d6da57d0d6187d0b691369eea5432e829e"
+      },
+      {
+        "path": "../../../../../drafts/test_prototypes/out/v3_units_raw/sparta/throw/throw_02.png",
+        "sha256": "3eba77912472cbfe8c1d857168321f5d0ea1b827580f5dd6b3c28547f4aecbda"
+      },
+      {
+        "path": "../../../../../drafts/test_prototypes/out/v3_units_raw/sparta/throw/throw_03.png",
+        "sha256": "0b8971ef015cc81fda25fede92bca47ce6282ce714fedd556f06c2964df27f60"
+      },
+      {
+        "path": "../../../../../drafts/test_prototypes/out/v3_units_raw/sparta/throw/throw_04.png",
+        "sha256": "434e446c7ddd8482783890df16d9dddf07e0e7f0457c56313a6477da42d8c268"
+      },
+      {
+        "path": "../../../../../drafts/test_prototypes/out/v3_units_raw/sparta/throw/throw_05.png",
+        "sha256": "832b244a02dd7c3ee218d5c2469de65ec53b574e20192a419bb18e7e83719c6b"
+      },
+      {
+        "path": "../../../../../drafts/test_prototypes/out/v3_units_raw/sparta/throw/throw_06.png",
+        "sha256": "57b58fcf9bc721cd48a0893af1ed70b231c6fb1d20e484c6b59419b19ea9a30e"
+      },
+      {
+        "path": "../../../../../drafts/test_prototypes/out/v3_units_raw/sparta/throw/throw_07.png",
+        "sha256": "785e99559b5d2ead599b1e89af6eecbc045f0c4218b17e44646b4b329fc83d81"
+      },
+      {
+        "path": "../run/finish.json",
+        "sha256": "10bde6bd53220b2aa114b10b16de2aa1db8cc116381d62eb24c4f1e7094a00f4",
+        "bytes": 12535
+      },
+      {
+        "path": "../run/palette.json",
+        "sha256": "93af512d5114cc03932792ec481b261595fec93009435813e7976e8f1a6274f7",
+        "bytes": 798
+      }
+    ],
+    "outputs": [
+      {
+        "path": "frames/throw_00.png",
+        "sha256": "53a73d900c22fb0ae4d5bbc882a6c58928573735c922d291153d88f6d70747cd",
+        "bytes": 1679
+      },
+      {
+        "path": "frames/throw_01.png",
+        "sha256": "2f70b2aeeefa3c01c0d67f83299620ab86bb4f85283fc190a2eb3f59d173d066",
+        "bytes": 1710
+      },
+      {
+        "path": "frames/throw_02.png",
+        "sha256": "c1e39877155a8757c4f1bd0961c703aaf6e8cca5b4588e82ab91873d3595e7d1",
+        "bytes": 1699
+      },
+      {
+        "path": "frames/throw_03.png",
+        "sha256": "f12f85b570d4b71848321ac9df93f2894865f7c057311aca80d5c160df4ce4ea",
+        "bytes": 1701
+      },
+      {
+        "path": "frames/throw_04.png",
+        "sha256": "cd74a899ff1f708807978a147c418d313dca3fb98a618f8ff2f4d3e26ab16b04",
+        "bytes": 1587
+      },
+      {
+        "path": "frames/throw_05.png",
+        "sha256": "01cb41199c4dd7ae196d9eb08272f32cbd33f46dafc6e9edf3fea2a77bc4d4f6",
+        "bytes": 1546
+      },
+      {
+        "path": "frames/throw_06.png",
+        "sha256": "55591642a4b1923a0b446281b73706979136bff5394ab413c503070412e427cd",
+        "bytes": 1579
+      },
+      {
+        "path": "frames/throw_07.png",
+        "sha256": "fcee8e8bb6e91e3ef37dd5328274b1c73a98c6e34da04be5f81e509e6b1ad181",
+        "bytes": 1531
+      },
+      {
+        "path": "review-contact.png",
+        "sha256": "ed96d25b8cc47369db625f715ac75b5eddc9ea4980149a58802b247bf5c64167",
+        "bytes": 22338
+      }
+    ],
+    "tool": {
+      "name": "finish_frames",
+      "version": "0.6.0"
+    }
+  }
+}

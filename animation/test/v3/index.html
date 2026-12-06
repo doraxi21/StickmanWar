@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>v3 — Frost Night Wide (1920×360) · Swordwrath 6-Action Hi-Bit Demo</title>
+<title>v3 — Frost Night Wide (1920×360) · Full 6 Hi-Bit Units Demo</title>
 <link rel="stylesheet" href="../../../ui/fonts.css">
 <style>
   :root {
@@ -38,20 +38,19 @@
     box-shadow: inset 0 0 0 2px var(--line), 4px 4px 0 rgba(8,13,16,0.65);
   }
 
-  /* Winning Frost Slate UI layout */
   .top-left {
     position: absolute; top: 12px; left: 12px;
     display: flex; gap: 6px; padding: 6px;
   }
   .u-btn {
-    min-width: 54px; min-height: 54px;
+    min-width: 52px; min-height: 54px;
     background: #141e24; border: 2px solid var(--line); color: var(--text);
-    font-family: 'VT323', monospace; cursor: pointer; padding: 3px 5px;
+    font-family: 'VT323', monospace; cursor: pointer; padding: 3px 4px;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
   }
   .u-btn:hover { border-color: var(--gold); background: #21313a; }
-  .u-btn .ic { font-size: 20px; line-height: 1; }
-  .u-btn .c { font-size: 16px; color: var(--gold); line-height: 1.1; }
+  .u-btn .ic { font-size: 19px; line-height: 1; }
+  .u-btn .c { font-size: 15px; color: var(--gold); line-height: 1.1; }
 
   .night-tag {
     position: absolute; top: 82px; left: 12px;
@@ -72,7 +71,6 @@
   }
   .ord-btn[aria-pressed="true"] { background: var(--teamBlue); color: var(--outline); border-color: var(--text); }
 
-  /* Expanded 3-screen pixel radar */
   .radar-pod {
     position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
     padding: 5px 10px; display: flex; align-items: center; gap: 10px;
@@ -99,20 +97,21 @@
 
   <div class="px-panel top-left">
     <button class="u-btn" data-buy="miner" title="Thợ mỏ [1]"><span class="ic">⛏</span><span class="c">150</span></button>
-    <button class="u-btn" data-buy="sword" title="Kiếm sĩ Hi-Bit v3 (6 actions) [2]"><span class="ic">⚔</span><span class="c">125</span></button>
+    <button class="u-btn" data-buy="sword" title="Kiếm sĩ [2]"><span class="ic">⚔</span><span class="c">125</span></button>
     <button class="u-btn" data-buy="archer" title="Cung thủ [3]"><span class="ic">🏹</span><span class="c">300</span></button>
     <button class="u-btn" data-buy="sparta" title="Giáo khiên [4]"><span class="ic">🛡</span><span class="c">500</span></button>
     <button class="u-btn" data-buy="mage" title="Pháp sư [5]"><span class="ic">🔥</span><span class="c">1200</span></button>
+    <button class="u-btn" data-buy="giant" title="Khổng lồ [6]"><span class="ic">🗿</span><span class="c">1500</span></button>
     <button class="u-btn" id="fireBtn" title="Bắn Cầu Lửa pixelfx [F]"><span class="ic">☄</span><span class="c">[F]</span></button>
     <button class="u-btn" id="leapBtn" title="Kiếm sĩ Nhảy Chém [L]"><span class="ic">⚡</span><span class="c">[L]</span></button>
   </div>
 
-  <div class="px-panel night-tag">V3 · FROST STANDARD (1920×360)</div>
+  <div class="px-panel night-tag">V3 · FROST FULL 6 UNITS (1920×360)</div>
 
   <div class="top-right">
     <div class="px-panel stat-row">
-      <span style="color:var(--gold)">◆ <b id="gold">640</b></span>
-      <span>QUÂN <b id="pop">7/40</b></span>
+      <span style="color:var(--gold)">◆ <b id="gold">1850</b></span>
+      <span>QUÂN <b id="pop">8/40</b></span>
       <span id="clock">00:00</span>
     </div>
     <div class="px-panel ord-cluster">
@@ -131,12 +130,11 @@
 </div>
 
 <div class="meta">
-  <div class="pill"><strong>v3 Frost Standard (Map rộng ×2 = 1920px):</strong> Dùng <code>gold_mine_2x</code> + <code>stone_stickman_statue_2x</code>, đủ 6 animation <code>sword</code> (<code>idle / run / attack / block / leap_attack / die</code>) + <code>pixelfx</code> Cầu Lửa &amp; Nổ!</div>
+  <div class="pill"><strong>v3 Đủ 6 Unit Hi-Bit (Phím 1–6):</strong> <code>Miner · Sword · Archer · Sparta · Mage · Giant</code> đều chạy sprite thật (cả quân địch đỏ) trên map Frost 1920px cùng <code>gold_mine_2x</code> &amp; <code>pixelfx</code>!</div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;">
     <button id="resetBtn">Chơi lại</button>
-    <a class="hi" href="sword/preview.html">Xem riêng 6 Animation Sword →</a>
-    <a href="sword/all_actions_contact.png">Contact Sheet 6 Actions</a>
-    <a href="map_frost_wide/plate_frost_1920.png">Xem Map 1920px</a>
+    <a class="hi" href="units_gallery.html">Trưng bày đủ 6 Unit →</a>
+    <a href="map_frost_wide/plate_frost_1920.png">Map 1920px</a>
     <a href="../index.html">← Tất cả phiên bản</a>
   </div>
 </div>

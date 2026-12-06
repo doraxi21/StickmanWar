@@ -1,0 +1,461 @@
+{
+  "schema": "video2dsprite.finish.v1",
+  "tool": {
+    "name": "finish_frames",
+    "version": "0.6.0"
+  },
+  "mode": "hibit",
+  "clip": "mine",
+  "character": "miner_v3",
+  "role": "hero",
+  "source": {
+    "frames": "../../../../../drafts/test_prototypes/out/v3_units_raw/miner/mine",
+    "count": 10,
+    "size": [
+      512,
+      512
+    ],
+    "pattern": "*.png",
+    "registration": null
+  },
+  "rest": {
+    "frame": 0,
+    "topPx": 182,
+    "feetPx": 419,
+    "heightPx": 237,
+    "areaPx": 13935,
+    "stanceX": 247.0,
+    "centroid": [
+      267.159562253319,
+      286.75504126300683
+    ],
+    "minRun": 6
+  },
+  "anchorMode": "feet",
+  "anchorSource": [
+    247.0,
+    419.0
+  ],
+  "scale": 0.30303030303030304,
+  "scaleSource": "scale-ref",
+  "targetHeight": 73.81818181818183,
+  "scaleRef": {
+    "path": "../walk/finish.json",
+    "sha256": "a00d2db44a2a9feee4391d699d84c1d3c5846dad62e11cd2995617b3feeb1441",
+    "bytes": 13853,
+    "clip": "walk",
+    "character": "miner_v3",
+    "scale": 0.30303030303030304,
+    "restAreaPx": 12604.0,
+    "areaRatio": 1.105601,
+    "correction": 0.951044,
+    "applied": 1.0,
+    "clamped": false,
+    "areaNorm": false
+  },
+  "size": [
+    128,
+    128
+  ],
+  "anchor": [
+    58,
+    116
+  ],
+  "canvas": {
+    "size": [
+      128,
+      128
+    ],
+    "anchor": [
+      58,
+      116
+    ],
+    "requestedAnchor": [
+      58,
+      116
+    ]
+  },
+  "engine": {
+    "sourceSize": [
+      128,
+      128
+    ],
+    "sourceAnchor": [
+      58,
+      116
+    ],
+    "sampling": "nearest",
+    "pixelArt": true,
+    "note": "engine_export.py package --clean-dir <out>/frames --source-size W,H --source-anchor X,Y (no --registration; add --pixel-art --sampling nearest for pixel and hibit)"
+  },
+  "resampler": "box",
+  "restOutput": {
+    "heightPx": 73.8182,
+    "areaPx": 1279.614,
+    "bodyHeightPx": 71.8182,
+    "outlinePx": 1,
+    "measuredHeightPx": 74,
+    "measuredAreaPx": 1651
+  },
+  "displaySizes": [
+    {
+      "label": "1x",
+      "dir": "frames",
+      "scale": 0.30303030303030304,
+      "size": [
+        128,
+        128
+      ],
+      "anchor": [
+        58,
+        116
+      ],
+      "targetHeight": 73.81818181818183,
+      "flicker": {
+        "pairs": 10,
+        "alphaFlipsPerPair": 925.6,
+        "indexFlipsPerPair": 202.6,
+        "noiseFlipsPerPair": 2.4,
+        "edgeFlipsPerPair": 1.3
+      },
+      "alphaBinary": true
+    }
+  ],
+  "palette": {
+    "path": "../walk/palette.json",
+    "sha256": "0bb772347ec2584fde95c9b02c0800fe0358242e463b62b855462e72863dc841",
+    "bytes": 798,
+    "colors": 14,
+    "built": false,
+    "reserved": 0,
+    "transparentIndex": 255,
+    "outlineIndex": 13,
+    "outlineColor": "#0b0f17",
+    "derivedFrom": null
+  },
+  "pixel": null,
+  "hibit": {
+    "schema": "forge.hibit.v1",
+    "alphaThreshold": 0.5,
+    "dither": false,
+    "loopPolicy": "cycle",
+    "margin": 0.0004,
+    "supersample": 8,
+    "coverage": 0.45,
+    "holdShare": 0.8,
+    "coverageHold": 0.12,
+    "keepContrast": 90.0,
+    "rgbWeights": [
+      0.547723,
+      0.768115,
+      0.331662
+    ],
+    "despeckle": true,
+    "outline": "#0b0f17",
+    "outlineColor": "#0b0f17",
+    "outlinePx": 3462,
+    "bodyColors": 13,
+    "coloursPerFrameMax": 14,
+    "noiseFlipReduction": -3.8,
+    "plainMajority": {
+      "pairs": 10,
+      "alphaFlipsPerPair": 931.4,
+      "indexFlipsPerPair": 201.6,
+      "noiseFlipsPerPair": 0.5,
+      "edgeFlipsPerPair": 0.0
+    },
+    "heldIndexPx": 0,
+    "lonePixelsFixed": 9
+  },
+  "colourLock": null,
+  "indexedSheet": null,
+  "loopPolicy": "cycle",
+  "frames": [
+    {
+      "file": "frames/mine_00.png",
+      "sha256": "2926e2e8e74b4bc9fc2a3cc4ab550e266435896c37689bff0ec1fe4705f45629",
+      "sourceFile": "mine_00.png",
+      "sourceSha256": "c2ec11821fa2fe9bd5893a5668524907b013f07f48ad71cbdd7305e735dc6ef0",
+      "opaquePx": 1651
+    },
+    {
+      "file": "frames/mine_01.png",
+      "sha256": "01e6624cf0994e72f148a5a8c6418a13cad0506ee66942a619bca46714935671",
+      "sourceFile": "mine_01.png",
+      "sourceSha256": "7fdbef3c2cb46dc305f8028ef8a34c0279b1bf520b61dd306e7f2bf80b79535c",
+      "opaquePx": 1718
+    },
+    {
+      "file": "frames/mine_02.png",
+      "sha256": "52674f856e07661e54c3df898e59408147fb34004635fe876bf9b23d2b506521",
+      "sourceFile": "mine_02.png",
+      "sourceSha256": "dd7b3667a68c708135f0f1a84ab7fa2a214362282f8ade0ecddc8532d1e1ffab",
+      "opaquePx": 1663
+    },
+    {
+      "file": "frames/mine_03.png",
+      "sha256": "a476dd7690e444ebf4d2afd721d2e66c4a7a4c6eee11bf8606aa3d670c518eac",
+      "sourceFile": "mine_03.png",
+      "sourceSha256": "aa7d674ba97538deb1495ad8086a233bf08b006c0dd4656aee268d0c1d1e916d",
+      "opaquePx": 1657
+    },
+    {
+      "file": "frames/mine_04.png",
+      "sha256": "759a7abc9eef993d29b7d70b127c2d08f050323448f18cdbe931e6e58eb4e6c8",
+      "sourceFile": "mine_04.png",
+      "sourceSha256": "1c63fa273b617bf61c24cba672e68675ddc4b381d5d321941868a5fe4761175b",
+      "opaquePx": 1696
+    },
+    {
+      "file": "frames/mine_05.png",
+      "sha256": "ed71b2501fdd33ada01298e2ca6b434a9d299c93b914854ba56542124cba4d53",
+      "sourceFile": "mine_05.png",
+      "sourceSha256": "e30ed67b61a82340921254e472bc9e59d8aa1be7118859cc30f32594683e3d54",
+      "opaquePx": 1651
+    },
+    {
+      "file": "frames/mine_06.png",
+      "sha256": "fc384487b496dd065568f2dbd5fc544527c7d876f2baf78f8937b580e93d56d9",
+      "sourceFile": "mine_06.png",
+      "sourceSha256": "28b83fbde2106483b81546b2e6d4c32a5120eec73fe347045dd5a18215dc86d1",
+      "opaquePx": 1635
+    },
+    {
+      "file": "frames/mine_07.png",
+      "sha256": "e8b602821a07e6419165f00349d33f50aabef32d2cb812b0eed092b42d7e598e",
+      "sourceFile": "mine_07.png",
+      "sourceSha256": "2c0f7f7bdbcdcf9877f82a1adc0f814a970610377e71643c085b934c3d38835f",
+      "opaquePx": 1663
+    },
+    {
+      "file": "frames/mine_08.png",
+      "sha256": "39b03388948ba52baf294b423f479100c66a1ea4bec9884d74e06af2e75a078d",
+      "sourceFile": "mine_08.png",
+      "sourceSha256": "c4b273dd4e65c467c4dbb014aba4c97bbbc95aa54770bcb97aa99e014a988350",
+      "opaquePx": 1677
+    },
+    {
+      "file": "frames/mine_09.png",
+      "sha256": "1d45f0821ad8fc67c2cdb09d64eaa622dd573c4f73b39de91ac496ab624402ad",
+      "sourceFile": "mine_09.png",
+      "sourceSha256": "c2ec11821fa2fe9bd5893a5668524907b013f07f48ad71cbdd7305e735dc6ef0",
+      "opaquePx": 1664
+    }
+  ],
+  "flicker": {
+    "pairs": 10,
+    "alphaFlipsPerPair": 925.6,
+    "indexFlipsPerPair": 202.6,
+    "noiseFlipsPerPair": 2.4,
+    "edgeFlipsPerPair": 1.3
+  },
+  "specksRemoved": 58,
+  "alphaBinary": true,
+  "review": {
+    "path": "review-contact.png",
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ]
+  },
+  "qa": {
+    "status": "warn",
+    "method": "finish_frames hibit v1 (the hi-bit studio recipe, forge_hibit): the hd registration; one palette per character (given, or k-means++ on luminance-weighted RGB of up to 200000 opaque source pixels, 16 colours by default); every sub-pixel of an 8x8 supersampled box downscale takes its nearest palette colour and every output pixel the colour covering most of its cell (a majority vote, never a blend; under 45% coverage transparent; the previous frame's colour kept while it holds 80% of the winner, an opaque cell kept down to 33%); forge_palette.quantize_sequence and cleanup_alpha; forge_hibit.clean_isolated (a lone pixel takes its 4-neighbours' majority unless 90 apart in luminance-weighted RGB, so eyes and glints stay; 1 px islands dropped), 2 passes; a 1 px outline outside the 4-connected silhouette in a colour taken from the image (auto: the dominant saturated hue, OKLab L 0.22), a given #RRGGBB, the palette's dark shade (selective) or its darkest colour (dark); the target height includes the outline; no lift, no dither, binary alpha; flicker counted against the smooth box frames, held vs the same majority without hysteresis",
+    "notProven": [
+      "identity, pose and readability at the finished size (look at review-contact.png and the frames)",
+      "that the target height suits the game camera and the rest of the cast (run lineup)",
+      "loop seams and timing (gait_loop, retime); finished frames keep the source names",
+      "hysteresis follows file order: the seam pair of a loop window chosen later is not held",
+      "the palette's fit to the character's other clips (finish them with --palette and this clip's palette.json)",
+      "that the outline colour reads against the game's backgrounds (auto takes it from the sprite)"
+    ],
+    "checks": [
+      {
+        "id": "no-upscale",
+        "status": "pass",
+        "value": 0.30303,
+        "threshold": 1.0
+      },
+      {
+        "id": "rest-height",
+        "status": "pass",
+        "value": 0.182,
+        "threshold": 1.5,
+        "note": "|measured - nominal| rest-pose body height at 1x (outline included), output px"
+      },
+      {
+        "id": "empty-frames",
+        "status": "pass",
+        "value": [],
+        "threshold": 0
+      },
+      {
+        "id": "flicker",
+        "status": "skipped",
+        "value": {
+          "pairs": 10,
+          "alphaFlipsPerPair": 925.6,
+          "indexFlipsPerPair": 202.6,
+          "noiseFlipsPerPair": 2.4,
+          "edgeFlipsPerPair": 1.3
+        },
+        "threshold": null
+      },
+      {
+        "id": "pixel-reduction",
+        "status": "warn",
+        "value": 3.3,
+        "threshold": 4.0,
+        "note": "source px per output px; pixel art comes from about 8-12x"
+      },
+      {
+        "id": "alpha-binary",
+        "status": "pass",
+        "value": true,
+        "threshold": true
+      },
+      {
+        "id": "palette-fit",
+        "status": "pass",
+        "value": {
+          "colorsUsed": 14,
+          "paletteColors": 14,
+          "offPaletteColors": 0,
+          "coloursPerFrameMax": 14
+        },
+        "threshold": 0
+      },
+      {
+        "id": "hysteresis",
+        "status": "warn",
+        "value": {
+          "noiseFlipsPerPair": 2.4,
+          "perFrameNearest": 0.5,
+          "reduction": -3.8
+        },
+        "threshold": "<= per-frame nearest"
+      }
+    ],
+    "inputs": [
+      {
+        "path": "../../../../../drafts/test_prototypes/out/v3_units_raw/miner/mine/mine_00.png",
+        "sha256": "c2ec11821fa2fe9bd5893a5668524907b013f07f48ad71cbdd7305e735dc6ef0"
+      },
+      {
+        "path": "../../../../../drafts/test_prototypes/out/v3_units_raw/miner/mine/mine_01.png",
+        "sha256": "7fdbef3c2cb46dc305f8028ef8a34c0279b1bf520b61dd306e7f2bf80b79535c"
+      },
+      {
+        "path": "../../../../../drafts/test_prototypes/out/v3_units_raw/miner/mine/mine_02.png",
+        "sha256": "dd7b3667a68c708135f0f1a84ab7fa2a214362282f8ade0ecddc8532d1e1ffab"
+      },
+      {
+        "path": "../../../../../drafts/test_prototypes/out/v3_units_raw/miner/mine/mine_03.png",
+        "sha256": "aa7d674ba97538deb1495ad8086a233bf08b006c0dd4656aee268d0c1d1e916d"
+      },
+      {
+        "path": "../../../../../drafts/test_prototypes/out/v3_units_raw/miner/mine/mine_04.png",
+        "sha256": "1c63fa273b617bf61c24cba672e68675ddc4b381d5d321941868a5fe4761175b"
+      },
+      {
+        "path": "../../../../../drafts/test_prototypes/out/v3_units_raw/miner/mine/mine_05.png",
+        "sha256": "e30ed67b61a82340921254e472bc9e59d8aa1be7118859cc30f32594683e3d54"
+      },
+      {
+        "path": "../../../../../drafts/test_prototypes/out/v3_units_raw/miner/mine/mine_06.png",
+        "sha256": "28b83fbde2106483b81546b2e6d4c32a5120eec73fe347045dd5a18215dc86d1"
+      },
+      {
+        "path": "../../../../../drafts/test_prototypes/out/v3_units_raw/miner/mine/mine_07.png",
+        "sha256": "2c0f7f7bdbcdcf9877f82a1adc0f814a970610377e71643c085b934c3d38835f"
+      },
+      {
+        "path": "../../../../../drafts/test_prototypes/out/v3_units_raw/miner/mine/mine_08.png",
+        "sha256": "c4b273dd4e65c467c4dbb014aba4c97bbbc95aa54770bcb97aa99e014a988350"
+      },
+      {
+        "path": "../../../../../drafts/test_prototypes/out/v3_units_raw/miner/mine/mine_09.png",
+        "sha256": "c2ec11821fa2fe9bd5893a5668524907b013f07f48ad71cbdd7305e735dc6ef0"
+      },
+      {
+        "path": "../walk/finish.json",
+        "sha256": "a00d2db44a2a9feee4391d699d84c1d3c5846dad62e11cd2995617b3feeb1441",
+        "bytes": 13853
+      },
+      {
+        "path": "../walk/palette.json",
+        "sha256": "0bb772347ec2584fde95c9b02c0800fe0358242e463b62b855462e72863dc841",
+        "bytes": 798
+      }
+    ],
+    "outputs": [
+      {
+        "path": "frames/mine_00.png",
+        "sha256": "2926e2e8e74b4bc9fc2a3cc4ab550e266435896c37689bff0ec1fe4705f45629",
+        "bytes": 1425
+      },
+      {
+        "path": "frames/mine_01.png",
+        "sha256": "01e6624cf0994e72f148a5a8c6418a13cad0506ee66942a619bca46714935671",
+        "bytes": 1432
+      },
+      {
+        "path": "frames/mine_02.png",
+        "sha256": "52674f856e07661e54c3df898e59408147fb34004635fe876bf9b23d2b506521",
+        "bytes": 1435
+      },
+      {
+        "path": "frames/mine_03.png",
+        "sha256": "a476dd7690e444ebf4d2afd721d2e66c4a7a4c6eee11bf8606aa3d670c518eac",
+        "bytes": 1449
+      },
+      {
+        "path": "frames/mine_04.png",
+        "sha256": "759a7abc9eef993d29b7d70b127c2d08f050323448f18cdbe931e6e58eb4e6c8",
+        "bytes": 1452
+      },
+      {
+        "path": "frames/mine_05.png",
+        "sha256": "ed71b2501fdd33ada01298e2ca6b434a9d299c93b914854ba56542124cba4d53",
+        "bytes": 1543
+      },
+      {
+        "path": "frames/mine_06.png",
+        "sha256": "fc384487b496dd065568f2dbd5fc544527c7d876f2baf78f8937b580e93d56d9",
+        "bytes": 1428
+      },
+      {
+        "path": "frames/mine_07.png",
+        "sha256": "e8b602821a07e6419165f00349d33f50aabef32d2cb812b0eed092b42d7e598e",
+        "bytes": 1435
+      },
+      {
+        "path": "frames/mine_08.png",
+        "sha256": "39b03388948ba52baf294b423f479100c66a1ea4bec9884d74e06af2e75a078d",
+        "bytes": 1447
+      },
+      {
+        "path": "frames/mine_09.png",
+        "sha256": "1d45f0821ad8fc67c2cdb09d64eaa622dd573c4f73b39de91ac496ab624402ad",
+        "bytes": 1438
+      },
+      {
+        "path": "review-contact.png",
+        "sha256": "a71072bfca148bb1c3603148ab1b396eecb5bfc345091696ee6136b3e762b15d",
+        "bytes": 28307
+      }
+    ],
+    "tool": {
+      "name": "finish_frames",
+      "version": "0.6.0"
+    }
+  }
+}

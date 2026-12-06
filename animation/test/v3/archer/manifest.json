@@ -1,0 +1,78 @@
+{
+  "unit": "archer",
+  "version": "v3_hibit",
+  "canvas": [
+    128,
+    128
+  ],
+  "palette": "run/palette.json",
+  "items": {
+    "arrow": "items/arrow.png"
+  },
+  "actions": [
+    {
+      "action": "idle",
+      "frames": 8,
+      "fps": 10,
+      "loop": true,
+      "frameSize": [
+        128,
+        128
+      ],
+      "anchor": [
+        58,
+        116
+      ],
+      "sheet": "idle/idle_sheet_1x.png",
+      "gif": "idle/idle_2x.gif"
+    },
+    {
+      "action": "run",
+      "frames": 10,
+      "fps": 15,
+      "loop": true,
+      "frameSize": [
+        128,
+        128
+      ],
+      "anchor": [
+        58,
+        116
+      ],
+      "sheet": "run/run_sheet_1x.png",
+      "gif": "run/run_2x.gif"
+    },
+    {
+      "action": "attack",
+      "frames": 10,
+      "fps": 16,
+      "loop": false,
+      "frameSize": [
+        128,
+        128
+      ],
+      "anchor": [
+        58,
+        116
+      ],
+      "sheet": "attack/attack_sheet_1x.png",
+      "gif": "attack/attack_2x.gif"
+    },
+    {
+      "action": "die",
+      "frames": 8,
+      "fps": 12,
+      "loop": false,
+      "frameSize": [
+        128,
+        128
+      ],
+      "anchor": [
+        76,
+        116
+      ],
+      "sheet": "die/die_sheet_1x.png",
+      "gif": "die/die_2x.gif"
+    }
+  ]
+}

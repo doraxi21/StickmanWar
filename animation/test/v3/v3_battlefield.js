@@ -1,9 +1,7 @@
-// v3 Interactive Hi-Bit Frost Battlefield Engine (1920x360 = 3 full 640x360 screens wide)
-// Features:
-//  - Standard Frost Night multi-layer parallax map (sky/moon 0.08x, mountains 0.30x, pines 0.55x, ground 1.0x)
-//  - Approved assets/ổn/gold_mine_2x (base + glint shimmer) & stone_stickman_statue_2x
-//  - Full 6-action v3 Hi-Bit Swordwrath state machine (idle, run, attack, block, leap_attack, die)
-//  - Real patch-gg/pixelfx Fireball (straight) + Explosion (burst)
+// v3 Full-Roster Interactive Hi-Bit Frost Battlefield (1920x360 = 3 full 640x360 screens)
+// ALL 6 UNITS use real v3 Hi-Bit multi-action sprite sheets (Player + Crimson-tinted Enemy):
+//   miner (4f sets), sword (6), archer (4 + arrow), sparta (10 + spear), mage (6), giant (5, 192x192)
+// Plus approved gold_mine_2x (base+glint), stone_stickman_statue_2x, and patch-gg/pixelfx Fireball + Explosion.
 
 window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanvas, onHudUpdate }) {
   const ctx = canvas.getContext('2d');
@@ -28,13 +26,50 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
     { side: 1, x: 1464, y: 318 },
   ];
 
-  function loadImg(src) {
+  function loadImg(src, onLoad) {
     const im = new Image();
+    if (onLoad) im.onload = () => onLoad(im);
     im.src = src;
     return im;
   }
 
-  // Panoramic Frost layers
+  // Generate crisp pixel-exact crimson enemy variant on an offscreen canvas (matching docs/TECH.md tint rule)
+  function makeEnemyTint(srcImg) {
+    try {
+      const c = document.createElement('canvas');
+      c.width = srcImg.naturalWidth;
+      c.height = srcImg.naturalHeight;
+      const g = c.getContext('2d');
+      g.drawImage(srcImg, 0, 0);
+      const id = g.getImageData(0, 0, c.width, c.height);
+      const d = id.data;
+      for (let i = 0; i < d.length; i += 4) {
+        if (d[i + 3] < 128) continue;
+        const r = d[i], gr = d[i + 1], b = d[i + 2];
+        // Shift near-black ink body into rich Stick War maroon-crimson (#6a1218) while keeping highlights crisp!
+        if (r < 48 && gr < 54 && b < 68) {
+          d[i] = Math.min(255, r + 88);
+          d[i + 1] = Math.max(0, Math.round(gr * 0.45));
+          d[i + 2] = Math.max(0, Math.round(b * 0.45));
+        } else if (gr > r + 15 && gr > b + 5) {
+          // Turn emerald archer hood -> dark crimson-amber for enemy team readability
+          d[i] = Math.min(255, Math.round(gr * 1.15));
+          d[i + 1] = Math.round(r * 0.75 + 24);
+          d[i + 2] = Math.round(b * 0.6);
+        } else {
+          // Subtle warm crimson tint on steel/robes
+          d[i] = Math.min(255, Math.round(r * 1.08 + 14));
+          d[i + 1] = Math.round(gr * 0.86);
+          d[i + 2] = Math.round(b * 0.82);
+        }
+      }
+      g.putImageData(id, 0, 0);
+      return c;
+    } catch {
+      return srcImg; // Graceful fallback if browser blocks pixel read on file://
+    }
+  }
+
   const mapLayers = {
     sky: loadImg('./map_frost_wide/layer_sky_moon.png'),
     mtns: loadImg('./map_frost_wide/layer_mountains_1280.png'),
@@ -42,39 +77,107 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
     ground: loadImg('./map_frost_wide/layer_ground_1920.png'),
   };
 
-  // Approved props from assets/ổn/
   const props = {
     mineBase: loadImg('../../../assets/%E1%BB%95n/gold_mine_2x/gold_mine_2x_base.png'),
     mineGlint: loadImg('../../../assets/%E1%BB%95n/gold_mine_2x/gold_mine_2x_glint.png'),
     statue: loadImg('../../../assets/%E1%BB%95n/stone_stickman_statue_2x/stone_stickman_statue_2x_base.png'),
+    arrow: loadImg('./archer/items/arrow.png'),
+    spear: loadImg('./sparta/items/spear.png'),
   };
 
-  // All 6 unified 128x128 v3 Hi-Bit Swordwrath sheets (anchor [58, 116])
-  const SWORD_META = {
-    idle:        { frames: 8,  fps: 10, loop: true },
-    run:         { frames: 10, fps: 15, loop: true },
-    attack:      { frames: 10, fps: 18, loop: false },
-    block:       { frames: 6,  fps: 12, loop: false },
-    leap_attack: { frames: 12, fps: 16, loop: false },
-    die:         { frames: 8,  fps: 12, loop: false },
+  const UNIT_CLIPS = {
+    miner: {
+      cell: 128, anchor: [58, 116], dieAnchor: [76, 116], scale: 0.66,
+      actions: {
+        idle: { frames: 6,  fps: 10, loop: true },
+        walk: { frames: 10, fps: 14, loop: true },
+        mine: { frames: 10, fps: 14, loop: true },
+        die:  { frames: 8,  fps: 12, loop: false },
+      },
+    },
+    sword: {
+      cell: 128, anchor: [58, 116], dieAnchor: [58, 116], scale: 0.68,
+      actions: {
+        idle:        { frames: 8,  fps: 10, loop: true },
+        run:         { frames: 10, fps: 15, loop: true },
+        attack:      { frames: 10, fps: 18, loop: false },
+        block:       { frames: 6,  fps: 12, loop: false },
+        leap_attack: { frames: 12, fps: 16, loop: false },
+        die:         { frames: 8,  fps: 12, loop: false },
+      },
+    },
+    archer: {
+      cell: 128, anchor: [58, 116], dieAnchor: [76, 116], scale: 0.68,
+      actions: {
+        idle:   { frames: 8,  fps: 10, loop: true },
+        run:    { frames: 10, fps: 15, loop: true },
+        attack: { frames: 10, fps: 16, loop: false },
+        die:    { frames: 8,  fps: 12, loop: false },
+      },
+    },
+    sparta: {
+      cell: 128, anchor: [58, 116], dieAnchor: [76, 116], scale: 0.70,
+      actions: {
+        idle:       { frames: 6, fps: 10, loop: true },
+        run:        { frames: 8, fps: 14, loop: true },
+        block:      { frames: 8, fps: 12, loop: false },
+        jab:        { frames: 6, fps: 16, loop: false },
+        throw:      { frames: 8, fps: 16, loop: false },
+        draw_sword: { frames: 8, fps: 14, loop: false },
+        slash_down: { frames: 8, fps: 18, loop: false },
+        slash_jab:  { frames: 6, fps: 16, loop: false },
+        draw_spear: { frames: 8, fps: 14, loop: false },
+        die:        { frames: 8, fps: 12, loop: false },
+      },
+    },
+    mage: {
+      cell: 128, anchor: [58, 116], dieAnchor: [76, 116], scale: 0.70,
+      actions: {
+        idle:        { frames: 6,  fps: 10, loop: true },
+        walk:        { frames: 8,  fps: 12, loop: true },
+        fly:         { frames: 8,  fps: 14, loop: true },
+        cast_single: { frames: 8,  fps: 16, loop: false },
+        cast_aoe:    { frames: 10, fps: 16, loop: false },
+        die:         { frames: 8,  fps: 12, loop: false },
+      },
+    },
+    giant: {
+      cell: 192, anchor: [92, 178], dieAnchor: [110, 178], scale: 0.76,
+      actions: {
+        idle:  { frames: 6,  fps: 8,  loop: true },
+        walk:  { frames: 10, fps: 10, loop: true },
+        smash: { frames: 10, fps: 14, loop: false },
+        stomp: { frames: 10, fps: 14, loop: false },
+        die:   { frames: 10, fps: 11, loop: false },
+      },
+    },
   };
-  const swordSheets = {};
-  for (const act of Object.keys(SWORD_META)) {
-    swordSheets[act] = loadImg(`./sword/${act}/${act}_sheet_1x.png`);
+
+  // Load all sheets + prebuild enemy tinted canvases
+  const sheets = {};
+  const enemySheets = {};
+  for (const [unit, cfg] of Object.entries(UNIT_CLIPS)) {
+    sheets[unit] = {};
+    enemySheets[unit] = {};
+    for (const act of Object.keys(cfg.actions)) {
+      sheets[unit][act] = loadImg(`./${unit}/${act}/${act}_sheet_1x.png`, im => {
+        enemySheets[unit][act] = makeEnemyTint(im);
+      });
+    }
   }
 
-  // Real patch-gg/pixelfx Fireball & Explosion
   const vfx = {
-    fireball: loadImg('../v2_hibit/pixelfx_fireball/sheet.png'),   // 29f, 4 cols, 136x56, pivot [112,28]
-    explosion: loadImg('../v2_hibit/pixelfx_explosion/sheet.png'), // 131f, 11 cols, 300x240, pivot [150,196]
+    fireball: loadImg('../v2_hibit/pixelfx_fireball/sheet.png'),
+    explosion: loadImg('../v2_hibit/pixelfx_explosion/sheet.png'),
   };
 
   const SPECS = {
-    miner:  { cost: 150,  hp: 75,  speed: 44, range: 16,  dmg: 0 },
-    sword:  { cost: 125,  hp: 150, speed: 74, range: 28,  dmg: 22 },
-    archer: { cost: 300,  hp: 85,  speed: 52, range: 185, dmg: 15 },
-    sparta: { cost: 500,  hp: 260, speed: 50, range: 30,  dmg: 24 },
-    mage:   { cost: 1200, hp: 95,  speed: 44, range: 230, dmg: 44 },
+    miner:  { cost: 150,  hp: 75,   speed: 44, range: 16,  dmg: 0,  moveAct: 'walk' },
+    sword:  { cost: 125,  hp: 150,  speed: 74, range: 28,  dmg: 22, moveAct: 'run' },
+    archer: { cost: 300,  hp: 85,   speed: 54, range: 190, dmg: 16, moveAct: 'run' },
+    sparta: { cost: 500,  hp: 290,  speed: 52, range: 34,  dmg: 26, moveAct: 'run' },
+    mage:   { cost: 1200, hp: 100,  speed: 46, range: 235, dmg: 44, moveAct: 'fly' },
+    giant:  { cost: 1500, hp: 920,  speed: 32, range: 48,  dmg: 68, moveAct: 'walk' },
   };
 
   let state = null;
@@ -90,8 +193,8 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
     state = {
       time: 0,
       paused: false,
-      gold: 640,
-      enemyGold: 640,
+      gold: 1850,
+      enemyGold: 1600,
       hp: [1600, 1600],
       order: 'attack',
       enemyOrder: 'attack',
@@ -100,32 +203,34 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       corpses: [],
       fireballs: [],
       explosions: [],
-      arrows: [],
+      projectiles: [], // arrows & thrown Spartan spears
       popups: [],
       sparks: [],
-      aiTimer: 2.5,
+      aiTimer: 2.8,
     };
 
-    // Player starting squad near Left Base
-    spawn('miner', 0, 214, 256);
-    spawn('miner', 0, 280, 312);
-    spawn('miner', 0, 368, 252);
-    spawn('sword', 0, 520, 268);
-    spawn('sword', 0, 560, 304);
-    spawn('sword', 0, 595, 286);
-    spawn('archer', 0, 470, 284);
+    // Showcase ALL 6 Hi-Bit units right away!
+    spawn('miner',  0, 214, 256);
+    spawn('miner',  0, 280, 312);
+    spawn('sword',  0, 560, 268);
+    spawn('sword',  0, 600, 304);
+    spawn('archer', 0, 465, 286);
+    spawn('sparta', 0, 650, 286);
+    spawn('mage',   0, 410, 302);
+    spawn('giant',  0, 510, 294);
 
-    // Enemy starting squad across midfield / right base
-    spawn('miner', 1, 1706, 256);
-    spawn('miner', 1, 1640, 312);
-    spawn('sword', 1, 1180, 270);
-    spawn('sword', 1, 1220, 304);
-    spawn('sword', 1, 1270, 286);
-    spawn('archer', 1, 1340, 280);
-    spawn('sparta', 1, 1140, 290);
+    // Enemy crimson Hi-Bit army across midfield
+    spawn('miner',  1, 1706, 256);
+    spawn('miner',  1, 1640, 312);
+    spawn('sword',  1, 1140, 270);
+    spawn('sword',  1, 1185, 306);
+    spawn('archer', 1, 1280, 284);
+    spawn('sparta', 1, 1095, 288);
+    spawn('mage',   1, 1345, 298);
+    spawn('giant',  1, 1225, 296);
 
-    camX = 120;
-    targetCamX = 120;
+    camX = 240;
+    targetCamX = 240;
     notifyHud();
   }
 
@@ -142,7 +247,7 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       }
     }
     const id = state.nextId++;
-    const x = cx !== undefined ? cx : (side === 0 ? STATUE_L + 42 : STATUE_R - 42);
+    const x = cx !== undefined ? cx : (side === 0 ? STATUE_L + 44 : STATUE_R - 44);
     const y = cy !== undefined ? cy : (GROUND_TOP + 22 + ((id * 39) % (GROUND_BOT - GROUND_TOP - 32)));
     const mineIdx = type === 'miner'
       ? MINES.findIndex((m, idx) => m.side === side && !state.units.some(u => u.mine === idx))
@@ -154,12 +259,13 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       action: 'idle',
       frame: 0,
       animAcc: 0,
-      cd: 0.3 + Math.random() * 0.4,
-      leapCd: 2.0 + Math.random() * 2.5,
+      cd: 0.35 + Math.random() * 0.4,
+      specialCd: 2.2 + Math.random() * 2.5,
       blockCd: 0,
       actionLock: 0,
       hitDealt: false,
       leapTargetX: x,
+      spearThrown: false,
       mine: mineIdx,
     });
     notifyHud();
@@ -167,6 +273,8 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
   }
 
   function setAction(u, act) {
+    const cfg = UNIT_CLIPS[u.type];
+    if (!cfg.actions[act]) act = 'idle';
     if (u.action === act) return;
     u.action = act;
     u.frame = 0;
@@ -186,20 +294,23 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
   }
 
   function addPopup(x, y, text, color = '#ff4a3d') {
-    state.popups.push({ x, y: y - 48, text, color, life: 0.72 });
+    state.popups.push({ x, y: y - 50, text, color, life: 0.72 });
   }
 
   function damageUnit(target, dmg, attackerX) {
-    // Player Swordwrath can raise vertical parry BLOCK when off block cooldown!
-    if (target.type === 'sword' && target.side === 0 && target.blockCd <= 0 && target.action !== 'leap_attack' && Math.random() < 0.42) {
-      target.blockCd = 2.6;
-      target.actionLock = 0.5;
-      setAction(target, 'block');
-      const reduced = Math.max(4, Math.round(dmg * 0.35));
-      target.hp -= reduced;
-      addPopup(target.x, target.y, `ĐỠ -${reduced}`, '#81e6f0');
-      state.sparks.push({ x: target.x + target.facing * 12, y: target.y - 30, life: 0.22 });
-      return;
+    // Sword & Sparta can raise real Hi-Bit BLOCK!
+    if ((target.type === 'sword' || target.type === 'sparta') && target.blockCd <= 0 && target.actionLock <= 0) {
+      const chance = target.type === 'sparta' ? 0.55 : 0.38;
+      if (Math.random() < chance) {
+        target.blockCd = 2.4;
+        target.actionLock = target.type === 'sparta' ? 8 / 12 : 6 / 12;
+        setAction(target, 'block');
+        const reduced = Math.max(3, Math.round(dmg * (target.type === 'sparta' ? 0.25 : 0.38)));
+        target.hp -= reduced;
+        addPopup(target.x, target.y, `ĐỠ -${reduced}`, '#81e6f0');
+        state.sparks.push({ x: target.x + target.facing * 14, y: target.y - 30, life: 0.22 });
+        return;
+      }
     }
     target.hp -= dmg;
     addPopup(target.x, target.y, `-${dmg}`);
@@ -208,17 +319,18 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
     }
   }
 
-  function castFireballAt(worldX, worldY) {
+  function castFireballAt(worldX, worldY, side = 0, startX) {
     const tx = Math.max(120, Math.min(WORLD_W - 100, worldX));
     const ty = Math.max(GROUND_TOP + 16, Math.min(GROUND_BOT - 8, worldY || 288));
-    const sx = Math.max(40, tx - 320);
-    state.fireballs.push({ side: 0, x: sx, y: ty - 26, tx, ty, vx: 300, frame: 0, acc: 0, dmg: 52 });
+    const dir = startX !== undefined ? (tx >= startX ? 1 : -1) : (side === 0 ? 1 : -1);
+    const sx = startX !== undefined ? startX : Math.max(40, tx - 320);
+    state.fireballs.push({ side, x: sx, y: ty - 28, tx, ty, vx: dir * 300, frame: 0, acc: 0, dmg: 52 });
   }
 
   function triggerSwordLeap() {
     for (const u of state.units) {
       if (u.side === 0 && u.type === 'sword' && u.actionLock <= 0) {
-        u.leapCd = 3.5;
+        u.specialCd = 3.5;
         u.actionLock = 12 / 16;
         u.leapTargetX = Math.min(WORLD_W - 140, u.x + u.facing * 72);
         setAction(u, 'leap_attack');
@@ -231,9 +343,7 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
     shake = Math.min(7, shake + 4.5);
     if (dmg > 0) {
       for (const u of state.units) {
-        if (u.side !== side && Math.hypot(u.x - x, (u.y - y) * 1.4) <= 64) {
-          damageUnit(u, dmg);
-        }
+        if (u.side !== side && Math.hypot(u.x - x, (u.y - y) * 1.4) <= 64) damageUnit(u, dmg);
       }
       if (side === 0 && Math.abs(STATUE_R - x) <= 75) state.hp[1] = Math.max(0, state.hp[1] - dmg);
       if (side === 1 && Math.abs(STATUE_L - x) <= 75) state.hp[0] = Math.max(0, state.hp[0] - dmg);
@@ -247,11 +357,11 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
 
     state.aiTimer -= dt;
     if (state.aiTimer <= 0) {
-      state.aiTimer = 3.2;
+      state.aiTimer = 3.5;
       const eCombat = state.units.filter(u => u.side === 1 && u.type !== 'miner').length;
-      if (eCombat < 8) {
+      if (eCombat < 9) {
         const r = Math.random();
-        spawn(r < 0.55 ? 'sword' : r < 0.8 ? 'archer' : 'sparta', 1);
+        spawn(r < 0.36 ? 'sword' : r < 0.62 ? 'archer' : r < 0.82 ? 'sparta' : r < 0.94 ? 'mage' : 'giant', 1);
       }
       state.enemyOrder = eCombat >= 3 ? 'attack' : 'defend';
     }
@@ -259,13 +369,13 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
     for (const u of state.units) {
       if (u.hp <= 0) continue;
       const spec = SPECS[u.type];
+      const cfg = UNIT_CLIPS[u.type];
       u.cd = Math.max(0, u.cd - dt);
-      u.leapCd = Math.max(0, u.leapCd - dt);
+      u.specialCd = Math.max(0, u.specialCd - dt);
       u.blockCd = Math.max(0, u.blockCd - dt);
       u.actionLock = Math.max(0, u.actionLock - dt);
 
-      // Advance sprite frame
-      const meta = SWORD_META[u.action] || SWORD_META.idle;
+      const meta = cfg.actions[u.action] || cfg.actions.idle;
       u.animAcc += dt;
       while (u.animAcc >= 1 / meta.fps) {
         u.animAcc -= 1 / meta.fps;
@@ -275,30 +385,58 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
 
       const ord = u.side === 0 ? state.order : state.enemyOrder;
 
-      // Locked combat animations (attack / leap_attack / block)
+      // Locked combat animations across ALL 6 classes!
       if (u.actionLock > 0) {
+        const foes = state.units
+          .filter(v => v.side !== u.side && v.hp > 0)
+          .sort((a, b) => Math.hypot(a.x - u.x, a.y - u.y) - Math.hypot(b.x - u.x, b.y - u.y));
+        const foe = foes[0];
+        const enemyBaseX = u.side === 0 ? STATUE_R : STATUE_L;
+
         if (u.action === 'leap_attack') {
-          if (u.frame >= 2 && u.frame <= 7) {
-            u.x += (u.leapTargetX - u.x) * Math.min(1, dt * 7.5);
-          }
+          if (u.frame >= 2 && u.frame <= 7) u.x += (u.leapTargetX - u.x) * Math.min(1, dt * 7.5);
           if (u.frame >= 7 && !u.hitDealt) {
             u.hitDealt = true;
             shake = Math.max(shake, 2.5);
-            for (const f of state.units) {
-              if (f.side !== u.side && f.hp > 0 && Math.hypot(f.x - u.x, f.y - u.y) <= 44) {
-                damageUnit(f, Math.round(spec.dmg * 1.45), u.x);
-              }
+            for (const f of foes) if (Math.hypot(f.x - u.x, f.y - u.y) <= 46) damageUnit(f, Math.round(spec.dmg * 1.45), u.x);
+          }
+        } else if (u.type === 'archer' && u.action === 'attack' && u.frame >= 6 && !u.hitDealt) {
+          u.hitDealt = true;
+          state.projectiles.push({ kind: 'arrow', x: u.x + u.facing * 18, y: u.y - 30, side: u.side, dir: u.facing, speed: 320, life: 0.78, dmg: spec.dmg });
+        } else if (u.type === 'sparta' && u.action === 'throw' && u.frame >= 4 && !u.hitDealt) {
+          u.hitDealt = true;
+          u.spearThrown = true;
+          state.projectiles.push({ kind: 'spear', x: u.x + u.facing * 20, y: u.y - 34, side: u.side, dir: u.facing, speed: 340, life: 0.65, dmg: 38 });
+        } else if (u.type === 'mage' && u.action === 'cast_single' && u.frame >= 4 && !u.hitDealt) {
+          u.hitDealt = true;
+          const tx = foe ? foe.x : enemyBaseX;
+          const ty = foe ? foe.y : u.y;
+          castFireballAt(tx, ty, u.side, u.x + u.facing * 22);
+        } else if (u.type === 'mage' && u.action === 'cast_aoe' && u.frame >= 6 && !u.hitDealt) {
+          u.hitDealt = true;
+          const tx = foe ? foe.x : enemyBaseX;
+          const ty = foe ? foe.y : u.y;
+          spawnExplosion(tx, ty, u.side, 64);
+        } else if (u.type === 'giant' && (u.action === 'smash' || u.action === 'stomp') && u.frame >= 5 && !u.hitDealt) {
+          u.hitDealt = true;
+          shake = Math.max(shake, 5.5);
+          const radius = u.action === 'smash' ? 74 : 62;
+          let hitAny = false;
+          for (const f of foes) {
+            if (Math.hypot(f.x - (u.x + u.facing * 24), f.y - u.y) <= radius) {
+              damageUnit(f, u.action === 'smash' ? spec.dmg : Math.round(spec.dmg * 0.75), u.x);
+              hitAny = true;
             }
           }
-        } else if (u.action === 'attack' && u.frame >= 4 && !u.hitDealt) {
+          if (!hitAny && Math.abs(enemyBaseX - u.x) <= spec.range + 36) {
+            state.hp[1 - u.side] = Math.max(0, state.hp[1 - u.side] - spec.dmg);
+            addPopup(enemyBaseX, 270, `-${spec.dmg}`);
+          }
+        } else if (['attack', 'jab', 'slash_down', 'slash_jab'].includes(u.action) && u.frame >= 3 && !u.hitDealt) {
           u.hitDealt = true;
-          const foe = state.units
-            .filter(v => v.side !== u.side && v.hp > 0)
-            .sort((a, b) => Math.hypot(a.x - u.x, a.y - u.y) - Math.hypot(b.x - u.x, b.y - u.y))[0];
-          const enemyBaseX = u.side === 0 ? STATUE_R : STATUE_L;
-          if (foe && Math.hypot(foe.x - u.x, foe.y - u.y) <= spec.range + 14) {
+          if (foe && Math.hypot(foe.x - u.x, foe.y - u.y) <= spec.range + 16) {
             damageUnit(foe, spec.dmg, u.x);
-          } else if (Math.abs(enemyBaseX - u.x) <= spec.range + 28) {
+          } else if (Math.abs(enemyBaseX - u.x) <= spec.range + 30) {
             state.hp[1 - u.side] = Math.max(0, state.hp[1 - u.side] - spec.dmg);
             addPopup(enemyBaseX, 270, `-${spec.dmg}`);
           }
@@ -306,37 +444,46 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
         continue;
       }
 
+      // Miner behavior
       if (u.type === 'miner') {
         const m = u.mine >= 0 ? MINES[u.mine] : MINES[u.side * 4];
-        const gx = ord === 'retreat' ? (u.side === 0 ? 78 : WORLD_W - 78) : m.x + (u.side === 0 ? -18 : 18);
-        const gy = ord === 'retreat' ? 278 : m.y;
+        const gx = ord === 'retreat' ? (u.side === 0 ? 78 : WORLD_W - 78) : m.x + (u.side === 0 ? -24 : 24);
+        const gy = ord === 'retreat' ? 278 : m.y + 4;
         const dx = gx - u.x, dy = gy - u.y, d = Math.hypot(dx, dy);
         if (d > 5) {
           u.facing = Math.sign(dx) || u.facing;
           u.x += (dx / d) * Math.min(d, spec.speed * dt);
           u.y += (dy / d) * Math.min(d, spec.speed * 0.7 * dt);
-          setAction(u, 'run');
+          setAction(u, 'walk');
+        } else if (ord !== 'retreat') {
+          u.facing = u.side === 0 ? 1 : -1;
+          setAction(u, 'mine');
+          if (u.side === 0) state.gold += 12 * dt;
+          else state.enemyGold += 12 * dt;
         } else {
           u.facing = u.side === 0 ? 1 : -1;
           setAction(u, 'idle');
-          if (ord !== 'retreat') {
-            if (u.side === 0) state.gold += 11 * dt;
-            else state.enemyGold += 11 * dt;
-          }
         }
         continue;
       }
 
+      // Global Retreat
       if (ord === 'retreat') {
         const sx = u.side === 0 ? 86 + (u.id % 5) * 10 : WORLD_W - 86 - (u.id % 5) * 10;
         const dx = sx - u.x;
         if (Math.abs(dx) > 5) {
           u.facing = Math.sign(dx);
           u.x += u.facing * Math.min(Math.abs(dx), spec.speed * 1.15 * dt);
-          setAction(u, 'run');
+          setAction(u, spec.moveAct);
         } else {
-          u.facing = u.side === 0 ? 1 : -1;
-          setAction(u, 'idle');
+          if (u.type === 'sparta' && u.spearThrown) {
+            u.spearThrown = false;
+            u.actionLock = 8 / 14;
+            setAction(u, 'draw_spear');
+          } else {
+            u.facing = u.side === 0 ? 1 : -1;
+            setAction(u, 'idle');
+          }
         }
         continue;
       }
@@ -349,55 +496,54 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       const defendX = u.side === 0 ? 520 + (u.id % 5) * 16 : WORLD_W - 520 - (u.id % 5) * 16;
       const foeDist = foe ? Math.hypot(foe.x - u.x, (foe.y - u.y) * 1.15) : Infinity;
 
-      // Dynamic Swordwrath leap_attack initiation when closing gap!
-      if (u.type === 'sword' && u.side === 0 && foe && foeDist > 54 && foeDist < 94 && u.leapCd <= 0 && ord === 'attack') {
+      // Sparta mid-range spear throw (then switches to gladius!)
+      if (u.type === 'sparta' && !u.spearThrown && foe && foeDist > 75 && foeDist < 155 && ord === 'attack' && u.specialCd <= 0) {
         u.facing = Math.sign(foe.x - u.x) || 1;
-        u.leapCd = 4.5;
+        u.specialCd = 6.0;
+        u.actionLock = 8 / 16;
+        setAction(u, 'throw');
+        continue;
+      }
+      // Swordwrath leap attack gap-closer
+      if (u.type === 'sword' && foe && foeDist > 56 && foeDist < 96 && u.specialCd <= 0 && ord === 'attack') {
+        u.facing = Math.sign(foe.x - u.x) || 1;
+        u.specialCd = 4.6;
         u.actionLock = 12 / 16;
         u.leapTargetX = foe.x - u.facing * 18;
         setAction(u, 'leap_attack');
         continue;
       }
 
-      if (foe && foeDist <= spec.range) {
-        u.facing = Math.sign(foe.x - u.x) || (u.side === 0 ? 1 : -1);
+      if ((foe && foeDist <= spec.range) || (ord === 'attack' && Math.abs(enemyBaseX - u.x) <= spec.range + 26)) {
+        u.facing = foe && foeDist <= spec.range ? (Math.sign(foe.x - u.x) || 1) : (u.side === 0 ? 1 : -1);
         if (u.cd <= 0) {
           if (u.type === 'sword') {
-            u.cd = 0.72;
-            u.actionLock = 10 / 18;
-            setAction(u, 'attack');
+            u.cd = 0.72; u.actionLock = 10 / 18; setAction(u, 'attack');
           } else if (u.type === 'archer') {
-            u.cd = 1.4;
-            setAction(u, 'attack');
-            state.arrows.push({ x: u.x + u.facing * 14, y: u.y - 28, side: u.side, dir: u.facing, life: 0.7, dmg: spec.dmg });
+            u.cd = 1.35; u.actionLock = 10 / 16; setAction(u, 'attack');
+          } else if (u.type === 'sparta') {
+            u.cd = 0.85;
+            const act = u.spearThrown ? (Math.random() < 0.5 ? 'slash_down' : 'slash_jab') : 'jab';
+            u.actionLock = cfg.actions[act].frames / cfg.actions[act].fps;
+            setAction(u, act);
           } else if (u.type === 'mage') {
             u.cd = 2.6;
-            setAction(u, 'attack');
-            state.fireballs.push({ side: u.side, x: u.x + u.facing * 16, y: u.y - 28, tx: foe.x, ty: foe.y, vx: u.facing * 270, frame: 0, acc: 0, dmg: spec.dmg });
-          } else {
-            u.cd = 0.95;
-            setAction(u, 'attack');
-            damageUnit(foe, spec.dmg, u.x);
+            const act = u.specialCd <= 0 ? 'cast_aoe' : 'cast_single';
+            if (act === 'cast_aoe') u.specialCd = 6.0;
+            u.actionLock = cfg.actions[act].frames / cfg.actions[act].fps;
+            setAction(u, act);
+          } else if (u.type === 'giant') {
+            u.cd = 1.65;
+            const act = Math.random() < 0.65 ? 'smash' : 'stomp';
+            u.actionLock = 10 / 14;
+            setAction(u, act);
           }
         } else {
           setAction(u, 'idle');
         }
-      } else if (ord === 'attack' && Math.abs(enemyBaseX - u.x) <= spec.range + 22) {
-        u.facing = u.side === 0 ? 1 : -1;
-        if (u.cd <= 0) {
-          if (u.type === 'sword') {
-            u.cd = 0.8;
-            u.actionLock = 10 / 18;
-            setAction(u, 'attack');
-          } else {
-            u.cd = 1.1;
-            state.hp[1 - u.side] = Math.max(0, state.hp[1 - u.side] - spec.dmg);
-            addPopup(enemyBaseX, 270, `-${spec.dmg}`);
-          }
-        } else setAction(u, 'idle');
       } else {
         const gx = ord === 'defend'
-          ? (foe && Math.abs(foe.x - defendX) < 165 ? foe.x : defendX)
+          ? (foe && Math.abs(foe.x - defendX) < 175 ? foe.x : defendX)
           : (foe ? foe.x : enemyBaseX);
         const gy = foe && ord === 'attack' ? foe.y : u.y;
         const dx = gx - u.x, dy = (gy - u.y) * 0.45, d = Math.hypot(dx, dy);
@@ -405,7 +551,7 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
           u.facing = Math.sign(dx) || u.facing;
           u.x += (dx / d) * Math.min(d, spec.speed * dt);
           u.y = Math.max(GROUND_TOP + 16, Math.min(GROUND_BOT - 8, u.y + (dy / d) * Math.min(d, spec.speed * 0.55 * dt)));
-          setAction(u, 'run');
+          setAction(u, spec.moveAct);
         } else {
           u.facing = u.side === 0 ? 1 : -1;
           setAction(u, 'idle');
@@ -413,49 +559,48 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       }
     }
 
-    // Move defeated units to corpses (Swordwrath plays full 8-frame Hi-Bit DIE animation!)
+    // All 6 classes play their real Hi-Bit DIE animation upon defeat!
     for (let i = state.units.length - 1; i >= 0; i--) {
       const u = state.units[i];
       if (u.hp <= 0) {
-        if (u.type === 'sword' && u.side === 0) {
-          state.corpses.push({ x: u.x, y: u.y, facing: u.facing, frame: 0, acc: 0, ttl: 2.0 });
-        }
+        state.corpses.push({ type: u.type, side: u.side, x: u.x, y: u.y, facing: u.facing, frame: 0, acc: 0, ttl: 2.2 });
         state.units.splice(i, 1);
       }
     }
     for (let i = state.corpses.length - 1; i >= 0; i--) {
       const c = state.corpses[i];
+      const dm = UNIT_CLIPS[c.type].actions.die;
       c.acc += dt;
-      while (c.acc >= 1 / 12) { c.acc -= 1 / 12; c.frame = Math.min(7, c.frame + 1); }
+      while (c.acc >= 1 / dm.fps) { c.acc -= 1 / dm.fps; c.frame = Math.min(dm.frames - 1, c.frame + 1); }
       c.ttl -= dt;
       if (c.ttl <= 0) state.corpses.splice(i, 1);
     }
 
-    // Arrows
-    for (let i = state.arrows.length - 1; i >= 0; i--) {
-      const a = state.arrows[i];
-      a.x += a.dir * 290 * dt;
-      a.life -= dt;
-      const hit = state.units.find(u => u.side !== a.side && u.hp > 0 && Math.abs(u.x - a.x) < 14 && Math.abs(u.y - 22 - a.y) < 24);
-      if (hit) { damageUnit(hit, a.dmg, a.x); state.arrows.splice(i, 1); }
-      else if (a.life <= 0) state.arrows.splice(i, 1);
+    // Arrows & thrown Spartan spears
+    for (let i = state.projectiles.length - 1; i >= 0; i--) {
+      const p = state.projectiles[i];
+      p.x += p.dir * p.speed * dt;
+      p.life -= dt;
+      const hit = state.units.find(u => u.side !== p.side && u.hp > 0 && Math.abs(u.x - p.x) < 16 && Math.abs(u.y - 24 - p.y) < 30);
+      if (hit) { damageUnit(hit, p.dmg, p.x); state.projectiles.splice(i, 1); }
+      else if (p.life <= 0) state.projectiles.splice(i, 1);
     }
 
-    // Real pixelfx Fireballs
+    // pixelfx Fireballs
     for (let i = state.fireballs.length - 1; i >= 0; i--) {
       const f = state.fireballs[i];
       f.x += f.vx * dt;
       f.acc += dt;
       while (f.acc >= 1 / 24) { f.acc -= 1 / 24; f.frame = (f.frame + 1) % 29; }
       const passed = f.vx > 0 ? f.x >= f.tx : f.x <= f.tx;
-      const hit = state.units.find(u => u.side !== f.side && u.hp > 0 && Math.abs(u.x - f.x) < 18 && Math.abs(u.y - f.ty) < 36);
+      const hit = state.units.find(u => u.side !== f.side && u.hp > 0 && Math.abs(u.x - f.x) < 18 && Math.abs(u.y - f.ty) < 38);
       if (passed || hit) {
         spawnExplosion(hit ? hit.x : f.tx, hit ? hit.y : f.ty, f.side, f.dmg);
         state.fireballs.splice(i, 1);
       }
     }
 
-    // Real pixelfx Explosions
+    // pixelfx Explosions
     for (let i = state.explosions.length - 1; i >= 0; i--) {
       const e = state.explosions[i];
       e.acc += dt;
@@ -474,84 +619,48 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
     }
   }
 
-  function drawSwordSprite(act, frame, x, y, facing, alpha = 1) {
-    const im = swordSheets[act];
-    if (!im || !im.complete || !im.naturalWidth) return false;
-    const sc = 0.68; // ~52px body height on 640x360 Hi-Bit snowfield
-    const dw = Math.round(128 * sc);
-    const dh = Math.round(128 * sc);
-    const ax = Math.round(58 * sc);
-    const ay = Math.round(116 * sc);
+  function drawUnitSprite(type, side, act, frame, x, y, facing, alpha = 1) {
+    const cfg = UNIT_CLIPS[type];
+    const bank = side === 1 && enemySheets[type][act] ? enemySheets[type] : sheets[type];
+    const im = bank[act] || bank.idle;
+    if (!im || (im instanceof HTMLImageElement && (!im.complete || !im.naturalWidth))) return false;
+    const cell = cfg.cell;
+    const sc = cfg.scale;
+    const [ax0, ay0] = act === 'die' ? cfg.dieAnchor : cfg.anchor;
+    const dw = Math.round(cell * sc), dh = Math.round(cell * sc);
+    const ax = Math.round(ax0 * sc), ay = Math.round(ay0 * sc);
     ctx.save();
     if (alpha < 1) ctx.globalAlpha = alpha;
     ctx.translate(Math.round(x), Math.round(y));
     if (facing < 0) ctx.scale(-1, 1);
-    ctx.drawImage(im, frame * 128, 0, 128, 128, -ax, -ay, dw, dh);
+    ctx.drawImage(im, frame * cell, 0, cell, cell, -ax, -ay, dw, dh);
     ctx.restore();
     return true;
   }
 
-  function drawUnit(u) {
-    const x = Math.round(u.x), y = Math.round(u.y);
-    ctx.fillStyle = 'rgba(12, 26, 38, 0.28)';
-    ctx.fillRect(x - 11, y - 1, 22, 4);
-    ctx.fillRect(x - 8, y - 2, 16, 6);
-
-    if (u.type === 'sword' && u.side === 0) {
-      if (drawSwordSprite(u.action, u.frame, x, y, u.facing)) {
-        drawHp(u, x, y - 58);
-        return;
-      }
-    }
-
-    // Matching crisp pixel-snapped silhouettes for other classes & crimson enemy team
-    const ink = u.side === 0 ? '#0d1118' : '#5e0e14';
-    const rim = u.side === 0 ? '#6e86a3' : '#c94c42';
-    const walk = u.action === 'run' ? Math.round(Math.sin(state.time * 14 + u.id) * 6) : 0;
-
-    ctx.save();
-    ctx.translate(x, y);
-    if (u.facing < 0) ctx.scale(-1, 1);
-    ctx.fillStyle = ink;
-    ctx.fillRect(-3 + walk, -13, 3, 13);
-    ctx.fillRect(1 - walk, -13, 3, 13);
-    ctx.fillRect(-3, -29, 6, 17);
-    ctx.fillStyle = rim; ctx.fillRect(-3, -29, 2, 14);
-    ctx.fillStyle = ink;
-    ctx.fillRect(-4, -39, 9, 9);
-    ctx.fillRect(-3, -40, 7, 11);
-
-    if (u.type === 'miner') {
-      ctx.fillStyle = '#241c15'; ctx.fillRect(-13, -19, 9, 11);
-      ctx.fillStyle = '#f2c144'; ctx.fillRect(-11, -17, 4, 4);
-      const sw = Math.round(Math.sin(state.time * 8 + u.id) * 4);
-      ctx.fillStyle = '#7c562e'; ctx.fillRect(4, -32 - sw, 2, 15);
-      ctx.fillStyle = '#d3dce6'; ctx.fillRect(2, -34 - sw, 8, 3);
-    } else if (u.type === 'archer') {
-      ctx.fillStyle = '#9e6b35'; ctx.fillRect(6, -36, 2, 19); ctx.fillRect(8, -34, 2, 15);
-      ctx.fillStyle = '#f2e8cf'; ctx.fillRect(4, -27, 11, 1);
-    } else if (u.type === 'sparta') {
-      ctx.fillStyle = u.side === 0 ? '#c92a2a' : '#f2c144'; ctx.fillRect(-4, -44, 9, 4);
-      ctx.fillStyle = '#d8a63f'; ctx.fillRect(4, -33, 6, 17);
-      ctx.fillStyle = '#242c3a'; ctx.fillRect(5, -31, 4, 13);
-      ctx.fillStyle = '#dfe7f0'; ctx.fillRect(-6, -25, 25, 2);
-    } else if (u.type === 'mage') {
-      ctx.fillStyle = '#c8501c'; ctx.fillRect(-6, -42, 13, 3); ctx.fillRect(-3, -47, 7, 5);
-      ctx.fillStyle = '#5c3c24'; ctx.fillRect(6, -36, 2, 36);
-      ctx.fillStyle = '#ffae30'; ctx.fillRect(5, -40, 5, 5);
-    } else {
-      ctx.fillStyle = '#d5dfe8'; ctx.fillRect(4, -26, 16, 3);
-      ctx.fillStyle = '#e0a42c'; ctx.fillRect(4, -29, 3, 9);
-    }
-    ctx.restore();
-    drawHp(u, x, y - 48);
-  }
-
   function drawHp(u, x, y) {
     if (u.hp >= u.maxHp) return;
-    ctx.fillStyle = '#090d12'; ctx.fillRect(x - 11, y, 22, 4);
+    const w = u.type === 'giant' ? 42 : 24;
+    ctx.fillStyle = '#090d12'; ctx.fillRect(Math.round(x - w / 2), y, w, 4);
     ctx.fillStyle = u.side === 0 ? '#43d957' : '#e8382c';
-    ctx.fillRect(x - 10, y + 1, Math.max(1, Math.round(20 * (u.hp / u.maxHp))), 2);
+    ctx.fillRect(Math.round(x - w / 2 + 1), y + 1, Math.max(1, Math.round((w - 2) * (u.hp / u.maxHp))), 2);
+  }
+
+  function drawStatue(x, y, side, hp) {
+    ctx.fillStyle = '#1b2631'; ctx.fillRect(x - 32, y - 10, 64, 14);
+    ctx.fillStyle = side === 0 ? '#81c8cb' : '#e99981'; ctx.fillRect(x - 30, y - 8, 60, 3);
+    if (props.statue.complete && props.statue.naturalWidth) {
+      const sc = 0.62;
+      const dw = Math.round(props.statue.naturalWidth * sc), dh = Math.round(props.statue.naturalHeight * sc);
+      ctx.save();
+      ctx.translate(x, y - 8);
+      if (side === 1) ctx.scale(-1, 1);
+      ctx.drawImage(props.statue, -Math.round(dw / 2), -dh + 10, dw, dh);
+      ctx.restore();
+    }
+    ctx.fillStyle = '#080d10'; ctx.fillRect(x - 30, y - 126, 60, 6);
+    ctx.fillStyle = side === 0 ? '#81c8cb' : '#e99981';
+    ctx.fillRect(x - 29, y - 125, Math.max(0, Math.round(58 * (hp / 1600))), 4);
   }
 
   function render() {
@@ -568,11 +677,10 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
     ctx.save();
     ctx.translate(sx, sy);
 
-    // 1. Multi-layer panoramic Hi-Bit Frost background (1920px world!)
+    // 4-layer panoramic Hi-Bit Frost background
     if (mapLayers.sky.complete && mapLayers.sky.naturalWidth) {
-      const skyOff = Math.round(camX * 0.06);
       ctx.fillStyle = '#0b192c'; ctx.fillRect(0, 0, VIEW_W, VIEW_H);
-      ctx.drawImage(mapLayers.sky, -skyOff + 38, 0);
+      ctx.drawImage(mapLayers.sky, -Math.round(camX * 0.06) + 38, 0);
     }
     if (mapLayers.mtns.complete && mapLayers.mtns.naturalWidth) {
       const mOff = Math.round(camX * 0.30);
@@ -588,65 +696,62 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       ctx.drawImage(mapLayers.ground, -Math.round(camX), 0);
     }
 
-    // 2. World-space props & entities
     ctx.save();
     ctx.translate(-Math.round(camX), 0);
 
-    // Build Y-sorted draw queue combining statues, approved gold_mine_2x, corpses, and live units!
-    const drawList = [];
-
-    // Statues (approved stone_stickman_statue_2x!)
-    drawList.push({
-      y: 266,
-      fn() {
-        drawStatue(STATUE_L, 266, 0, state.hp[0]);
-        drawStatue(STATUE_R, 266, 1, state.hp[1]);
-      },
-    });
-
-    // Approved gold_mine_2x mines with periodic pixel glint!
+    // Y-sorted render queue: statues + gold_mine_2x + corpses + ALL 6 Hi-Bit units
+    const queue = [{ y: 266, fn() { drawStatue(STATUE_L, 266, 0, state.hp[0]); drawStatue(STATUE_R, 266, 1, state.hp[1]); } }];
     MINES.forEach((m, idx) => {
-      drawList.push({
+      queue.push({
         y: m.y,
         fn() {
-          const glintOn = Math.sin(state.time * 2.4 + idx * 1.7) > 0.72;
-          const im = (glintOn && props.mineGlint.complete && props.mineGlint.naturalWidth) ? props.mineGlint : props.mineBase;
+          const glint = Math.sin(state.time * 2.4 + idx * 1.7) > 0.72;
+          const im = (glint && props.mineGlint.complete && props.mineGlint.naturalWidth) ? props.mineGlint : props.mineBase;
           if (im.complete && im.naturalWidth) {
-            const sc = 0.38; // 192x128 -> ~73x49 px crisp Hi-Bit scale on 640x360
-            const dw = Math.round(192 * sc), dh = Math.round(128 * sc);
+            const sc = 0.38, dw = Math.round(192 * sc), dh = Math.round(128 * sc);
             ctx.drawImage(im, Math.round(m.x - dw / 2), Math.round(m.y - dh + 7), dw, dh);
           }
         },
       });
     });
-
     for (const c of state.corpses) {
-      drawList.push({
-        y: c.y,
-        fn() { drawSwordSprite('die', c.frame, c.x, c.y, c.facing, Math.min(1, c.ttl)); },
-      });
+      queue.push({ y: c.y, fn() { drawUnitSprite(c.type, c.side, 'die', c.frame, c.x, c.y, c.facing, Math.min(1, c.ttl)); } });
     }
     for (const u of state.units) {
-      drawList.push({ y: u.y, fn() { drawUnit(u); } });
+      queue.push({
+        y: u.y,
+        fn() {
+          const x = Math.round(u.x), y = Math.round(u.y);
+          const sw = u.type === 'giant' ? 24 : 11;
+          ctx.fillStyle = 'rgba(12, 26, 38, 0.28)';
+          ctx.fillRect(x - sw, y - 1, sw * 2, 4);
+          drawUnitSprite(u.type, u.side, u.action, u.frame, x, y, u.facing);
+          drawHp(u, x, y - (u.type === 'giant' ? 112 : 60));
+        },
+      });
+    }
+    queue.sort((a, b) => a.y - b.y);
+    for (const item of queue) item.fn();
+
+    // Real pixel arrows & thrown Spartan spears
+    for (const p of state.projectiles) {
+      const im = p.kind === 'spear' ? props.spear : props.arrow;
+      if (im && im.complete && im.naturalWidth) {
+        ctx.save();
+        ctx.translate(Math.round(p.x), Math.round(p.y));
+        if (p.dir < 0) ctx.scale(-1, 1);
+        const sc = p.kind === 'spear' ? 0.58 : 0.65;
+        ctx.drawImage(im, -Math.round(im.width * sc / 2), -Math.round(im.height * sc / 2), Math.round(im.width * sc), Math.round(im.height * sc));
+        ctx.restore();
+      }
     }
 
-    drawList.sort((a, b) => a.y - b.y);
-    for (const item of drawList) item.fn();
-
-    // Arrows
-    for (const a of state.arrows) {
-      ctx.fillStyle = '#12171e'; ctx.fillRect(Math.round(a.x) - 6, Math.round(a.y), 12, 2);
-      ctx.fillStyle = '#f5e8c2'; ctx.fillRect(Math.round(a.x) + (a.dir > 0 ? 4 : -6), Math.round(a.y), 3, 2);
-    }
-
-    // Melee/Block steel clash sparks
     for (const sp of state.sparks) {
       ctx.fillStyle = '#fff9c4';
       ctx.fillRect(Math.round(sp.x) - 4, Math.round(sp.y) - 1, 8, 2);
       ctx.fillRect(Math.round(sp.x) - 1, Math.round(sp.y) - 4, 2, 8);
     }
 
-    // Real patch-gg/pixelfx Fireballs
     if (vfx.fireball.complete && vfx.fireball.naturalWidth) {
       for (const f of state.fireballs) {
         const col = f.frame % 4, row = Math.floor(f.frame / 4);
@@ -657,22 +762,14 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
         ctx.restore();
       }
     }
-
-    // Real patch-gg/pixelfx Explosions
     if (vfx.explosion.complete && vfx.explosion.naturalWidth) {
       for (const e of state.explosions) {
         const col = e.frame % 11, row = Math.floor(e.frame / 11);
         const sc = 0.72;
-        ctx.drawImage(
-          vfx.explosion,
-          col * 300, row * 240, 300, 240,
-          Math.round(e.x - 150 * sc), Math.round(e.y - 196 * sc),
-          Math.round(300 * sc), Math.round(240 * sc)
-        );
+        ctx.drawImage(vfx.explosion, col * 300, row * 240, 300, 240, Math.round(e.x - 150 * sc), Math.round(e.y - 196 * sc), Math.round(300 * sc), Math.round(240 * sc));
       }
     }
 
-    // Damage / Block popups
     ctx.font = 'bold 11px monospace';
     ctx.textAlign = 'center';
     for (const p of state.popups) {
@@ -683,62 +780,31 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
     ctx.restore();
     ctx.restore();
 
-    // Wide 3-screen pixel RADAR minimap
     if (mctx && minimapCanvas) {
       const mw = minimapCanvas.width, mh = minimapCanvas.height;
       mctx.imageSmoothingEnabled = false;
       mctx.fillStyle = '#0f1821'; mctx.fillRect(0, 0, mw, mh);
       mctx.fillStyle = '#203242'; mctx.fillRect(0, mh * 0.56, mw, mh * 0.44);
-      // Center line
-      mctx.fillStyle = 'rgba(232,186,102,0.35)';
-      mctx.fillRect(Math.round(mw / 2), 2, 1, mh - 4);
-      // Mines
+      mctx.fillStyle = 'rgba(232,186,102,0.35)'; mctx.fillRect(Math.round(mw / 2), 2, 1, mh - 4);
       mctx.fillStyle = '#f2c144';
       for (const m of MINES) mctx.fillRect(Math.round((m.x / WORLD_W) * mw) - 1, mh - 8, 3, 3);
-      // Statues
       mctx.fillStyle = '#81c8cb'; mctx.fillRect(Math.round((STATUE_L / WORLD_W) * mw) - 2, 5, 4, mh - 10);
       mctx.fillStyle = '#e99981'; mctx.fillRect(Math.round((STATUE_R / WORLD_W) * mw) - 2, 5, 4, mh - 10);
-      // Units
       for (const u of state.units) {
         mctx.fillStyle = u.side === 0 ? '#72e3ea' : '#ff6859';
-        mctx.fillRect(Math.round((u.x / WORLD_W) * mw) - 1, Math.round(mh * 0.44), 2, 6);
+        const h = u.type === 'giant' ? 10 : 6;
+        mctx.fillRect(Math.round((u.x / WORLD_W) * mw) - 1, Math.round(mh * 0.56 - h), u.type === 'giant' ? 3 : 2, h);
       }
-      // Viewport box (1/3 of full 1920px map!)
-      mctx.strokeStyle = '#e8ba66';
-      mctx.lineWidth = 2;
+      mctx.strokeStyle = '#e8ba66'; mctx.lineWidth = 2;
       mctx.strokeRect(Math.round((camX / WORLD_W) * mw) + 1, 1, Math.round((VIEW_W / WORLD_W) * mw) - 2, mh - 2);
     }
   }
 
-  function drawStatue(x, y, side, hp) {
-    // Ground pedestal + team banner stripe
-    ctx.fillStyle = '#1b2631';
-    ctx.fillRect(x - 32, y - 10, 64, 14);
-    ctx.fillStyle = side === 0 ? '#81c8cb' : '#e99981';
-    ctx.fillRect(x - 30, y - 8, 60, 3);
-
-    if (props.statue.complete && props.statue.naturalWidth) {
-      const sc = 0.62;
-      const dw = Math.round(props.statue.naturalWidth * sc);
-      const dh = Math.round(props.statue.naturalHeight * sc);
-      ctx.save();
-      ctx.translate(x, y - 8);
-      if (side === 1) ctx.scale(-1, 1);
-      ctx.drawImage(props.statue, -Math.round(dw / 2), -dh + 10, dw, dh);
-      ctx.restore();
-    }
-    // Statue HP bar above head
-    ctx.fillStyle = '#080d10'; ctx.fillRect(x - 30, y - 126, 60, 6);
-    ctx.fillStyle = side === 0 ? '#81c8cb' : '#e99981';
-    ctx.fillRect(x - 29, y - 125, Math.max(0, Math.round(58 * (hp / 1600))), 4);
-  }
-
   function notifyHud() {
     if (!onHudUpdate || !state) return;
-    const own = state.units.filter(u => u.side === 0);
     onHudUpdate({
       gold: Math.floor(state.gold),
-      pop: own.length,
+      pop: state.units.filter(u => u.side === 0).length,
       hp: [...state.hp],
       order: state.order,
       paused: state.paused,
@@ -746,7 +812,6 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
     });
   }
 
-  // Pan & click-to-cast Fireball
   canvas.addEventListener('pointerdown', e => {
     dragging = true; dragMoved = false; dragStartX = e.clientX; camStartX = targetCamX;
     canvas.setPointerCapture(e.pointerId);
@@ -769,8 +834,7 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
     let miniDrag = false;
     const jump = e => {
       const r = minimapCanvas.getBoundingClientRect();
-      const ratio = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
-      targetCamX = ratio * WORLD_W - VIEW_W * 0.5;
+      targetCamX = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * WORLD_W - VIEW_W * 0.5;
     };
     minimapCanvas.addEventListener('pointerdown', e => { miniDrag = true; jump(e); });
     window.addEventListener('pointermove', e => { if (miniDrag) jump(e); });
@@ -786,6 +850,7 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
     if (k === '3') spawn('archer', 0);
     if (k === '4') spawn('sparta', 0);
     if (k === '5') spawn('mage', 0);
+    if (k === '6') spawn('giant', 0);
     if (k === 'w') setOrder('retreat');
     if (k === 'q') setOrder('defend');
     if (k === 'e') setOrder('attack');

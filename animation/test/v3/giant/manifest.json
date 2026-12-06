@@ -1,0 +1,92 @@
+{
+  "unit": "giant",
+  "version": "v3_hibit",
+  "canvas": [
+    192,
+    192
+  ],
+  "palette": "walk/palette.json",
+  "items": {},
+  "actions": [
+    {
+      "action": "idle",
+      "frames": 6,
+      "fps": 8,
+      "loop": true,
+      "frameSize": [
+        192,
+        192
+      ],
+      "anchor": [
+        92,
+        178
+      ],
+      "sheet": "idle/idle_sheet_1x.png",
+      "gif": "idle/idle_2x.gif"
+    },
+    {
+      "action": "walk",
+      "frames": 10,
+      "fps": 10,
+      "loop": true,
+      "frameSize": [
+        192,
+        192
+      ],
+      "anchor": [
+        92,
+        178
+      ],
+      "sheet": "walk/walk_sheet_1x.png",
+      "gif": "walk/walk_2x.gif"
+    },
+    {
+      "action": "smash",
+      "frames": 10,
+      "fps": 14,
+      "loop": false,
+      "frameSize": [
+        192,
+        192
+      ],
+      "anchor": [
+        92,
+        178
+      ],
+      "sheet": "smash/smash_sheet_1x.png",
+      "gif": "smash/smash_2x.gif"
+    },
+    {
+      "action": "stomp",
+      "frames": 10,
+      "fps": 14,
+      "loop": false,
+      "frameSize": [
+        192,
+        192
+      ],
+      "anchor": [
+        92,
+        178
+      ],
+      "sheet": "stomp/stomp_sheet_1x.png",
+      "gif": "stomp/stomp_2x.gif"
+    },
+    {
+      "action": "die",
+      "frames": 10,
+      "fps": 11,
+      "loop": false,
+      "frameSize": [
+        192,
+        192
+      ],
+      "anchor": [
+        110,
+        178
+      ],
+      "sheet": "die/die_sheet_1x.png",
+      "gif": "die/die_2x.gif"
+    }
+  ]
+}
