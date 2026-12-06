@@ -227,28 +227,50 @@ def build_ground_6400() -> Image.Image:
             fill=EARTH_MID,
         )
 
-    # Load 1:1 HD extracted 2D Side-View Hi-Bit props
+    # Load all 10 1:1 HD extracted 2D Side-View Hi-Bit props (Pack 1 + Pack 2!)
     prop_files = {
         "ruin_arch": PROPS_DIR / "ruin_arch.png",
         "runestone": PROPS_DIR / "runestone.png",
         "ice_crystals": PROPS_DIR / "ice_crystals.png",
         "pine_grave": PROPS_DIR / "pine_grave.png",
+        "watchtower": PROPS_DIR / "watchtower.png",
+        "viking_prow": PROPS_DIR / "viking_prow.png",
+        "brazier_banner": PROPS_DIR / "brazier_banner.png",
+        "fallen_axe_log": PROPS_DIR / "fallen_axe_log.png",
+        "battle_relics": PROPS_DIR / "battle_relics.png",
+        "winter_oak": PROPS_DIR / "winter_oak.png",
     }
     props = {k: Image.open(p).convert("RGBA") for k, p in prop_files.items() if p.exists()}
 
-    # Non-repeating environmental landmarks along snow horizon (y = 210..214 logical = 420..428 HD px)
+    # Rich, non-repeating environmental storytelling across ALL 5 viewports (3200px logical / 6400px HD)!
+    # Every landmark sits flush along the snow horizon (y = 208..218 logical), keeping the combat lane (y = 236..344) 100% open.
     placements = [
-        ("pine_grave",    210, 211, 0.98, False),
-        ("ice_crystals",  530, 214, 0.88, False),
-        ("ruin_arch",     780, 212, 0.96, False),
-        ("pine_grave",   1025, 211, 0.90, True),
-        ("ice_crystals", 1255, 214, 1.00, True),
-        ("runestone",    1600, 212, 1.04, False),  # Iconic glowing Frost Runestone at midfield center!
-        ("ruin_arch",    1935, 212, 0.92, True),
-        ("pine_grave",   2210, 211, 0.94, False),
-        ("ice_crystals", 2465, 214, 0.94, False),
-        ("runestone",    2705, 212, 0.86, True),
-        ("pine_grave",   2995, 211, 0.98, True),
+        # Player Safe & Defense flank (0..640)
+        ("watchtower",     175, 211, 0.94, False),
+        ("brazier_banner", 285, 213, 0.88, False),
+        ("pine_grave",     485, 211, 0.92, False),
+        ("battle_relics",  605, 216, 0.90, False),
+        # Player Attack Zone (640..1120)
+        ("ruin_arch",      765, 212, 0.96, False),
+        ("fallen_axe_log", 915, 216, 0.95, False),
+        ("winter_oak",    1055, 211, 0.92, False),
+        # Wide Central Clash Zone (1120..2080 — 960px rich Nordic battlefield!)
+        ("ice_crystals",  1215, 214, 0.96, True),
+        ("viking_prow",   1395, 213, 0.98, False),
+        ("battle_relics", 1505, 217, 0.88, True),
+        ("runestone",     1600, 212, 1.06, False),  # Glowing Frost Runestone marking midfield center!
+        ("brazier_banner",1715, 214, 0.86, True),
+        ("fallen_axe_log",1845, 216, 0.92, True),
+        ("ruin_arch",     1995, 212, 0.92, True),
+        # Enemy Attack Zone (2080..2560)
+        ("winter_oak",    2155, 211, 0.95, True),
+        ("battle_relics", 2295, 217, 0.92, False),
+        ("ice_crystals",  2445, 214, 0.94, False),
+        # Enemy Defense & Safe flank (2560..3200)
+        ("pine_grave",    2635, 211, 0.92, True),
+        ("viking_prow",   2755, 213, 0.86, True),
+        ("brazier_banner",2920, 213, 0.88, True),
+        ("watchtower",    3035, 211, 0.94, True),
     ]
     for name, cx, by, sc, fl in placements:
         if name in props:

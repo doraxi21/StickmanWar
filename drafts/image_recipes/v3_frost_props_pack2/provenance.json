@@ -1,0 +1,22 @@
+{
+  "asset_group": "v3_frost_props_pack2",
+  "created_at": "2026-12-07T01:59:00+07:00",
+  "generator_tool": "image-generator",
+  "note": "Reproducible AI prompt & extraction provenance for Frost Night 2D Side-View Prop Pack #2 (6 additional rich environmental landmarks for the 6400x720 HD Frost battlefield). Generated PNG/JPG binaries are never committed to Git.",
+  "sheets": [
+    {
+      "name": "frost_night_props_pack2",
+      "source_artifact": "frost_night_props_sheet_1796583439606.jpg",
+      "prompt": "Generate a single clean 2D Hi-Bit pixel art game environment prop showcase sheet in STRICT FLAT 2D SIDE-VIEW / ORTHOGRAPHIC SIDE-SCROLLER PERSPECTIVE on dark navy #0e1628 background with straight horizontal snow ground lines and no text labels. 2 rows of 3: Row 1: (1) Ruined half-collapsed Nordic timber-and-stone watchtower covered in snow drifts and icicles, (2) Ancient wooden Viking longship prow with carved dragon head sticking out of frozen snow & blue ice chunks, (3) Tall iron battlefield brazier burning with bright warm orange-gold flames beside a tattered snow-dusted frost war banner on a pole; Row 2: (4) Snow-laden fallen ancient pine tree trunk with a rusty Nordic battleaxe wedged into the wood and tiny frost mushrooms, (5) Battlefield relic mound of cracked iron round shield, two crossed broken spears, and a weathered Nordic helmet half-buried in snow, (6) Twisted gnarled dead winter oak tree with snow-frosted bare branches next to a jagged snow-capped glacial boulder.",
+      "outputs": [
+        "animation/test/v3/props/watchtower.png",
+        "animation/test/v3/props/viking_prow.png",
+        "animation/test/v3/props/brazier_banner.png",
+        "animation/test/v3/props/fallen_axe_log.png",
+        "animation/test/v3/props/battle_relics.png",
+        "animation/test/v3/props/winter_oak.png"
+      ]
+    }
+  ],
+  "extraction_script": "scripts/extract_v3_sideview_props.py"
+}

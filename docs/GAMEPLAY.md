@@ -11,7 +11,7 @@ an toàn____|-----thủ------|>>>>>công>>>>>|...........giao tranh (960px).....
 ```
 
 - **Khu An toàn (gọn 1/2 chiều rộng hiển thị)**: Địch không thể vượt qua chông gỗ để vào. Cung thủ & Pháp sư đứng sát phía sau chông gỗ có thể bắn ra ngoài; lính cận chiến & thợ rút sâu hơn về phía sau rìa camera (vẫn tồn tại sẵn trong scene để chuyển cờ là lao ra ngay không bị trễ tải).
-- **Khu Phòng thủ (`520px`/phe)**: Tượng mỗi bên đặt chính giữa. Khi Thủ (`Q`), tuyến thủ tự động đẩy lên bằng **vị trí thợ mỏ đứng cao nhất + `1` chiều cao Khổng lồ (`96px`)** (không thấp hơn Tượng + `1` Giant), trải đội hình hàng chéo để luôn bảo vệ an toàn toàn bộ thợ đang đào và Tượng.
+- **Khu Phòng thủ (`520px`/phe)**: Tượng mỗi bên đặt chính giữa. Khi Thủ (`Q`), mốc phòng thủ tối đa được neo cố định theo **tọa độ Mỏ vàng xa nhất đã có thợ gán + `1` thân Kiếm sĩ (`32px`)** (không bị giật kéo theo khi thợ di chuyển/rút lui). Thợ mỏ khởi đầu xuất phát từ sâu trong **Khu An Toàn** rồi chạy ra mỏ.
 - **Khu Giao tranh chính (`960px` = 1.5 màn hình ở giữa)**: Vùng đụng độ trung tuyến rộng rãi và là nơi **Thính tiếp tế** (dù thả góc Side-View 2D) rơi xuống.
 - **Mỏ vàng (4 mỏ/phe, 1 thợ khởi đầu, tối đa 4 thợ)**:
   - **Chế độ Offline**: Phe Người chơi đặt mỏ #1 **ngay sau tượng trong khu Phòng thủ**, mỏ #2 ở ranh Phòng thủ–Tấn công, 2 mỏ ở khu Tấn công. Phe Bot giữ mỏ #1 nằm trong **khu An toàn** để tăng độ thử thách.
@@ -33,14 +33,17 @@ Lấy chiều cao Khổng lồ (`GIANT_H = 96px` tọa độ logic) làm thướ
 - **Thu nhập nền**: `+12◆/s` + `+35◆/s` mỗi thợ đang đào. Tượng mỗi bên `2500 HP` (mốc `75% / 50% / 25%`).
 - **Mũi tên vật lý của Cung thủ**: Mảnh, tốc độ bay nhanh, giới hạn cứng tầm tối đa **`3 × Giant` (`288px`)** (không tự động bắn xuyên bản đồ). Mũi tên trượt găm đất sẽ tự xóa sau **`1 giây`**.
 
-## Chỉ huy toàn quân
+## Chỉ huy toàn quân & Chọn riêng (`[C]`)
 
-- Điều khiển gọn nhẹ nhịp độ nhanh với 3 lệnh toàn quân: **`Rút [W]`**, **`Thủ [Q]`**, **`Công [E]`** (đã lược bỏ chế độ chọn nhóm lẻ).
-- **Tự rút của Thợ**: Địch tràn vào khu Phòng thủ → thợ tự rút về khu An toàn; khi lệnh `Thủ` bật, lính tự động dâng cao hơn thợ xa nhất `1 × Giant` để bọc lót.
+- 3 lệnh toàn quân (**`Rút [W]`**, **`Thủ [Q]`**, **`Công [E]`**) luôn ưu tiên cao nhất; kết hợp nút **`CHỌN [C]`** (chọn 1 unit hoặc quét khung chọn nhóm) + thanh lệnh phụ (`ĐIỂM CÔNG`, `ĐIỂM THỦ`, `ÉP ĐÀO`, `BỎ [Esc]`).
+- **Tự rút của Thợ**: Thợ mỏ **hễ bị đánh trúng lập tức tự động rút lui về Khu An Toàn dù xung quanh có quân ta**, đồng thời tự rút khi địch tràn vào khu Phòng thủ (trừ khi người chơi đang bật chọn riêng + `ÉP ĐÀO`).
 
-## Bot AI: Chủ động tấn công dồn dập, giữ 3–5 quân thủ & 4 mốc HP (không cộng dồn)
+## Bot AI: Cam kết chiến tuyến, Luật rút `0–50%` HP & Ngoại lệ Thính
 
-- **Thế đánh chủ động**: Khi Bot áp đảo về lực chiến (`>= 1.15×`) hoặc quân số (`hơn >= 2 lính chiến đấu`), Bot lập tức **tấn công dồn dập** trên mọi giai đoạn, đẩy cả Cung thủ & Pháp sư lên tuyến chiến đấu; chỉ giữ **`3–5` lính ngẫu nhiên** ở lại giữ nhà/mỏ.
+- **Thế đánh chủ động**: Khi Bot áp đảo về lực chiến (`>= 1.15×`) hoặc quân số (`hơn >= 2` lính chiến đấu), Bot lập tức **tấn công dồn dập** trên mọi giai đoạn, đẩy cả Cung thủ & Pháp sư lên tuyến chiến đấu; chỉ giữ **`3–5` lính ngẫu nhiên** ở lại giữ nhà/mỏ.
+- **Không quay đầu khi đã sang nửa sân địch**: Quân chiến đấu của Bot khi đã vượt đường giữa sang nửa sân Người chơi (`x < 1600`) sẽ đánh dấu cam kết chiến tuyến và **không quay đầu rút về** khi Bot đổi lệnh.
+- **Luật rút ở ngưỡng `0–50%` HP Tượng Bot**: Nếu tổng `unit` Bot `<= 12` **và** vàng `< 1500` thì Bot chủ động chuyển **`Rút`** về tái củng cố; nếu vàng `>= 1500` thì tiếp tục ra quân nhanh theo màn và đánh tiếp.
+- **Ngoại lệ độc lập cho Thính**: Khi có Thính, hệ thống vẫn chọn **1 lính đủ điều kiện gần nhất mỗi phe** (bất kể đang ở nửa sân nào); lính được chọn đi nhặt/mang Thính **không bị trói bởi luật cam kết chiến tuyến** để tự do lấy và mang Thính về Tượng.
 
 - **Buff theo 4 mốc %HP tượng Bot (tách biệt theo mốc hiện tại, KHÔNG cộng dồn)**:
   1. `75%–100% HP`: Không buff thêm gì; ưu tiên Thủ, cử `2–5` quân thám thính.

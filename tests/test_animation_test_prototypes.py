@@ -168,9 +168,10 @@ class AnimationTestPrototypesTest(unittest.TestCase):
         self.assertEqual(v3_prov["map"]["world_size"], [3200, 360])
         self.assertEqual(set(v3_prov["units"].keys()), set(expected_units.keys()))
 
-        # Provenance recipe for extracted 2D side-view Frost props & arrows
-        recipe_p = ROOT / "drafts" / "image_recipes" / "v3_frost_props_and_items" / "provenance.json"
-        self.assertTrue(recipe_p.exists(), str(recipe_p))
+        # Provenance recipes for extracted 2D side-view Frost props Pack 1 & Pack 2 + arrows
+        for rname in ("v3_frost_props_and_items", "v3_frost_props_pack2"):
+            recipe_p = ROOT / "drafts" / "image_recipes" / rname / "provenance.json"
+            self.assertTrue(recipe_p.exists(), str(recipe_p))
 
         gitignore = (ROOT / ".gitignore").read_text(encoding="utf-8")
         self.assertIn("animation/test/v3/**/*.png", gitignore)
@@ -204,6 +205,12 @@ class AnimationTestPrototypesTest(unittest.TestCase):
             ("props/runestone.png", (143, 132)),
             ("props/ice_crystals.png", (154, 136)),
             ("props/pine_grave.png", (169, 168)),
+            ("props/watchtower.png", (200, 192)),
+            ("props/viking_prow.png", (184, 172)),
+            ("props/brazier_banner.png", (143, 156)),
+            ("props/fallen_axe_log.png", (202, 108)),
+            ("props/battle_relics.png", (189, 102)),
+            ("props/winter_oak.png", (188, 184)),
             ("props/supply_parachute.png", (100, 128)),
             ("props/supply_landed.png", (54, 52)),
             ("archer/items/arrow.png", (48, 14)),
@@ -278,16 +285,17 @@ class AnimationTestPrototypesTest(unittest.TestCase):
             self.assertIn(f'data-buy-spell="{sp}"', v3_html)
             self.assertIn(f'data-spell="{sp}"', v3_html)
         self.assertNotIn('id="fireBtn"', v3_html)
-        self.assertNotIn('id="microBar"', v3_html)
-        self.assertNotIn('id="microBtn"', v3_html)
+        self.assertIn('id="microBar"', v3_html)
+        self.assertIn('id="microBtn"', v3_html)
         self.assertIn('id="crateTag"', v3_html)
         # Ensure dedicated enemy folder loading (NO runtime makeEnemyTint / drawZoneMarkers hacks!)
         self.assertNotIn("makeEnemyTint", v3_js)
         self.assertNotIn("drawZoneMarkers", v3_js)
         for token in (
-            "RENDER_SCALE = 2", "WORLD_W = 3200", "GIANT_H = 96", "ARROW_GRAVITY = 720",
+            "RENDER_SCALE = 2", "WORLD_W = 3200", "GIANT_H = 96", "SWORD_BODY = 32", "ARROW_GRAVITY = 720",
             "SAFE_L = 120", "DEF_L = 640", "ATK_L = 1120", "ATK_R = 2080", "STATUE_L = 380",
             "MAX_POP = 24", "statueShield", "getSpellXBounds", "getDefenseFrontX",
+            "hurtRetreatTimer", "committedAcross", "lowHpShouldRetreat",
             "foeThreateningDef", "supplyParachute", "forceRestart",
             "launchBallisticArrow", "getDiagonalStagingX", "isInActiveCombat",
             "botTierFreeSpellCd", "spawnSupplyCrate", "./enemy/",

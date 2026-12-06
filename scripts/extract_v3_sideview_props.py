@@ -27,6 +27,9 @@ V3 = ROOT / "animation" / "test" / "v3"
 DEFAULT_PROPS_SHEET = Path(
     r"C:\Users\Admin\.gemini\antigravity\brain\270746de-9600-4783-a73b-6eda5a7bbaed\frost_night_props_2d_sideview_v3_1796577043767.jpg"
 )
+DEFAULT_PROPS_PACK2_SHEET = Path(
+    r"C:\Users\Admin\.gemini\antigravity\brain\270746de-9600-4783-a73b-6eda5a7bbaed\frost_night_props_sheet_1796583439606.jpg"
+)
 DEFAULT_ITEMS_SHEET = Path(
     r"C:\Users\Admin\.gemini\antigravity\brain\270746de-9600-4783-a73b-6eda5a7bbaed\stickman_war_supply_arrows_sheet_1796576261298.jpg"
 )
@@ -289,6 +292,7 @@ def build_sleek_arrow(is_enemy: bool = False, width: int = 48, height: int = 14)
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--props-sheet", type=Path, default=DEFAULT_PROPS_SHEET)
+    parser.add_argument("--pack2-sheet", type=Path, default=DEFAULT_PROPS_PACK2_SHEET)
     parser.add_argument("--items-sheet", type=Path, default=DEFAULT_ITEMS_SHEET)
     args = parser.parse_args()
 
@@ -362,6 +366,36 @@ def main() -> None:
     chaos_arrow = build_sleek_arrow(is_enemy=True, width=48, height=14)
     chaos_arrow.save(V3 / "enemy" / "archer" / "items" / "arrow.png")
     print(f"[OK] enemy/archer/items/arrow.png: {chaos_arrow.size[0]}x{chaos_arrow.size[1]}")
+
+    # 5. Extract 6 brand-new Frost Night Prop Pack #2 landmarks (all 2D side-view HD Hi-Bit!)
+    if args.pack2_sheet.exists():
+        p2 = Image.open(args.pack2_sheet).convert("RGB")
+        w2, h2 = p2.size
+        c2, r2 = w2 // 3, h2 // 2
+        pack2_specs = [
+            ("watchtower.png",     (0, 0, c2, r2),           192, 26, True, True),
+            ("viking_prow.png",    (c2, 0, c2 * 2, r2),      172, 24, True, True),
+            ("brazier_banner.png", (c2 * 2, 0, w2, r2),      156, 26, True, True),
+            ("fallen_axe_log.png", (0, r2, c2, h2),          108, 24, True, True),
+            ("battle_relics.png",  (c2, r2, c2 * 2, h2),     102, 24, True, True),
+            ("winter_oak.png",     (c2 * 2, r2, w2, h2),     184, 24, True, True),
+        ]
+        for filename, box, target_h, n_colors, clear_holes, skip_snow in pack2_specs:
+            crop = p2.crop(box)
+            cleaned = remove_dark_bg_floodfill(
+                crop, tol=28.0, keep_glow=False, clear_interior_holes=clear_holes
+            )
+            cleaned = keep_significant_components(cleaned, min_ratio=0.012, min_pixels=28)
+            tight = crop_tight(cleaned, pad=2)
+            final = finish_hd_hibit(
+                tight,
+                target_h=target_h,
+                colors=n_colors,
+                outline=True,
+                skip_snow_bottom_outline=skip_snow,
+            )
+            final.save(props_dir / filename)
+            print(f"[OK] props/{filename}: {final.size[0]}x{final.size[1]}")
 
 
 if __name__ == "__main__":

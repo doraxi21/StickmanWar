@@ -106,6 +106,21 @@
   }
   .ord-btn:hover { border-color: var(--gold); }
   .ord-btn[aria-pressed="true"] { background: var(--teamBlue); color: var(--outline); border-color: var(--text); }
+  .ord-btn.micro-on { background: #6ef2ff; color: var(--outline); border-color: #ffffff; }
+
+  /* Micro Sub-Order Bar positioned directly beneath Global Orders */
+  .micro-bar {
+    padding: 4px 6px; display: none; gap: 5px; align-items: center;
+    border-color: #6ef2ff;
+  }
+  .micro-bar.show { display: flex; }
+  .micro-bar .m-lbl { font-size: 15px; color: #6ef2ff; padding: 0 4px; }
+  .m-btn {
+    min-height: 32px; background: #14222a; border: 2px solid #3c5969; color: var(--text);
+    font-family: 'VT323', monospace; font-size: 16px; padding: 2px 8px; cursor: pointer;
+  }
+  .m-btn:hover { border-color: #6ef2ff; }
+  .m-btn[aria-pressed="true"] { background: var(--gold); color: var(--outline); border-color: #fff; }
 
   .radar-pod {
     position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
@@ -189,7 +204,15 @@
       <button class="ord-btn" data-ord="retreat">RÚT [W]</button>
       <button class="ord-btn" data-ord="defend" aria-pressed="true">THỦ [Q]</button>
       <button class="ord-btn" data-ord="attack">CÔNG [E]</button>
+      <button class="ord-btn" id="microBtn" title="Chọn 1 unit hoặc quét khung chọn nhóm điều khiển riêng [C]">CHỌN [C]</button>
       <button class="ord-btn" id="pauseBtn">Ⅱ</button>
+    </div>
+    <div class="px-panel micro-bar" id="microBar">
+      <span class="m-lbl" id="selLbl">CHỌN: 0</span>
+      <button class="m-btn" data-micro="attack">ĐIỂM CÔNG</button>
+      <button class="m-btn" data-micro="defend">ĐIỂM THỦ</button>
+      <button class="m-btn" data-micro="mine" title="Giữ thợ đang chọn ở lại đào khi bị đánh hoặc có địch">ÉP ĐÀO</button>
+      <button class="m-btn" id="clearSelBtn">BỎ [Esc]</button>
     </div>
   </div>
 
@@ -202,7 +225,7 @@
 
 <div class="meta">
   <div class="pill">
-    <strong>v3 Gameplay (HD 1280×720 · Map 3200px):</strong> Giới hạn <code>24 unit</code> (không tính thợ mỏ) · 5 Phép tích trữ <code>Z/G/X/V/B</code> (sang nửa địch giới hạn quân cao nhất + 1 Giant) · Thính mỗi <code>30s</code>.
+    <strong>v3 Gameplay (HD 1280×720 · Map 3200px):</strong> Giới hạn <code>24 unit</code> (không tính thợ mỏ) · 5 Phép tích trữ <code>Z/G/X/V/B</code> · Chọn riêng <code>[C]</code> · Thính mỗi <code>30s</code>.
   </div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
     <label>Màn Bot:
@@ -240,6 +263,12 @@ const bf = window.createV3Battlefield({
     document.getElementById('crateTag').textContent = h.crateActive ? '📦 THÍNH ĐANG RƠI!' : `THÍNH: ${h.crateTimer}s`;
 
     document.querySelectorAll('[data-ord]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ord === h.order)));
+    const mb = document.getElementById('microBtn');
+    mb.classList.toggle('micro-on', h.microMode);
+    const bar = document.getElementById('microBar');
+    bar.classList.toggle('show', h.microMode || h.selectedCount > 0);
+    document.getElementById('selLbl').textContent = `CHỌN: ${h.selectedCount}`;
+    document.querySelectorAll('[data-micro]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.micro === h.microOrderMode)));
 
     for (const k of ['shield', 'statueShield', 'slow', 'lightning', 'explosion']) {
       document.getElementById(`sp-${k}`).textContent = h.spells[k];
@@ -251,6 +280,9 @@ const bf = window.createV3Battlefield({
 
 document.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => bf.recruit(b.dataset.buy));
 document.querySelectorAll('[data-ord]').forEach(b => b.onclick = () => bf.setOrder(b.dataset.ord));
+document.getElementById('microBtn').onclick = () => bf.toggleMicroMode();
+document.getElementById('clearSelBtn').onclick = () => bf.clearSelection();
+document.querySelectorAll('[data-micro]').forEach(b => b.onclick = () => bf.armMicroOrder(b.dataset.micro));
 document.querySelectorAll('[data-buy-spell]').forEach(b => b.onclick = e => {
   e.stopPropagation();
   bf.buySpell(b.dataset.buySpell);

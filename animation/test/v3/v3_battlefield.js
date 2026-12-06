@@ -38,7 +38,8 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
   const MAX_STATUE_SHIELD = 600;
   const MAX_MINERS = 4;
   const MAX_POP = 24;          // Unit cap (combat units ONLY; miners do NOT consume unit slots!)
-  const GIANT_H = 96;          // Standard Giant height unit in logical px (Archer=3x, Mage=2.5x, Spell/Def=+1x)
+  const GIANT_H = 96;          // Standard Giant height unit in logical px (Archer=3x, Mage=2.5x, Spell=+1x)
+  const SWORD_BODY = 32;       // 1 Swordsman body width for Defense Line anchor (furthest mine + 1 Sword body!)
   const ARROW_GRAVITY = 720;   // Crisp, fast parabolic arc gravity
 
   // Offline Mine Layout (Player #1 behind Statue in Defense; Bot #1 sheltered in Safe Zone for challenge!)
@@ -205,6 +206,7 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
   let draggingCam = false;
   let dragStartX = 0;
   let camStartX = 0;
+  let dragBox = null;
   let mouseView = { x: VIEW_W / 2, y: 280, inside: false };
   let shake = 0;
 
@@ -256,13 +258,25 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       botSpells: { shield: 0, statueShield: 0, slow: 0, lightning: 0, explosion: 0 },
       armedSpell: null,
 
+      microMode: false,
+      microOrderMode: null,
+      selectedIds: new Set(),
+
+      snowflakes: Array.from({ length: 42 }, (_, i) => ({
+        x: (i * 83) % VIEW_W,
+        y: (i * 47) % VIEW_H,
+        vx: -10 - (i % 4) * 5,
+        vy: 18 + (i % 5) * 6,
+        sz: i % 3 === 0 ? 2 : 1,
+      })),
+
       crateTimer: 30.0,
       crate: null,
     };
 
-    // 1 default miner per side (aligned with 3200px mine positions)
-    spawn('miner', 0, 220, 268, true);
-    spawn('miner', 1, 3182, 262, true);
+    // 1 default miner per side — starts INSIDE Safe Zone and marches out to mine!
+    spawn('miner', 0, 24, 268, true);
+    spawn('miner', 1, WORLD_W - 24, 262, true);
 
     camX = 80;
     targetCamX = 80;
@@ -291,15 +305,18 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
     return { minX: Math.max(40, Math.min(CENTER_X, lowestX - GIANT_H)), maxX: WORLD_W - 40 };
   }
 
-  // Dynamic Defense Line ("THỦ"): always protects the furthest forward living Miner + 1 Giant height!
+  // Static-Anchor Defense Line ("THỦ"):
+  // Anchored to the FURTHEST assigned Gold Mine coordinate + 1 Sword body (+32px) — NEVER jitters when miners walk/retreat!
   function getDefenseFrontX(side) {
-    const miners = state.units.filter(u => u.side === side && u.type === 'miner' && u.hp > 0);
+    const assignedMines = state.units
+      .filter(u => u.side === side && u.type === 'miner' && u.hp > 0 && u.mine >= 0 && MINES[u.mine])
+      .map(u => MINES[u.mine].x);
     if (side === 0) {
-      const highestMiner = miners.length ? Math.max(...miners.map(m => m.x)) : STATUE_L;
-      return Math.min(ATK_L + 40, Math.max(STATUE_L + GIANT_H, highestMiner + GIANT_H));
+      const furthestMineX = assignedMines.length ? Math.max(...assignedMines) : STATUE_L;
+      return Math.min(ATK_L + 40, Math.max(STATUE_L + SWORD_BODY * 2, furthestMineX + SWORD_BODY));
     }
-    const lowestMiner = miners.length ? Math.min(...miners.map(m => m.x)) : STATUE_R;
-    return Math.max(ATK_R - 40, Math.min(STATUE_R - GIANT_H, lowestMiner - GIANT_H));
+    const furthestMineX = assignedMines.length ? Math.min(...assignedMines) : STATUE_R;
+    return Math.max(ATK_R - 40, Math.min(STATUE_R - SWORD_BODY * 2, furthestMineX - SWORD_BODY));
   }
 
   function getPopUsed(side) {
@@ -359,9 +376,11 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       leapTargetX: x,
       spearState: 0, // 0=Held, 1=Stowed, 2=Thrown
       mine: mineIdx,
+      hurtRetreatTimer: 0,
+      committedAcross: false,
       microOrder: null,
       botRole: 'main',
-      // Normalized lane depth [0..1] for crisp diagonal echelon spacing (Hình 4!)
+      // Normalized lane depth [0..1] for crisp diagonal echelon spacing
       laneFrac: (y - GROUND_TOP) / (GROUND_BOT - GROUND_TOP),
     });
     notifyHud();
@@ -381,6 +400,60 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
   function setOrder(ord) {
     if (!['retreat', 'defend', 'attack'].includes(ord)) return;
     state.order = ord;
+    state.microOrderMode = null;
+    for (const u of state.units) {
+      if (u.side !== 0) continue;
+      if (ord === 'retreat') u.microOrder = null;
+      else if (u.microOrder && u.microOrder.type !== 'mine' && u.microOrder.type !== ord) u.microOrder = null;
+    }
+    if (ord === 'retreat') state.selectedIds.clear();
+    notifyHud();
+  }
+
+  function toggleMicroMode(forceVal) {
+    state.microMode = forceVal !== undefined ? !!forceVal : !state.microMode;
+    state.armedSpell = null;
+    state.microOrderMode = null;
+    if (!state.microMode) clearSelection();
+    updateCursor();
+    notifyHud();
+  }
+
+  function clearSelection() {
+    for (const u of state.units) {
+      if (u.side === 0 && u.microOrder && u.microOrder.type === 'mine') u.microOrder = null;
+    }
+    state.selectedIds.clear();
+    state.microOrderMode = null;
+    updateCursor();
+    notifyHud();
+  }
+
+  function armMicroOrder(kind) {
+    if (state.selectedIds.size === 0) {
+      setToast('Hãy chọn ít nhất 1 unit trước khi ra lệnh riêng!', '#e99981', 2.0);
+      return;
+    }
+    if (kind === 'mine') {
+      let count = 0;
+      for (const u of state.units) {
+        if (u.side === 0 && state.selectedIds.has(u.id) && u.type === 'miner') {
+          u.microOrder = { type: 'mine' };
+          count++;
+        }
+      }
+      setToast(count > 0 ? `Đã ép ${count} Thợ ở lại đào (giữ chọn để duy trì)!` : 'Không có Thợ mỏ trong nhóm đang chọn.', '#e8ba66', 2.4);
+      state.microOrderMode = null;
+      notifyHud();
+      return;
+    }
+    if (state.order === 'retreat') {
+      setToast('Đang RÚT toàn quân (ưu tiên cao nhất)!', '#e99981', 2.2);
+      return;
+    }
+    state.microOrderMode = state.microOrderMode === kind ? null : kind;
+    state.armedSpell = null;
+    updateCursor();
     notifyHud();
   }
 
@@ -418,6 +491,7 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       return;
     }
     state.armedSpell = key;
+    state.microOrderMode = null;
     updateCursor();
     notifyHud();
   }
@@ -525,7 +599,8 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
   }
 
   function updateCursor() {
-    if (state.armedSpell) canvas.style.cursor = 'crosshair';
+    if (state.armedSpell || state.microOrderMode) canvas.style.cursor = 'crosshair';
+    else if (state.microMode) canvas.style.cursor = 'cell';
     else canvas.style.cursor = 'grab';
   }
 
@@ -592,6 +667,10 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
   function damageUnit(target, dmg, attackerX, isSpell = false) {
     if (target.hp <= 0) return;
     target.lastCombatTime = state.time;
+    // Miner hit by enemy -> immediately retreats to Safe Zone even when friendly troops are nearby!
+    if (target.type === 'miner') {
+      target.hurtRetreatTimer = 6.5;
+    }
 
     if (target.shieldHp > 0) {
       const abs = Math.min(target.shieldHp, dmg);
@@ -787,51 +866,55 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
     }
 
     // 2. Aggressive Tactical Decision Cycle:
+    // - 0-50% HP (Phase 3/4): if Bot combat units <= 12 AND gold < 1500 -> proactively RETREAT to regroup;
+    //   if gold >= 1500 -> keep recruiting & pushing according to stage!
     // - Whenever Bot leads in force (bPower >= pPower*1.15) OR unit count (+2 units), ATTACK RELENTLESSLY!
-    // - Home defense keeps ONLY 3-5 random guards at base; EVERYONE ELSE (including Archers & Mages!) marches out to fight!
+    // - Units already across CENTER_X (committedAcross) NEVER turn back (except Supply Crate collector!).
     state.botDecisionTimer -= dt;
     if (state.botDecisionTimer <= 0) {
       state.botDecisionTimer = 3.8 + Math.random() * 1.4;
       const roll = Math.random();
+      const botPop = getPopUsed(1);
       const powerRatio = bPower / Math.max(16, pPower);
       const botDominant = (bPower >= 35 && powerRatio >= 1.15) || (botCombat.length >= playerCombat.length + 2 && botCombat.length >= 4);
       const enemiesInBotDef = playerCombat.some(u => u.x >= DEF_R - 60);
+      const lowHpShouldRetreat = (state.botPhase === 3 || state.botPhase === 4) && botPop <= 12 && state.enemyGold < 1500;
 
       for (const u of botCombat) {
-        if (u.botRole === 'scout' && u.x <= ATK_L) continue;
+        if (u.committedAcross) { u.botRole = 'main'; continue; }
         u.botRole = 'main';
       }
 
-      if (enemiesInBotDef && bPower < pPower * 0.85) {
+      if (lowHpShouldRetreat) {
+        state.enemyOrder = 'retreat';
+      } else if (enemiesInBotDef && bPower < pPower * 0.85 && state.enemyGold < 1500) {
         state.enemyOrder = 'defend';
       } else if (botDominant) {
-        // Superior power or numbers -> relentless push across ALL phases!
         state.enemyOrder = 'attack';
       } else if (state.botPhase === 1) {
         state.enemyOrder = (botCombat.length >= 5 && (powerRatio >= 0.95 || roll < 0.55)) ? 'attack' : 'defend';
       } else if (state.botPhase === 2) {
         state.enemyOrder = (bPower >= 35 && (powerRatio >= 0.78 || roll < 0.65)) ? 'attack' : 'defend';
       } else if (state.botPhase === 3) {
-        state.enemyOrder = (botCombat.length >= 2 || roll < 0.78) ? 'attack' : 'defend';
+        state.enemyOrder = (botCombat.length >= 2 || state.enemyGold >= 1500 || roll < 0.78) ? 'attack' : 'defend';
       } else {
-        state.enemyOrder = (powerRatio >= 1.0 && bPower >= 50) ? 'attack' : 'defend';
+        state.enemyOrder = (state.enemyGold >= 1500 || (powerRatio >= 1.0 && bPower >= 50)) ? 'attack' : 'defend';
       }
 
-      // Assign ONLY 3-5 random garrison soldiers to guard home; everyone else (Archers & Mages included!) attacks!
-      if (botCombat.length >= 6) {
-        const shuffled = [...botCombat].sort(() => Math.random() - 0.5);
+      // Assign ONLY 3-5 random home-half garrison soldiers to guard; committed units across CENTER_X NEVER become guards!
+      const homeEligible = botCombat.filter(u => !u.committedAcross);
+      if (state.enemyOrder !== 'retreat' && homeEligible.length >= 6) {
+        const shuffled = [...homeEligible].sort(() => Math.random() - 0.5);
         const wantGuards = 3 + Math.floor(Math.random() * 3); // 3..5 random guards
         if (state.enemyOrder === 'attack') {
-          const guardCount = botDominant ? Math.min(wantGuards, Math.max(0, botCombat.length - 5)) : Math.min(wantGuards, Math.max(1, botCombat.length - 4));
+          const guardCount = botDominant ? Math.min(wantGuards, Math.max(0, homeEligible.length - 5)) : Math.min(wantGuards, Math.max(1, homeEligible.length - 4));
           for (let i = 0; i < guardCount; i++) shuffled[i].botRole = 'guard';
         } else {
-          // Even in defend posture, keep 3-5 random guards at home and send the rest (incl. ranged!) out to raid!
-          const guardCount = Math.min(wantGuards, botCombat.length);
+          const guardCount = Math.min(wantGuards, homeEligible.length);
           for (let i = guardCount; i < shuffled.length; i++) shuffled[i].botRole = 'scout';
         }
-      } else if (state.enemyOrder === 'defend' && botCombat.length >= 3 && !enemiesInBotDef) {
-        // Small early force: send 2-3 raiders (including archers!) instead of camping passively
-        const shuffled = [...botCombat].sort(() => Math.random() - 0.5);
+      } else if (state.enemyOrder === 'defend' && homeEligible.length >= 3 && !enemiesInBotDef) {
+        const shuffled = [...homeEligible].sort(() => Math.random() - 0.5);
         for (let i = 0; i < Math.min(3, shuffled.length - 1); i++) shuffled[i].botRole = 'scout';
       }
     }
@@ -839,7 +922,8 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
     // 3. Training Priority: ALWAYS Miners -> Soldiers -> (only leftover gold for Spells!)
     state.botTrainTimer -= dt;
     if (state.botTrainTimer <= 0) {
-      state.botTrainTimer = 1.05;
+      // Recruit faster when Bot has rich gold reserves (>= 1500) during 0-50% HP surge!
+      state.botTrainTimer = state.enemyGold >= 1500 ? 0.65 : 1.05;
       const stg = STAGES[state.stage];
       const bMiners = countMiners(1);
       const bMelee = botCombat.filter(u => !SPECS[u.type].ranged).length;
@@ -960,6 +1044,14 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       state.statueShieldFrame = (state.statueShieldFrame + 1) % 16;
     }
 
+    // Gentle ambient Frost Night snowfall drift
+    for (const sf of state.snowflakes) {
+      sf.x += sf.vx * dt;
+      sf.y += sf.vy * dt;
+      if (sf.x < 0) sf.x += VIEW_W;
+      if (sf.y > VIEW_H) { sf.y -= VIEW_H; sf.x = (sf.x + 97) % VIEW_W; }
+    }
+
     // Balanced Stick War economy: +12/s base + 35/s per active miner!
     state.gold += 12 * dt;
     state.enemyGold += 12 * dt;
@@ -1024,13 +1116,14 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
     stepBotAI(dt);
 
     // Precompute SINGLE closest eligible Crate Collector per side (ONLY sword / sparta / archer!)
+    // Applies independently on EITHER half — chosen collector is exempt from committedAcross!
     const crateRunner = [null, null];
     if (state.crate && state.crate.dropY >= state.crate.y && state.crate.carrierId === null) {
       for (const side of [0, 1]) {
         const eligible = state.units.filter(u => {
           if (u.side !== side || u.hp <= 0) return false;
           if (!['sword', 'sparta', 'archer'].includes(u.type)) return false;
-          if (side === 0) return state.order === 'attack';
+          if (side === 0) return state.order !== 'retreat' || (u.microOrder && u.microOrder.type === 'attack');
           return u.botRole !== 'guard';
         });
         if (eligible.length > 0) {
@@ -1040,7 +1133,7 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       }
     }
 
-    // Dynamic Defense Lines: highest living Miner + 1 Giant height (GIANT_H = 96px)!
+    // Static-Anchor Defense Lines: furthest assigned Gold Mine + 1 Sword body (+32px) — ZERO jitter!
     const defFront = [getDefenseFrontX(0), getDefenseFrontX(1)];
 
     // Zone threats & frontlines
@@ -1072,6 +1165,11 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       }
       u.slowTimer = Math.max(0, u.slowTimer - dt);
       u.stunTimer = Math.max(0, u.stunTimer - dt);
+      u.hurtRetreatTimer = Math.max(0, (u.hurtRetreatTimer || 0) - dt);
+      // Track Bot combat units that have crossed onto Player's half (they stay committed to fighting!)
+      if (u.side === 1 && u.type !== 'miner' && u.x < CENTER_X) {
+        u.committedAcross = true;
+      }
       const speedMul = u.slowTimer > 0 ? 0.5 : 1.0;
 
       u.cd = Math.max(0, u.cd - dt * speedMul);
@@ -1166,8 +1264,10 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       if (u.type === 'miner') {
         const m = u.mine >= 0 ? MINES[u.mine] : MINES[u.side * 4];
         const isSafeMine = m.zone === 'safe';
+        const isForcedMicro = u.side === 0 && state.selectedIds.has(u.id) && u.microOrder && u.microOrder.type === 'mine';
         const defThreat = enemiesInDef[u.side] > 0 && !(alliesInDef[u.side] >= enemiesInDef[u.side] * 2);
-        const mustRetreat = globalOrd === 'retreat' || (!isSafeMine && defThreat);
+        // Miner hit by enemy ALWAYS retreats automatically (even when friendly troops are present!) unless forced-mine!
+        const mustRetreat = globalOrd === 'retreat' || (!isForcedMicro && (u.hurtRetreatTimer > 0 || (!isSafeMine && defThreat)));
 
         // Sheltered miners wait deeply in Safe Zone (behind camera margin if needed!)
         const gx = mustRetreat ? (u.side === 0 ? -24 - (u.id % 4) * 14 : WORLD_W + 24 + (u.id % 4) * 14) : (m.x + (u.side === 0 ? -44 : 44));
@@ -1190,12 +1290,27 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
         continue;
       }
 
-      // 2. SUPPLY CRATE CARRIER -> sprint home to own Statue center!
+      // 2. SUPPLY CRATE CARRIER -> sprint home to own Statue center! (Exempt from committedAcross & retreat!)
       if (state.crate && state.crate.carrierId === u.id) {
         const homeStatue = u.side === 0 ? STATUE_L : STATUE_R;
         const dx = homeStatue - u.x;
         u.facing = Math.sign(dx) || (u.side === 0 ? -1 : 1);
         u.x += u.facing * Math.min(Math.abs(dx), spec.speed * 1.08 * speedMul * dt);
+        setAction(u, spec.moveAct);
+        continue;
+      }
+
+      // 2B. SINGLE CLOSEST ELIGIBLE COLLECTOR RUNS FOR CRATE (Exempt from committedAcross & Bot retreat!)
+      if (state.crate && state.crate.carrierId === null && crateRunner[u.side] === u.id) {
+        const cdx = state.crate.x - u.x, cdy = state.crate.y - u.y, cd = Math.hypot(cdx, cdy);
+        if (cd <= 22) {
+          state.crate.carrierId = u.id;
+          setToast(`${u.side === 0 ? 'QUÂN BẠN' : 'QUÂN BOT'} (${spec.name}) đã nhặt thính! Đang chạy về tượng!`, '#ffe173', 2.4);
+          continue;
+        }
+        u.facing = Math.sign(cdx) || u.facing;
+        u.x += (cdx / cd) * Math.min(cd, spec.speed * 1.12 * speedMul * dt);
+        u.y += (cdy / cd) * Math.min(cd, spec.speed * 0.7 * speedMul * dt);
         setAction(u, spec.moveAct);
         continue;
       }
@@ -1213,13 +1328,14 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       const foe = foes[0];
       const foeDist = foe ? Math.hypot(foe.x - u.x, (foe.y - u.y) * 1.15) : Infinity;
 
-      // 3. HALF-WIDTH SAFE ZONE SHELTER (Only when global RETREAT order is active — Bot Archers/Mages ALWAYS deploy out!)
+      // 3. HALF-WIDTH SAFE ZONE SHELTER (Bot units already committedAcross on Player half do NOT turn back!)
       const inOwnSafe = u.side === 0 ? u.x <= SAFE_L : u.x >= SAFE_R;
       const playerRangedWaitMelee = u.side === 0 && spec.ranged && globalOrd !== 'retreat' && inOwnSafe &&
         meleeOutOfSafe[0] < 1 &&
         state.units.some(m => m.side === 0 && m.type !== 'miner' && !SPECS[m.type].ranged && m.hp > 0 && m.x <= SAFE_L + 10);
+      const shouldRetreat = globalOrd === 'retreat' && !(u.side === 1 && u.committedAcross);
 
-      if (globalOrd === 'retreat' || playerRangedWaitMelee) {
+      if (shouldRetreat || playerRangedWaitMelee) {
         const edgeX = u.side === 0
           ? (spec.ranged ? (68 + (u.laneFrac - 0.5) * 28) : (-20 - (u.id % 5) * 16))
           : (spec.ranged ? (WORLD_W - 68 - (u.laneFrac - 0.5) * 28) : (WORLD_W + 20 + (u.id % 5) * 16));
@@ -1240,25 +1356,11 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
         continue;
       }
 
-      // 4. SINGLE CLOSEST ELIGIBLE COLLECTOR RUNS FOR CRATE (All other soldiers keep fighting & screening!)
-      if (state.crate && state.crate.carrierId === null && crateRunner[u.side] === u.id) {
-        const cdx = state.crate.x - u.x, cdy = state.crate.y - u.y, cd = Math.hypot(cdx, cdy);
-        if (cd <= 22) {
-          state.crate.carrierId = u.id;
-          setToast(`${u.side === 0 ? 'QUÂN BẠN' : 'QUÂN BOT'} (${spec.name}) đã nhặt thính! Đang chạy về tượng!`, '#ffe173', 2.4);
-          continue;
-        }
-        u.facing = Math.sign(cdx) || u.facing;
-        u.x += (cdx / cd) * Math.min(cd, spec.speed * 1.12 * speedMul * dt);
-        u.y += (cdy / cd) * Math.min(cd, spec.speed * 0.7 * speedMul * dt);
-        setAction(u, spec.moveAct);
-        continue;
-      }
-
-      // 5. COMBAT & DYNAMIC DEFENSE ECHELON POSITIONING
-      const effOrd = u.side === 1
-        ? (u.botRole === 'scout' ? 'attack' : (u.botRole === 'guard' ? 'defend' : globalOrd))
-        : globalOrd;
+      // 5. COMBAT & STATIC-ANCHOR DEFENSE ECHELON POSITIONING
+      // Bot units already committed across CENTER_X ALWAYS stay on 'attack' (never awkwardly retreat mid-fight!)
+      const effOrd = u.side === 0
+        ? ((u.microOrder && u.microOrder.type !== 'mine') ? u.microOrder.type : globalOrd)
+        : (u.committedAcross ? 'attack' : (u.botRole === 'scout' ? 'attack' : (u.botRole === 'guard' ? 'defend' : globalOrd)));
 
       if (u.type === 'sparta' && u.spearState === 0 && foe && foeDist > 75 && foeDist < 160 && effOrd === 'attack' && u.specialCd <= 0) {
         u.facing = Math.sign(foe.x - u.x) || 1;
@@ -1281,8 +1383,13 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
         let gx;
         let gy = u.y;
         let engagingFoe = false;
-        if (effOrd === 'defend') {
-          // Dynamic Defense Front = highest living allied Miner + 1 Giant height (protects ALL active miners + Statue!)
+        if (u.side === 0 && u.microOrder && u.microOrder.x !== undefined) {
+          gx = u.microOrder.x + (u.laneFrac - 0.5) * 44;
+          if (u.microOrder.type === 'attack' && foe && Math.abs(foe.x - u.microOrder.x) < 180) {
+            gx = foe.x; gy = foe.y; engagingFoe = true;
+          }
+        } else if (effOrd === 'defend') {
+          // Static-Anchor Defense Front = furthest assigned Gold Mine + 1 Sword body (NEVER jitters when miners walk!)
           const frontX = defFront[u.side];
           const defTarget = u.side === 0
             ? getDiagonalStagingX(u, Math.max(STATUE_L + 20, frontX - 240), frontX)
@@ -1352,6 +1459,7 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       const u = state.units[i];
       if (u.hp <= 0) {
         if (u.side === 1 && u.type !== 'miner') state.recentBotDeaths.push(state.time);
+        state.selectedIds.delete(u.id);
         state.corpses.push({ type: u.type, side: u.side, x: u.x, y: u.y, facing: u.facing, frame: 0, acc: 0, ttl: 2.2 });
         state.units.splice(i, 1);
       }
@@ -1724,6 +1832,10 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
           const x = Math.round(u.x), y = Math.round(u.y);
           const sw = u.type === 'giant' ? 24 : 11;
           ctx.fillStyle = 'rgba(12, 26, 38, 0.28)'; ctx.fillRect(x - sw, y - 1, sw * 2, 4);
+          if (state.selectedIds.has(u.id)) {
+            ctx.strokeStyle = '#6ef2ff'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.ellipse(x, y + 1, sw + 6, 5, 0, 0, Math.PI * 2); ctx.stroke();
+          }
           drawUnitSprite(u.type, u.side, u.action, u.frame, x, y, u.facing);
           if (u.slowTimer > 0) { ctx.fillStyle = '#9ad4ff'; ctx.fillRect(x - 6, y - 3, 12, 2); }
           if (state.crate && state.crate.carrierId === u.id) {
@@ -1834,10 +1946,9 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       }
     }
 
-    // Directional Spell Targeting Reticle + Enemy-Half Frontier Limit Line!
+    // Directional Spell or Micro Point Targeting Reticle + Enemy-Half Frontier Limit Line!
     if (state.armedSpell) {
       const bounds = getSpellXBounds(0);
-      // Draw subtle glowing frontier boundary showing max cast reach on enemy half
       ctx.save();
       ctx.strokeStyle = 'rgba(110, 242, 255, 0.65)';
       ctx.lineWidth = 1.5;
@@ -1863,6 +1974,17 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
         ctx.fillRect(Math.round(wx) - 8, Math.round(wy) - 1, 16, 2);
         ctx.restore();
       }
+    } else if (mouseView.inside && state.microOrderMode) {
+      const wx = mouseView.x + camX;
+      const wy = Math.max(GROUND_TOP + 8, Math.min(GROUND_BOT - 6, mouseView.y));
+      const col = state.microOrderMode === 'attack' ? '#ff6b5e' : '#81c8cb';
+      ctx.save();
+      ctx.strokeStyle = col; ctx.fillStyle = col; ctx.globalAlpha = 0.16;
+      ctx.beginPath(); ctx.ellipse(Math.round(wx), Math.round(wy), 28, 10, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 0.92; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillRect(Math.round(wx) - 1, Math.round(wy) - 8, 2, 16);
+      ctx.fillRect(Math.round(wx) - 8, Math.round(wy) - 1, 16, 2);
+      ctx.restore();
     }
 
     ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
@@ -1872,6 +1994,21 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
     }
 
     ctx.restore(); // end world transform
+
+    // Crisp Frost Night ambient falling snow particles
+    ctx.fillStyle = 'rgba(232, 250, 255, 0.72)';
+    for (const sf of state.snowflakes) {
+      ctx.fillRect(Math.round(sf.x), Math.round(sf.y), sf.sz, sf.sz);
+    }
+
+    if (dragBox) {
+      const rx = Math.min(dragBox.sx, dragBox.ex), ry = Math.min(dragBox.sy, dragBox.ey);
+      const rw = Math.abs(dragBox.ex - dragBox.sx), rh = Math.abs(dragBox.ey - dragBox.sy);
+      ctx.save();
+      ctx.fillStyle = 'rgba(110, 242, 255, 0.16)'; ctx.fillRect(rx, ry, rw, rh);
+      ctx.strokeStyle = '#6ef2ff'; ctx.lineWidth = 1.5; ctx.strokeRect(rx, ry, rw, rh);
+      ctx.restore();
+    }
 
     if (state.toast && state.toast.life > 0) {
       ctx.save();
@@ -1915,7 +2052,7 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       if (state.crate) { mctx.fillStyle = '#ffe173'; mctx.fillRect(Math.round((state.crate.x / WORLD_W) * mw) - 2, 3, 5, 5); }
       for (const u of state.units) {
         if (u.x < 0 || u.x > WORLD_W) continue;
-        mctx.fillStyle = u.side === 0 ? '#72e3ea' : '#ff6859';
+        mctx.fillStyle = state.selectedIds.has(u.id) ? '#ffffff' : (u.side === 0 ? '#72e3ea' : '#ff6859');
         const h = u.type === 'giant' ? 10 : 6;
         mctx.fillRect(Math.round((u.x / WORLD_W) * mw) - 1, Math.round(mh * 0.58 - h), u.type === 'giant' ? 3 : 2, h);
       }
@@ -1942,6 +2079,9 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       botPhase: state.botPhase,
       spells: { ...state.spells },
       armedSpell: state.armedSpell,
+      microMode: state.microMode,
+      microOrderMode: state.microOrderMode,
+      selectedCount: state.selectedIds.size,
       crateTimer: state.crate ? 0 : Math.ceil(state.crateTimer),
       crateActive: !!state.crate,
       winner: state.winner,
@@ -1955,7 +2095,8 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
 
   canvas.addEventListener('contextmenu', e => {
     e.preventDefault();
-    if (state.armedSpell) { state.armedSpell = null; updateCursor(); notifyHud(); }
+    if (state.armedSpell || state.microOrderMode) { state.armedSpell = null; state.microOrderMode = null; updateCursor(); notifyHud(); }
+    else if (state.selectedIds.size > 0) clearSelection();
   });
 
   canvas.addEventListener('mousedown', e => {
@@ -1963,18 +2104,48 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
     const pt = getViewCoords(e);
     const wx = pt.x + camX, wy = pt.y;
     if (state.armedSpell) { castSpellAt(state.armedSpell, wx, wy, 0, false); return; }
+    if (state.microOrderMode) {
+      const kind = state.microOrderMode;
+      const clampedX = Math.max(SAFE_L + 10, Math.min(SAFE_R - 10, wx));
+      for (const u of state.units) {
+        if (u.side === 0 && state.selectedIds.has(u.id)) u.microOrder = { type: kind, x: clampedX, y: wy };
+      }
+      setToast(`Đã chỉ định ${state.selectedIds.size} unit ${kind === 'attack' ? 'TIẾN CÔNG' : 'GIỮ ĐIỂM'}!`, '#6ef2ff', 2.0);
+      state.microOrderMode = null; updateCursor(); notifyHud(); return;
+    }
+    if (state.microMode) { dragBox = { sx: pt.x, sy: pt.y, ex: pt.x, ey: pt.y, shift: e.shiftKey }; return; }
     draggingCam = true; dragStartX = e.clientX; camStartX = targetCamX; canvas.style.cursor = 'grabbing';
   });
 
   window.addEventListener('mousemove', e => {
     const pt = getViewCoords(e);
     mouseView = { x: pt.x, y: pt.y, inside: pt.x >= 0 && pt.x <= VIEW_W && pt.y >= 0 && pt.y <= VIEW_H };
+    if (dragBox) { dragBox.ex = pt.x; dragBox.ey = pt.y; return; }
     if (!draggingCam) return;
     const dx = (e.clientX - dragStartX) * (VIEW_W / canvas.getBoundingClientRect().width);
     targetCamX = camStartX - dx;
   });
 
   window.addEventListener('mouseup', () => {
+    if (dragBox) {
+      const rx0 = Math.min(dragBox.sx, dragBox.ex) + camX, rx1 = Math.max(dragBox.sx, dragBox.ex) + camX;
+      const ry0 = Math.min(dragBox.sy, dragBox.ey), ry1 = Math.max(dragBox.sy, dragBox.ey);
+      const isClick = (rx1 - rx0 < 8 && ry1 - ry0 < 8);
+      if (!dragBox.shift) clearSelection();
+      if (isClick) {
+        const hit = state.units
+          .filter(u => u.side === 0 && u.hp > 0 && Math.abs(u.x - rx0) <= 22 && Math.abs(u.y - 24 - ry0) <= 34)
+          .sort((a, b) => Math.hypot(a.x - rx0, a.y - 24 - ry0) - Math.hypot(b.x - rx0, b.y - 24 - ry0))[0];
+        if (hit) state.selectedIds.add(hit.id);
+      } else {
+        for (const u of state.units) {
+          if (u.side === 0 && u.hp > 0 && u.x >= rx0 - 10 && u.x <= rx1 + 10 && (u.y - 20) >= ry0 - 16 && (u.y - 20) <= ry1 + 24) {
+            state.selectedIds.add(u.id);
+          }
+        }
+      }
+      dragBox = null; notifyHud(); return;
+    }
     if (draggingCam) { draggingCam = false; updateCursor(); }
   });
 
@@ -1994,7 +2165,8 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
     const k = e.key.toLowerCase();
     keys.add(k);
     if (k === 'escape') {
-      if (state.armedSpell) { state.armedSpell = null; updateCursor(); notifyHud(); }
+      if (state.armedSpell || state.microOrderMode) { state.armedSpell = null; state.microOrderMode = null; updateCursor(); notifyHud(); }
+      else if (state.selectedIds.size > 0 || state.microMode) toggleMicroMode(false);
       return;
     }
     if (k === '1') spawn('miner', 0);
@@ -2006,6 +2178,7 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
     else if (k === 'w') setOrder('retreat');
     else if (k === 'q') setOrder('defend');
     else if (k === 'e') setOrder('attack');
+    else if (k === 'c') toggleMicroMode();
     else if (k === 'z') armSpell('shield');
     else if (k === 'g') armSpell('statueShield');
     else if (k === 'x') armSpell('slow');
@@ -2036,6 +2209,9 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
     recruit: type => spawn(type, 0),
     setOrder,
     togglePause,
+    toggleMicroMode,
+    armMicroOrder,
+    clearSelection,
     buySpell: key => buySpell(key, 0),
     armSpell,
     setStage: n => reset(n),
@@ -2045,12 +2221,15 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       stepFixed: dt => step(dt),
       spawnUnit: (type, side, x, y, free = true) => spawn(type, side, x, y, free),
       castSpellAt,
+      damageUnit,
       damageStatueIfNear,
       getSpellXBounds,
       getDefenseFrontX,
       getPopUsed,
       SPECS,
       GIANT_H,
+      SWORD_BODY,
+      MINES,
     },
   };
 };

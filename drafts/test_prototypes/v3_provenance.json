@@ -2,7 +2,7 @@
   "schema": "stickman-war.v3-prototypes.v5",
   "route": "procedural-hibit-pipeline + approved-assets + pixelfx + sideview-ai-props",
   "credit": 0,
-  "ui_locked": "frost_slate (Tiny5 / VT323, top-left 6 units + 5 stockpilable spells incl. Statue Shield, top-right gold+unit cap+global orders, bottom-center 7-zone radar)",
+  "ui_locked": "frost_slate (Tiny5 / VT323, top-left 6 units + 5 stockpilable spells incl. Statue Shield, top-right gold+unit cap+orders+micro-select, bottom-center 7-zone radar)",
   "map": {
     "id": "map_frost_wide",
     "script": "drafts/test_prototypes/generate_v3_frost_map_wide.py",
