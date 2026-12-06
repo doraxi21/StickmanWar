@@ -1,10 +1,9 @@
-"""Upgraded 3200x360 (5 full 640x360 viewports) panoramic Hi-Bit Frost Night map
-with genuine 2D Side-View Hi-Bit extracted props (Nordic stone ruin arch, glowing runestone,
-ice crystal clusters, snow-laden pine & ice-lantern graves) placed non-repetitively along
-the horizon snowline (ZERO flat Pillow boxes, ZERO flags, ZERO dashed lines) + 7-zone
-map template JSON with a spacious 960px Central Clash Zone.
+"""Upgraded TRUE HD Hi-Bit (6400x720 render / 3200x360 logical = 5 full 1280x720 viewports)
+panoramic Frost Night map with 1:1 HD extracted 2D Side-View Hi-Bit props (Nordic stone ruin arch,
+glowing runestone, ice crystal clusters, snow-laden pine & ice-lantern graves) blended cleanly
+into the snowline (ZERO bottom black sticker edges, ZERO flags, ZERO dashed lines).
 
-Outputs crisp nearest-neighbor parallax layers + composite preview + template JSON into:
+Outputs crisp HD parallax layers + composite preview + template JSON into:
   animation/test/v3/map_frost_wide/
 """
 
@@ -22,10 +21,12 @@ V3_DIR = ROOT / "animation" / "test" / "v3"
 PROPS_DIR = V3_DIR / "props"
 OUT_DIR = V3_DIR / "map_frost_wide"
 
-VIEW_W = 640
-VIEW_H = 360
-WORLD_W = 3200
-HORIZON_Y = 176
+# Logical coordinates remain 640x360 / 3200x360; rendered at true 2x HD Hi-Bit (1280x720 / 6400x720)!
+SCALE = 2
+VIEW_W = 640 * SCALE       # 1280
+VIEW_H = 360 * SCALE       # 720
+WORLD_W = 3200 * SCALE     # 6400
+HORIZON_Y = 176 * SCALE    # 352
 
 # Locked Frost Night Hi-Bit palette
 SKY_0 = (11, 25, 44, 255)
@@ -62,41 +63,45 @@ EARTH_MID = (150, 106, 62, 255)
 def build_sky_moon() -> Image.Image:
     im = Image.new("RGBA", (VIEW_W, VIEW_H), SKY_0)
     d = ImageDraw.Draw(im)
-    d.rectangle((0, 0, VIEW_W, 54), fill=SKY_0)
-    d.rectangle((0, 54, VIEW_W, 106), fill=SKY_1)
-    d.rectangle((0, 106, VIEW_W, 152), fill=SKY_2)
-    d.rectangle((0, 152, VIEW_W, 210), fill=SKY_3)
+    d.rectangle((0, 0, VIEW_W, 54 * SCALE), fill=SKY_0)
+    d.rectangle((0, 54 * SCALE, VIEW_W, 106 * SCALE), fill=SKY_1)
+    d.rectangle((0, 106 * SCALE, VIEW_W, 152 * SCALE), fill=SKY_2)
+    d.rectangle((0, 152 * SCALE, VIEW_W, 210 * SCALE), fill=SKY_3)
 
-    mx, my = 320, 102
+    mx, my = 320 * SCALE, 102 * SCALE
     for r, col in [
         (112, HALO_0), (94, HALO_1), (78, HALO_2),
         (65, HALO_3), (56, MOON_OUT), (46, MOON_IN),
     ]:
-        d.ellipse((mx - r, my - r, mx + r, my + r), fill=col)
+        rs = r * SCALE
+        d.ellipse((mx - rs, my - rs, mx + rs, my + rs), fill=col)
 
     for cx, cy, cr in [(296, 86, 9), (338, 118, 7), (344, 82, 5), (308, 126, 6)]:
-        d.ellipse((cx - cr, cy - cr, cx + cr, cy + cr), fill=MOON_OUT)
+        cxs, cys, crs = cx * SCALE, cy * SCALE, cr * SCALE
+        d.ellipse((cxs - crs, cys - crs, cxs + crs, cys + crs), fill=MOON_OUT)
 
     rng = random.Random(303)
-    for _ in range(58):
-        sx = rng.randint(8, VIEW_W - 8)
-        sy = rng.randint(6, 146)
-        if math.hypot(sx - mx, sy - my) < 118:
+    for _ in range(96):
+        sx = rng.randint(12, VIEW_W - 12)
+        sy = rng.randint(10, 148 * SCALE)
+        if math.hypot(sx - mx, sy - my) < 118 * SCALE:
             continue
-        sz = 2 if rng.random() < 0.25 else 1
+        sz = 3 if rng.random() < 0.25 else 2
         d.rectangle((sx, sy, sx + sz - 1, sy + sz - 1), fill=STAR_COL)
     return im
 
 
 def build_mountains() -> Image.Image:
-    w, h = 1920, 220
+    w, h = 1920 * SCALE, 220 * SCALE
     im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
 
     far_peaks = [
-        (0, h), (0, 142), (120, 100), (245, 134), (380, 86), (510, 126),
-        (650, 92), (795, 130), (930, 80), (1075, 122), (1210, 90),
-        (1365, 132), (1505, 84), (1650, 124), (1790, 94), (w, 136), (w, h),
+        (0, h), (0, 142 * SCALE), (120 * SCALE, 100 * SCALE), (245 * SCALE, 134 * SCALE),
+        (380 * SCALE, 86 * SCALE), (510 * SCALE, 126 * SCALE), (650 * SCALE, 92 * SCALE),
+        (795 * SCALE, 130 * SCALE), (930 * SCALE, 80 * SCALE), (1075 * SCALE, 122 * SCALE),
+        (1210 * SCALE, 90 * SCALE), (1365 * SCALE, 132 * SCALE), (1505 * SCALE, 84 * SCALE),
+        (1650 * SCALE, 124 * SCALE), (1790 * SCALE, 94 * SCALE), (w, 136 * SCALE), (w, h),
     ]
     d.polygon(far_peaks, fill=MTN_FAR)
 
@@ -105,13 +110,14 @@ def build_mountains() -> Image.Image:
         (850, 86, 136), (1055, 58, 162), (1260, 88, 132), (1465, 66, 152),
         (1675, 84, 140), (1855, 72, 120),
     ]
-    for px, py, half_w in peaks:
-        d.polygon([(px - half_w, h), (px, py), (px + 12, h)], fill=MTN_DARK)
-        d.polygon([(px, py), (px + half_w, h), (px + 8, h)], fill=MTN_MID)
+    for px0, py0, hw0 in peaks:
+        px, py, half_w = px0 * SCALE, py0 * SCALE, hw0 * SCALE
+        d.polygon([(px - half_w, h), (px, py), (px + 12 * SCALE, h)], fill=MTN_DARK)
+        d.polygon([(px, py), (px + half_w, h), (px + 8 * SCALE, h)], fill=MTN_MID)
         snow_y = py + int((h - py) * 0.36)
         d.polygon([
-            (px, py), (px + int(half_w * 0.44), snow_y), (px + int(half_w * 0.24), snow_y - 6),
-            (px + int(half_w * 0.10), snow_y + 7), (px - int(half_w * 0.16), snow_y - 4),
+            (px, py), (px + int(half_w * 0.44), snow_y), (px + int(half_w * 0.24), snow_y - 6 * SCALE),
+            (px + int(half_w * 0.10), snow_y + 7 * SCALE), (px - int(half_w * 0.16), snow_y - 4 * SCALE),
         ], fill=MTN_SNOW)
         d.polygon([
             (px, py), (px + int(half_w * 0.28), py + int((h - py) * 0.22)),
@@ -121,73 +127,75 @@ def build_mountains() -> Image.Image:
 
 
 def build_trees() -> Image.Image:
-    w, h = 2400, 120
+    w, h = 2400 * SCALE, 120 * SCALE
     im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     rng = random.Random(707)
-    d.rectangle((0, h - 22, w, h), fill=PINE_DARK)
+    d.rectangle((0, h - 22 * SCALE, w, h), fill=PINE_DARK)
 
     for row_col, base_off, min_h, max_h in [(PINE_MID, 18, 34, 62), (PINE_DARK, 14, 36, 70)]:
-        x = rng.randint(0, 8)
+        x = rng.randint(0, 8) * SCALE
         while x < w:
-            tw = rng.randint(14, 26)
-            th = rng.randint(min_h, max_h)
+            tw = rng.randint(14, 26) * SCALE
+            th = rng.randint(min_h, max_h) * SCALE
             cx = x + tw // 2
-            top_y = h - base_off - th
+            top_y = h - base_off * SCALE - th
             for tier in range(3):
                 ty = top_y + tier * (th // 4)
                 bw = int(tw * (0.42 + tier * 0.31))
                 d.polygon([(cx, ty), (cx - bw, ty + th // 2), (cx + bw, ty + th // 2)], fill=row_col)
-            x += rng.randint(11, 19)
+            x += rng.randint(11, 19) * SCALE
     return im
 
 
-def paste_prop(
+def paste_prop_hd(
     canvas: Image.Image,
     prop_img: Image.Image,
-    cx: int,
-    base_y: int,
+    cx_logical: int,
+    base_y_logical: int,
     scale: float = 1.0,
     flip_x: bool = False,
 ) -> None:
-    """Composite a Hi-Bit 2D side-view prop onto the snow horizon with nearest-neighbor clarity."""
+    """Composite a 1:1 HD Hi-Bit 2D side-view prop onto the 6400x720 snow horizon."""
     p = prop_img
     if flip_x:
         p = p.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
     if abs(scale - 1.0) > 1e-3:
-        nw = max(8, round(p.width * scale))
-        nh = max(8, round(p.height * scale))
+        nw = max(16, round(p.width * scale))
+        nh = max(16, round(p.height * scale))
         p = p.resize((nw, nh), Image.Resampling.NEAREST)
+    cx = cx_logical * SCALE
+    by = base_y_logical * SCALE
     px = int(cx - p.width // 2)
-    py = int(base_y - p.height)
-    # Soft contact snow shadow right beneath the flat base
+    py = int(by - p.height)
+    # Soft snowdrift shadow blending cleanly beneath the snow base (NO black line!)
     d = ImageDraw.Draw(canvas)
-    d.ellipse((px + 4, base_y - 4, px + p.width - 4, base_y + 3), fill=SNOW_SHADE)
+    d.ellipse((px + 10, by - 7, px + p.width - 10, by + 6), fill=SNOW_SHADE)
     canvas.alpha_composite(p, (px, py))
 
 
-def build_ground_3200() -> Image.Image:
+def build_ground_6400() -> Image.Image:
     im = Image.new("RGBA", (WORLD_W, VIEW_H), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
 
-    # 3 crisp snow depth contours across 3200px
+    # 3 crisp snow depth contours across 6400px
     pts = (
         [(0, VIEW_H)]
-        + [(x, int(HORIZON_Y + math.sin(x * 0.0065) * 8 + math.cos(x * 0.017) * 4)) for x in range(0, WORLD_W + 16, 16)]
+        + [(x * SCALE, int((176 + math.sin(x * 0.0065) * 8 + math.cos(x * 0.017) * 4) * SCALE)) for x in range(0, 3201, 12)]
         + [(WORLD_W, VIEW_H)]
     )
     d.polygon(pts, fill=SNOW_MID)
 
     pts2 = (
         [(0, VIEW_H)]
-        + [(x, int(HORIZON_Y + 26 + math.sin(x * 0.0085 + 1.2) * 7)) for x in range(0, WORLD_W + 24, 24)]
+        + [(x * SCALE, int((202 + math.sin(x * 0.0085 + 1.2) * 7) * SCALE)) for x in range(0, 3201, 16)]
         + [(WORLD_W, VIEW_H)]
     )
     d.polygon(pts2, fill=SNOW_BRIGHT)
 
     pts3 = (
         [(0, VIEW_H)]
-        + [(x, int(228 + math.sin(x * 0.005 + 2.4) * 5)) for x in range(0, WORLD_W + 32, 32)]
+        + [(x * SCALE, int((228 + math.sin(x * 0.005 + 2.4) * 5) * SCALE)) for x in range(0, 3201, 24)]
         + [(WORLD_W, VIEW_H)]
     )
     d.polygon(pts3, fill=SNOW_HIGH)
@@ -200,24 +208,26 @@ def build_ground_3200() -> Image.Image:
         (2385, 340, 130, 12), (2665, 292, 112, 9), (2940, 336, 126, 11),
         (3110, 296, 84, 9),
     ]
-    for x, y, w, h in drifts:
-        d.polygon([(x, y), (x + w, y - h // 2), (x + w - 18, y + h // 2), (x - 14, y + h // 3)], fill=SNOW_SHADE)
+    for x0, y0, w0, h0 in drifts:
+        x, y, w, h = x0 * SCALE, y0 * SCALE, w0 * SCALE, h0 * SCALE
+        d.polygon([(x, y), (x + w, y - h // 2), (x + w - 18 * SCALE, y + h // 2), (x - 14 * SCALE, y + h // 3)], fill=SNOW_SHADE)
 
     # Subtle exposed frozen-earth ridges tucked right along upper snowbank
-    for ex, ey, ew in [
+    for ex0, ey0, ew0 in [
         (42, 212, 84), (490, 208, 78), (970, 212, 92), (1440, 208, 86),
         (1785, 212, 94), (2260, 208, 88), (2735, 212, 90), (3090, 209, 92),
     ]:
+        ex, ey, ew = ex0 * SCALE, ey0 * SCALE, ew0 * SCALE
         d.polygon(
-            [(ex, ey), (ex + ew // 3, ey - 6), (ex + int(ew * 0.72), ey - 4), (ex + ew, ey + 2), (ex + ew - 10, ey + 5), (ex + 8, ey + 4)],
+            [(ex, ey), (ex + ew // 3, ey - 6 * SCALE), (ex + int(ew * 0.72), ey - 4 * SCALE), (ex + ew, ey + 2 * SCALE), (ex + ew - 10 * SCALE, ey + 5 * SCALE), (ex + 8 * SCALE, ey + 4 * SCALE)],
             fill=EARTH_DARK,
         )
         d.polygon(
-            [(ex + 8, ey - 1), (ex + ew // 3, ey - 5), (ex + int(ew * 0.70), ey - 3), (ex + ew - 12, ey + 1)],
+            [(ex + 8 * SCALE, ey - 1 * SCALE), (ex + ew // 3, ey - 5 * SCALE), (ex + int(ew * 0.70), ey - 3 * SCALE), (ex + ew - 12 * SCALE, ey + 1 * SCALE)],
             fill=EARTH_MID,
         )
 
-    # Load real extracted 2D Side-View Hi-Bit props (fall back gracefully only if missing)
+    # Load 1:1 HD extracted 2D Side-View Hi-Bit props
     prop_files = {
         "ruin_arch": PROPS_DIR / "ruin_arch.png",
         "runestone": PROPS_DIR / "runestone.png",
@@ -226,42 +236,41 @@ def build_ground_3200() -> Image.Image:
     }
     props = {k: Image.open(p).convert("RGBA") for k, p in prop_files.items() if p.exists()}
 
-    # Carefully curated, non-repeating environmental landmarks across all 3200px!
-    # Every landmark rests flush on the snow horizon (y = 204..216), leaving the 2.5D combat lane (y = 236..344) 100% clean.
+    # Non-repeating environmental landmarks along snow horizon (y = 210..214 logical = 420..428 HD px)
     placements = [
-        # Player Defense & Safe flank
-        ("pine_grave",   210, 210, 0.96, False),
-        ("ice_crystals", 530, 214, 0.85, False),
-        # Player Attack zone
-        ("ruin_arch",    780, 212, 0.95, False),
-        ("pine_grave",  1025, 210, 0.88, True),
-        # Wide Central Clash Zone (1120..2080 — 960px open!)
+        ("pine_grave",    210, 211, 0.98, False),
+        ("ice_crystals",  530, 214, 0.88, False),
+        ("ruin_arch",     780, 212, 0.96, False),
+        ("pine_grave",   1025, 211, 0.90, True),
         ("ice_crystals", 1255, 214, 1.00, True),
-        ("runestone",    1600, 212, 1.05, False),  # Iconic glowing Frost Runestone marking midfield center!
-        ("ruin_arch",    1935, 212, 0.90, True),
-        # Enemy Attack zone
-        ("pine_grave",   2210, 210, 0.92, False),
-        ("ice_crystals", 2465, 214, 0.92, False),
-        # Enemy Defense & Safe flank
-        ("runestone",    2705, 211, 0.84, True),
-        ("pine_grave",   2995, 210, 0.96, True),
+        ("runestone",    1600, 212, 1.04, False),  # Iconic glowing Frost Runestone at midfield center!
+        ("ruin_arch",    1935, 212, 0.92, True),
+        ("pine_grave",   2210, 211, 0.94, False),
+        ("ice_crystals", 2465, 214, 0.94, False),
+        ("runestone",    2705, 212, 0.86, True),
+        ("pine_grave",   2995, 211, 0.98, True),
     ]
     for name, cx, by, sc, fl in placements:
         if name in props:
-            paste_prop(im, props[name], cx, by, scale=sc, flip_x=fl)
+            paste_prop_hd(im, props[name], cx, by, scale=sc, flip_x=fl)
 
-    # Subtle foreground snow tufts along very bottom rim (y = 352..359) for depth
-    for fx in (110, 390, 710, 1040, 1370, 1690, 2020, 2360, 2700, 3040):
-        d.polygon([(fx - 18, 360), (fx - 4, 351), (fx + 14, 353), (fx + 22, 360)], fill=SNOW_MID)
-        d.polygon([(fx - 12, 360), (fx - 2, 353), (fx + 10, 355), (fx + 14, 360)], fill=SNOW_HIGH)
+    # Subtle foreground snow tufts along very bottom rim
+    for fx0 in (110, 390, 710, 1040, 1370, 1690, 2020, 2360, 2700, 3040):
+        fx = fx0 * SCALE
+        d.polygon([(fx - 36, VIEW_H), (fx - 8, VIEW_H - 18), (fx + 28, VIEW_H - 14), (fx + 44, VIEW_H)], fill=SNOW_MID)
+        d.polygon([(fx - 24, VIEW_H), (fx - 4, VIEW_H - 14), (fx + 20, VIEW_H - 10), (fx + 28, VIEW_H)], fill=SNOW_HIGH)
 
     return im
 
 
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    # Clean old 1920px filenames if present
-    for old_name in ("layer_ground_1920.png", "plate_frost_1920.png", "layer_mountains_1280.png", "layer_trees_1600.png"):
+    for old_name in (
+        "layer_ground_1920.png", "plate_frost_1920.png",
+        "layer_mountains_1280.png", "layer_trees_1600.png",
+        "layer_mountains_1920.png", "layer_trees_2400.png",
+        "layer_ground_3200.png", "plate_frost_3200.png",
+    ):
         old_p = OUT_DIR / old_name
         if old_p.exists():
             old_p.unlink()
@@ -269,41 +278,42 @@ def main() -> None:
     sky = build_sky_moon()
     mtns = build_mountains()
     trees = build_trees()
-    ground = build_ground_3200()
+    ground = build_ground_6400()
 
     sky.save(OUT_DIR / "layer_sky_moon.png")
-    mtns.save(OUT_DIR / "layer_mountains_1920.png")
-    trees.save(OUT_DIR / "layer_trees_2400.png")
-    ground.save(OUT_DIR / "layer_ground_3200.png")
+    mtns.save(OUT_DIR / "layer_mountains_3840.png")
+    trees.save(OUT_DIR / "layer_trees_4800.png")
+    ground.save(OUT_DIR / "layer_ground_6400.png")
 
+    # Save 3200x360 half-scale preview plate for lightweight overview while layers stay full 6400x720 HD!
     comp = Image.new("RGBA", (WORLD_W, VIEW_H), SKY_0)
     for tx in range(0, WORLD_W, VIEW_W):
         if tx == VIEW_W * 2:
             comp.alpha_composite(sky, (tx, 0))
         else:
-            strip = sky.crop((0, 0, 180, VIEW_H)).resize((VIEW_W, VIEW_H), Image.Resampling.NEAREST)
+            strip = sky.crop((0, 0, 360, VIEW_H)).resize((VIEW_W, VIEW_H), Image.Resampling.NEAREST)
             comp.alpha_composite(strip, (tx, 0))
-    comp.alpha_composite(mtns, (0, 26))
-    comp.alpha_composite(mtns.crop((0, 0, WORLD_W - 1920, 220)), (1920, 26))
-    comp.alpha_composite(trees, (0, 100))
-    comp.alpha_composite(trees.crop((0, 0, WORLD_W - 2400, 120)), (2400, 100))
+    comp.alpha_composite(mtns, (0, 26 * SCALE))
+    comp.alpha_composite(mtns.crop((0, 0, WORLD_W - mtns.width, mtns.height)), (mtns.width, 26 * SCALE))
+    comp.alpha_composite(trees, (0, 100 * SCALE))
+    comp.alpha_composite(trees.crop((0, 0, WORLD_W - trees.width, trees.height)), (trees.width, 100 * SCALE))
     comp.alpha_composite(ground, (0, 0))
-    comp.save(OUT_DIR / "plate_frost_3200.png")
+    comp.save(OUT_DIR / "plate_frost_6400.png")
 
-    # 7-Zone Map Composition Blueprint (3200px = 5.0 viewports):
-    # an toan____|-----thu------|>>>>>cong>>>>>|...........giao tranh (960px).............|<<<<<<cong<<<<<|----thu-----|____an toan
     template = {
-        "schema": "stickman-war.map-template.v3",
-        "template_id": "frost_night_standard_7zone_3200",
-        "note": "Standard 2D Hi-Bit 3200px (5-viewport) 7-zone Frost Night map with 960px Central Clash Zone, side-view Hi-Bit props, and wooden stakes borders.",
-        "viewport": [VIEW_W, VIEW_H],
-        "render_scale": 2,
-        "world_size": [WORLD_W, VIEW_H],
+        "schema": "stickman-war.map-template.v4",
+        "template_id": "frost_night_hd_7zone_3200",
+        "note": "HD Hi-Bit 1280x720 (6400x720 render / 3200x360 logical = 5 viewports) 7-zone Frost Night map with 960px logical Central Clash Zone and 1:1 HD side-view props.",
+        "viewport": [640, 360],
+        "render_viewport": [VIEW_W, VIEW_H],
+        "render_scale": SCALE,
+        "world_size": [3200, 360],
+        "render_world_size": [WORLD_W, VIEW_H],
         "screen_span": 5.0,
         "vertical_bands_px": {
             "sky_and_celestial": [0, 152],
             "mountains_and_treeline": [58, 184],
-            "horizon_line_y": HORIZON_Y,
+            "horizon_line_y": 176,
             "edge_landmarks_strip": [140, 220],
             "open_combat_field_2_5d": [224, 348],
             "foreground_margin": [348, 360],
@@ -323,10 +333,10 @@ def main() -> None:
             "enemy_safe_zone": [3080, 3360],
         },
         "parallax_layers": [
-            {"id": "sky_moon", "file": "layer_sky_moon.png", "size": [640, 360], "parallax": 0.06, "y": 0},
-            {"id": "mountains", "file": "layer_mountains_1920.png", "size": [1920, 220], "parallax": 0.28, "y": 24},
-            {"id": "trees", "file": "layer_trees_2400.png", "size": [2400, 120], "parallax": 0.52, "y": 100},
-            {"id": "ground", "file": "layer_ground_3200.png", "size": [3200, 360], "parallax": 1.0, "y": 0},
+            {"id": "sky_moon", "file": "layer_sky_moon.png", "size": [1280, 720], "parallax": 0.06, "y": 0},
+            {"id": "mountains", "file": "layer_mountains_3840.png", "size": [3840, 440], "parallax": 0.28, "y": 24},
+            {"id": "trees", "file": "layer_trees_4800.png", "size": [4800, 240], "parallax": 0.52, "y": 100},
+            {"id": "ground", "file": "layer_ground_6400.png", "size": [6400, 720], "parallax": 1.0, "y": 0},
         ],
         "mine_slots_offline": [
             {"side": 0, "zone": "behind_statue", "x": 265,  "y": 268},
@@ -342,7 +352,7 @@ def main() -> None:
     (OUT_DIR / "map_template_frost.json").write_text(
         json.dumps(template, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
-    print(f"Generated upgraded 3200x360 Hi-Bit Frost map (side-view props, 960px clash zone) -> {OUT_DIR}")
+    print(f"Generated HD 6400x720 Hi-Bit Frost map (1280x720 viewport, 1:1 HD side-view props) -> {OUT_DIR}")
 
 
 if __name__ == "__main__":

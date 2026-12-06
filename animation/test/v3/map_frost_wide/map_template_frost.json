@@ -1,15 +1,23 @@
 {
-  "schema": "stickman-war.map-template.v3",
-  "template_id": "frost_night_standard_7zone_3200",
-  "note": "Standard 2D Hi-Bit 3200px (5-viewport) 7-zone Frost Night map with 960px Central Clash Zone, side-view Hi-Bit props, and wooden stakes borders.",
+  "schema": "stickman-war.map-template.v4",
+  "template_id": "frost_night_hd_7zone_3200",
+  "note": "HD Hi-Bit 1280x720 (6400x720 render / 3200x360 logical = 5 viewports) 7-zone Frost Night map with 960px logical Central Clash Zone and 1:1 HD side-view props.",
   "viewport": [
     640,
     360
+  ],
+  "render_viewport": [
+    1280,
+    720
   ],
   "render_scale": 2,
   "world_size": [
     3200,
     360
+  ],
+  "render_world_size": [
+    6400,
+    720
   ],
   "screen_span": 5.0,
   "vertical_bands_px": {
@@ -75,38 +83,38 @@
       "id": "sky_moon",
       "file": "layer_sky_moon.png",
       "size": [
-        640,
-        360
+        1280,
+        720
       ],
       "parallax": 0.06,
       "y": 0
     },
     {
       "id": "mountains",
-      "file": "layer_mountains_1920.png",
+      "file": "layer_mountains_3840.png",
       "size": [
-        1920,
-        220
+        3840,
+        440
       ],
       "parallax": 0.28,
       "y": 24
     },
     {
       "id": "trees",
-      "file": "layer_trees_2400.png",
+      "file": "layer_trees_4800.png",
       "size": [
-        2400,
-        120
+        4800,
+        240
       ],
       "parallax": 0.52,
       "y": 100
     },
     {
       "id": "ground",
-      "file": "layer_ground_3200.png",
+      "file": "layer_ground_6400.png",
       "size": [
-        3200,
-        360
+        6400,
+        720
       ],
       "parallax": 1.0,
       "y": 0

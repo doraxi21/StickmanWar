@@ -176,35 +176,38 @@ class AnimationTestPrototypesTest(unittest.TestCase):
         self.assertIn("animation/test/v3/**/*.png", gitignore)
         self.assertIn("animation/test/v3/**/*.gif", gitignore)
 
-        # Wide 3200x360 Frost map + template (960px wide Central Clash Zone!)
+        # Wide HD 6400x720 (3200x360 logical) Frost map + template (960px wide Central Clash Zone!)
         m = V3 / "map_frost_wide"
         tpl = json.loads((m / "map_template_frost.json").read_text(encoding="utf-8"))
         self.assertEqual(tpl["world_size"], [3200, 360])
+        self.assertEqual(tpl["render_world_size"], [6400, 720])
+        self.assertEqual(tpl["render_viewport"], [1280, 720])
         self.assertEqual(tpl["screen_span"], 5.0)
         clash = tpl["horizontal_zones_px"]["central_clash_zone"]
         self.assertEqual(clash[1] - clash[0], 960)
-        with Image.open(m / "plate_frost_3200.png") as plate:
-            self.assertEqual(plate.size, (3200, 360))
-        for lf in ("layer_sky_moon.png", "layer_mountains_1920.png", "layer_trees_2400.png", "layer_ground_3200.png"):
+        with Image.open(m / "plate_frost_6400.png") as plate:
+            self.assertEqual(plate.size, (6400, 720))
+        for lf in ("layer_sky_moon.png", "layer_mountains_3840.png", "layer_trees_4800.png", "layer_ground_6400.png"):
             self.assertTrue((m / lf).exists(), lf)
 
         # Clean v3 layout: zero intermediate finish.json / review-contact.png / per-action frames clutter
         self.assertEqual(list(V3.rglob("finish.json")), [], "v3 should stay clean without per-action finish.json dumps")
         self.assertEqual(list(V3.rglob("review-contact.png")), [], "v3 should stay clean without per-action review-contact.png")
 
-        # Classic Player & Chaos Enemy base statues + Side-View Hi-Bit Frost props & Supply Crate
+        # Classic Player & Chaos Enemy base statues + HD 2D Side-View Frost props, 2 barricade variants & Supply Crate
         for prop_rel, exp_sz in [
             ("props/statue_default.png", (144, 156)),
             ("enemy/props/statue_enemy.png", (144, 156)),
-            ("props/barricade_stakes.png", (79, 54)),
-            ("props/ruin_arch.png", (85, 78)),
-            ("props/runestone.png", (69, 64)),
-            ("props/ice_crystals.png", (75, 66)),
-            ("props/pine_grave.png", (83, 82)),
-            ("props/supply_parachute.png", (57, 64)),
-            ("props/supply_landed.png", (28, 34)),
-            ("archer/items/arrow.png", (44, 16)),
-            ("enemy/archer/items/arrow.png", (44, 16)),
+            ("props/barricade_stakes.png", (157, 108)),
+            ("props/barricade_stakes_alt.png", (117, 97)),
+            ("props/ruin_arch.png", (174, 160)),
+            ("props/runestone.png", (143, 132)),
+            ("props/ice_crystals.png", (154, 136)),
+            ("props/pine_grave.png", (169, 168)),
+            ("props/supply_parachute.png", (100, 128)),
+            ("props/supply_landed.png", (54, 52)),
+            ("archer/items/arrow.png", (80, 28)),
+            ("enemy/archer/items/arrow.png", (80, 28)),
         ]:
             pp = V3 / prop_rel
             self.assertTrue(pp.exists(), str(pp))
@@ -269,6 +272,7 @@ class AnimationTestPrototypesTest(unittest.TestCase):
         v3_js = (V3 / "v3_battlefield.js").read_text(encoding="utf-8")
         self.assertTrue((V3 / "units_gallery.html").exists())
         self.assertIn("../../../ui/fonts.css", v3_html)
+        self.assertIn('width="1280" height="720"', v3_html)
         for sp in ("shield", "statueShield", "slow", "lightning", "explosion"):
             self.assertIn(f'data-buy-spell="{sp}"', v3_html)
             self.assertIn(f'data-spell="{sp}"', v3_html)
@@ -279,8 +283,8 @@ class AnimationTestPrototypesTest(unittest.TestCase):
         self.assertNotIn("makeEnemyTint", v3_js)
         self.assertNotIn("drawZoneMarkers", v3_js)
         for token in (
-            "WORLD_W = 3200", "SAFE_L = 120", "DEF_L = 640", "ATK_L = 1120", "ATK_R = 2080", "STATUE_L = 380",
-            "MAX_POP = 24", "statueShield", "foeThreateningDef", "supplyParachute",
+            "RENDER_SCALE = 2", "WORLD_W = 3200", "SAFE_L = 120", "DEF_L = 640", "ATK_L = 1120", "ATK_R = 2080", "STATUE_L = 380",
+            "MAX_POP = 24", "statueShield", "foeThreateningDef", "supplyParachute", "forceRestart",
             "launchBallisticArrow", "getDiagonalStagingX", "isInActiveCombat",
             "botTierFreeSpellCd", "spawnSupplyCrate", "./enemy/",
         ):

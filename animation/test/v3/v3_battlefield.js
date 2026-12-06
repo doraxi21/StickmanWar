@@ -18,6 +18,7 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
 
   const VIEW_W = 640;
   const VIEW_H = 360;
+  const RENDER_SCALE = 2; // Native 1280x720 HD Hi-Bit canvas backing buffer!
   const WORLD_W = 3200;
   const CENTER_X = 1600;
   const GROUND_TOP = 224;
@@ -86,9 +87,9 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
 
   const mapLayers = {
     sky: loadImg('./map_frost_wide/layer_sky_moon.png'),
-    mtns: loadImg('./map_frost_wide/layer_mountains_1920.png'),
-    trees: loadImg('./map_frost_wide/layer_trees_2400.png'),
-    ground: loadImg('./map_frost_wide/layer_ground_3200.png'),
+    mtns: loadImg('./map_frost_wide/layer_mountains_3840.png'),
+    trees: loadImg('./map_frost_wide/layer_trees_4800.png'),
+    ground: loadImg('./map_frost_wide/layer_ground_6400.png'),
   };
 
   const props = {
@@ -97,6 +98,7 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
     statuePlayer: loadImg('./props/statue_default.png'),
     statueEnemy: loadImg('./enemy/props/statue_enemy.png'),
     stakes: loadImg('./props/barricade_stakes.png'),
+    stakesAlt: loadImg('./props/barricade_stakes_alt.png'),
     supplyParachute: loadImg('./props/supply_parachute.png'),
     supplyLanded: loadImg('./props/supply_landed.png'),
     arrowPlayer: loadImg('./archer/items/arrow.png'),
@@ -347,10 +349,10 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
     return true;
   }
 
-  function setAction(u, act) {
+  function setAction(u, act, forceRestart = false) {
     const cfg = UNIT_CLIPS[u.type];
     if (!cfg.actions[act]) act = 'idle';
-    if (u.action === act) return;
+    if (u.action === act && !forceRestart) return;
     u.action = act;
     u.frame = 0;
     u.animAcc = 0;
@@ -634,7 +636,7 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       if (Math.random() < chance) {
         target.swordBlockCd = 2.0;
         target.actionLock = target.type === 'sparta' ? 8 / 12 : 6 / 12;
-        setAction(target, 'block');
+        setAction(target, 'block', true);
         const reduced = Math.max(2, Math.round(dmg * (target.type === 'sparta' ? 0.22 : 0.38)));
         target.hp -= reduced;
         addPopup(target.x, target.y, `ĐỠ -${reduced}`, '#81e6f0');
@@ -1146,7 +1148,7 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
             }
           }
           if (!hitAny) damageStatueIfNear(1 - u.side, u.x, spec.range + 48, spec.dmg);
-        } else if (['attack', 'jab', 'slash_down', 'slash_jab'].includes(u.action) && u.frame >= 3 && !u.hitDealt) {
+        } else if (u.type !== 'archer' && ['attack', 'jab', 'slash_down', 'slash_jab'].includes(u.action) && u.frame >= 3 && !u.hitDealt) {
           u.hitDealt = true; u.lastCombatTime = state.time;
           const dmgVal = u.type === 'sparta' && u.action !== 'jab' ? 18 : spec.dmg;
           if (foe && Math.hypot(foe.x - u.x, foe.y - u.y) <= spec.range + 20) {
@@ -1262,13 +1264,13 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
 
       if (u.type === 'sparta' && u.spearState === 0 && foe && foeDist > 75 && foeDist < 160 && effOrd === 'attack' && u.specialCd <= 0) {
         u.facing = Math.sign(foe.x - u.x) || 1;
-        u.specialCd = 6.0; u.actionLock = 8 / 16; setAction(u, 'throw'); continue;
+        u.specialCd = 6.0; u.actionLock = 8 / 16; setAction(u, 'throw', true); continue;
       }
       if (u.type === 'sword' && foe && foeDist > 56 && foeDist < 96 && u.specialCd <= 0 && effOrd === 'attack') {
         u.facing = Math.sign(foe.x - u.x) || 1;
         u.specialCd = 4.8; u.actionLock = 12 / 16;
         u.leapTargetX = Math.max(SAFE_L + 10, Math.min(SAFE_R - 10, foe.x - u.facing * 18));
-        setAction(u, 'leap_attack'); continue;
+        setAction(u, 'leap_attack', true); continue;
       }
 
       const distToStatue = Math.abs(enemyBaseX - u.x);
@@ -1280,34 +1282,37 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       } else {
         let gx;
         let gy = u.y;
+        let engagingFoe = false;
         if (u.side === 0 && u.microOrder && u.microOrder.x !== undefined) {
-          gx = u.microOrder.x + (u.laneFrac - 0.5) * 54; // Diagonal spread even on micro points!
-          if (u.microOrder.type === 'attack' && foe && Math.abs(foe.x - u.microOrder.x) < 180) { gx = foe.x; gy = foe.y; }
+          gx = u.microOrder.x + (u.laneFrac - 0.5) * 54;
+          if (u.microOrder.type === 'attack' && foe && Math.abs(foe.x - u.microOrder.x) < 180) {
+            gx = foe.x; gy = foe.y; engagingFoe = true;
+          }
         } else if (effOrd === 'defend') {
-          // Spread comfortably from Statue center out to mid-Attack in a clean DIAGONAL echelon across 3200px map!
           const defTarget = u.side === 0
             ? getDiagonalStagingX(u, STATUE_L + 24, 860)
             : getDiagonalStagingX(u, STATUE_R - 24, 2340);
-          // CRITICAL FIX: ALWAYS intercept ANY enemy invading our Defense Zone (near Statue!) regardless of defTarget!
           const foeThreateningDef = foe && (u.side === 0 ? foe.x <= DEF_L + 90 : foe.x >= DEF_R - 90);
           if (foe && (foeThreateningDef || Math.abs(foe.x - defTarget) < 220)) {
-            gx = foe.x;
-            gy = foe.y;
+            gx = foe.x; gy = foe.y; engagingFoe = true;
           } else {
             gx = defTarget;
           }
         } else {
-          // Attack advance: engage closest enemy, or march straight into enemy Statue!
+          // Attack advance: close straight into closest enemy (no Y-deadzone offset!), or march to enemy Statue!
           if (foe && Math.abs(foe.x - u.x) <= Math.abs(enemyBaseX - u.x) + 45) {
-            gx = foe.x + (u.laneFrac - 0.5) * 24 * (u.side === 0 ? 1 : -1);
+            const standOff = spec.ranged ? spec.range * 0.82 : Math.max(8, spec.range * 0.55);
+            const approachDir = Math.sign(foe.x - u.x) || (u.side === 0 ? 1 : -1);
+            gx = foe.x - approachDir * standOff;
             gy = foe.y;
+            engagingFoe = true;
           } else {
-            gx = enemyBaseX;
+            gx = enemyBaseX - (u.side === 0 ? 1 : -1) * Math.max(12, spec.range * 0.65);
             gy = 264 + (u.laneFrac - 0.5) * 32;
           }
         }
 
-        if (spec.ranged && meleeOutOfSafe[u.side] > 0 && effOrd === 'attack') {
+        if (spec.ranged && meleeOutOfSafe[u.side] > 0 && effOrd === 'attack' && !engagingFoe) {
           if (u.side === 0) gx = Math.min(gx, meleeFrontX[0] - 78 + (u.laneFrac - 0.5) * 44);
           else gx = Math.max(gx, meleeFrontX[1] + 78 - (u.laneFrac - 0.5) * 44);
         }
@@ -1315,16 +1320,34 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
         if (u.side === 0) gx = Math.min(gx, enemySafeLimit);
         else gx = Math.max(gx, enemySafeLimit);
 
-        const dx = gx - u.x, dy = (gy - u.y) * 0.45, d = Math.hypot(dx, dy);
-        if (d > 6) {
-          u.facing = Math.sign(dx) || u.facing;
+        // Unified X/Y closing distance (full Y speed when engaging a foe -> ZERO Y-deadzone!)
+        const dx = gx - u.x;
+        const dy = engagingFoe ? (gy - u.y) : (gy - u.y) * 0.6;
+        const d = Math.hypot(dx, dy);
+        const stopTol = engagingFoe ? 2.5 : 5.5;
+        if (d > stopTol) {
+          u.facing = Math.sign(dx) || (foe && engagingFoe ? Math.sign(foe.x - u.x) : u.facing) || (u.side === 0 ? 1 : -1);
           u.x += (dx / d) * Math.min(d, spec.speed * speedMul * dt);
-          u.y = Math.max(GROUND_TOP + 16, Math.min(GROUND_BOT - 8, u.y + (dy / d) * Math.min(d, spec.speed * 0.55 * speedMul * dt)));
+          const ySpd = engagingFoe ? spec.speed * 0.92 : spec.speed * 0.62;
+          u.y = Math.max(GROUND_TOP + 14, Math.min(GROUND_BOT - 8, u.y + (dy / d) * Math.min(d, ySpd * speedMul * dt)));
           u.laneFrac = (u.y - GROUND_TOP) / (GROUND_BOT - GROUND_TOP);
           setAction(u, spec.moveAct);
         } else {
-          u.facing = u.side === 0 ? 1 : -1;
+          u.facing = (foe && engagingFoe) ? (Math.sign(foe.x - u.x) || (u.side === 0 ? 1 : -1)) : (u.side === 0 ? 1 : -1);
           setAction(u, 'idle');
+        }
+      }
+      // Subtle same-side melee separation so stacked fighters fan out naturally during clashes
+      if (!spec.ranged && u.type !== 'miner') {
+        for (const other of state.units) {
+          if (other === u || other.side !== u.side || other.hp <= 0 || other.type === 'miner') continue;
+          const sdx = u.x - other.x, sdy = u.y - other.y;
+          const sd = Math.hypot(sdx, sdy);
+          if (sd > 0.01 && sd < 12) {
+            const push = (12 - sd) * 1.4 * dt;
+            u.x = Math.max(SAFE_L - 120, Math.min(SAFE_R + 120, u.x + (sdx / sd) * push));
+            u.y = Math.max(GROUND_TOP + 14, Math.min(GROUND_BOT - 8, u.y + (sdy / sd) * push * 0.85));
+          }
         }
       }
     }
@@ -1452,32 +1475,33 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
 
   function triggerAttack(u, spec, cfg, foe, foeDist) {
     if (u.cd > 0) { setAction(u, 'idle'); return; }
+    // CRITICAL: Always pass forceRestart=true so consecutive attacks ALWAYS reset frame=0 & hitDealt=false!
     if (u.type === 'sword') {
-      u.cd = 0.55; u.actionLock = 10 / 18; setAction(u, 'attack');
+      u.cd = 0.62; u.actionLock = 10 / 18; setAction(u, 'attack', true);
     } else if (u.type === 'archer') {
-      u.cd = 1.4; u.actionLock = 10 / 16; setAction(u, 'attack');
+      u.cd = 1.35; u.actionLock = 10 / 16; setAction(u, 'attack', true);
     } else if (u.type === 'sparta') {
       if (u.spearState === 0 && foe && foeDist < 22) {
-        u.spearState = 1; u.cd = 0.55; u.actionLock = 8 / 14; setAction(u, 'draw_sword');
+        u.spearState = 1; u.cd = 0.62; u.actionLock = 8 / 14; setAction(u, 'draw_sword', true);
       } else if (u.spearState === 0) {
-        u.cd = 1.15; u.actionLock = 6 / 16; setAction(u, 'jab');
+        u.cd = 1.05; u.actionLock = 6 / 16; setAction(u, 'jab', true);
       } else {
-        u.cd = 0.6;
+        u.cd = 0.62;
         const act = Math.random() < 0.5 ? 'slash_down' : 'slash_jab';
         u.actionLock = cfg.actions[act].frames / cfg.actions[act].fps;
-        setAction(u, act);
+        setAction(u, act, true);
       }
     } else if (u.type === 'mage') {
-      u.cd = 2.6;
+      u.cd = 2.4;
       const act = u.specialCd <= 0 ? 'cast_aoe' : 'cast_single';
       if (act === 'cast_aoe') u.specialCd = 6.5;
       u.actionLock = cfg.actions[act].frames / cfg.actions[act].fps;
-      setAction(u, act);
+      setAction(u, act, true);
     } else if (u.type === 'giant') {
-      u.cd = 1.7;
+      u.cd = 1.65;
       const act = Math.random() < 0.65 ? 'smash' : 'stomp';
       u.actionLock = 10 / 14;
-      setAction(u, act);
+      setAction(u, act, true);
     }
   }
 
@@ -1553,15 +1577,17 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
     for (const m of [0.25, 0.5, 0.75]) ctx.fillRect(x - 35 + Math.round(70 * m), y - 134, 1, 7);
   }
 
-  function drawStakes(x, y, dir) {
-    if (!props.stakes.complete || !props.stakes.naturalWidth) return;
-    const sc = 0.88;
-    const dw = Math.round(props.stakes.naturalWidth * sc), dh = Math.round(props.stakes.naturalHeight * sc);
+  function drawStakes(x, y, dir, useAlt = false) {
+    const im = useAlt && props.stakesAlt.complete && props.stakesAlt.naturalWidth ? props.stakesAlt : props.stakes;
+    if (!im || !im.complete || !im.naturalWidth) return;
+    // HD extracted prop (157x108 / 117x97) drawn at 0.44 logical scale = crisp 1:1 HD pixels on 1280x720!
+    const sc = 0.44;
+    const dw = Math.round(im.naturalWidth * sc), dh = Math.round(im.naturalHeight * sc);
     ctx.save();
     ctx.translate(Math.round(x), Math.round(y));
-    ctx.fillStyle = 'rgba(12, 26, 38, 0.24)'; ctx.fillRect(-Math.round(dw * 0.44), -2, Math.round(dw * 0.88), 5);
+    ctx.fillStyle = 'rgba(12, 26, 38, 0.20)'; ctx.fillRect(-Math.round(dw * 0.42), -2, Math.round(dw * 0.84), 4);
     if (dir < 0) ctx.scale(-1, 1);
-    ctx.drawImage(props.stakes, -Math.round(dw * 0.45), -dh + 4, dw, dh);
+    ctx.drawImage(im, -Math.round(dw * 0.45), -dh + 3, dw, dh);
     ctx.restore();
   }
 
@@ -1570,42 +1596,44 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
     targetCamX = Math.max(0, Math.min(maxCam, targetCamX));
     camX += (targetCamX - camX) * 0.16;
 
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.imageSmoothingEnabled = false;
-    ctx.clearRect(0, 0, VIEW_W, VIEW_H);
+    ctx.clearRect(0, 0, VIEW_W * RENDER_SCALE, VIEW_H * RENDER_SCALE);
 
     const sx = shake > 0.2 ? Math.round((Math.random() - 0.5) * shake) : 0;
     const sy = shake > 0.2 ? Math.round((Math.random() - 0.5) * shake) : 0;
 
     ctx.save();
+    ctx.scale(RENDER_SCALE, RENDER_SCALE);
     ctx.translate(sx, sy);
 
     if (mapLayers.sky.complete && mapLayers.sky.naturalWidth) {
       ctx.fillStyle = '#0b192c'; ctx.fillRect(0, 0, VIEW_W, VIEW_H);
-      // Keep the Frost Moon framed cleanly across the 3200px world
+      // 1280x720 HD sky drawn 1:1 into VIEW_W x VIEW_H logical space!
       const skyOff = Math.round((camX / Math.max(1, maxCam)) * 72) - 36;
-      ctx.drawImage(mapLayers.sky, -skyOff, 0);
+      ctx.drawImage(mapLayers.sky, -skyOff, 0, VIEW_W, VIEW_H);
     }
     if (mapLayers.mtns.complete && mapLayers.mtns.naturalWidth) {
       const mOff = Math.round(camX * 0.28) % 1920;
-      ctx.drawImage(mapLayers.mtns, -mOff, 24);
-      ctx.drawImage(mapLayers.mtns, 1920 - mOff, 24);
+      ctx.drawImage(mapLayers.mtns, -mOff, 24, 1920, 220);
+      ctx.drawImage(mapLayers.mtns, 1920 - mOff, 24, 1920, 220);
     }
     if (mapLayers.trees.complete && mapLayers.trees.naturalWidth) {
       const tOff = Math.round(camX * 0.52) % 2400;
-      ctx.drawImage(mapLayers.trees, -tOff, 100);
-      ctx.drawImage(mapLayers.trees, 2400 - tOff, 100);
+      ctx.drawImage(mapLayers.trees, -tOff, 100, 2400, 120);
+      ctx.drawImage(mapLayers.trees, 2400 - tOff, 100, 2400, 120);
     }
     if (mapLayers.ground.complete && mapLayers.ground.naturalWidth) {
-      ctx.drawImage(mapLayers.ground, -Math.round(camX), 0);
+      ctx.drawImage(mapLayers.ground, -Math.round(camX), 0, WORLD_W, VIEW_H);
     }
 
     ctx.save();
     ctx.translate(-Math.round(camX), 0);
 
-    // Y-sorted render queue: Wooden Palisade Stakes + Statues + 8 Gold Mines + Ice Spikes + Crate + Corpses + Units!
+    // Y-sorted render queue: 2 distinct Barricade Stakes rows + Statues + 8 Gold Mines + Ice Spikes + Crate + Corpses + Units!
     const queue = [
-      { y: 252, fn() { drawStakes(SAFE_L, 252, 1); drawStakes(SAFE_R, 252, -1); } },
-      { y: 318, fn() { drawStakes(SAFE_L + 4, 318, 1); drawStakes(SAFE_R - 4, 318, -1); } },
+      { y: 252, fn() { drawStakes(SAFE_L - 4, 252, 1, true); drawStakes(SAFE_R + 4, 252, -1, true); } },
+      { y: 318, fn() { drawStakes(SAFE_L + 6, 318, 1, false); drawStakes(SAFE_R - 6, 318, -1, false); } },
       { y: 268, fn() { drawStatue(STATUE_L, 268, 0, state.hp[0]); drawStatue(STATUE_R, 268, 1, state.hp[1]); } },
     ];
 
@@ -1636,7 +1664,7 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       });
     }
 
-    // Supply Drop ("Thính") crate — real 2D Side-View Hi-Bit Parachute & Landed Crate!
+    // Supply Drop ("Thính") crate — crisp 1:1 HD 2D Side-View Parachute & Square Crate!
     if (state.crate && state.crate.carrierId === null) {
       const cr = state.crate;
       queue.push({
@@ -1645,28 +1673,34 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
           const cx = Math.round(cr.x), cy = Math.round(cr.dropY);
           const falling = cr.dropY < cr.y - 2;
           const sway = falling ? Math.round(Math.sin(state.time * 4.5) * 6) : 0;
-          ctx.fillStyle = 'rgba(10,20,30,0.30)'; ctx.fillRect(cx - 14, Math.round(cr.y) - 2, 28, 5);
+          ctx.fillStyle = 'rgba(10,20,30,0.24)'; ctx.fillRect(cx - 13, Math.round(cr.y) - 2, 26, 4);
           if (falling && props.supplyParachute.complete && props.supplyParachute.naturalWidth) {
-            const sc = 0.92;
+            const sc = 0.46; // 100x128 HD -> 46x59 logical = 92x118 HD px
             const dw = Math.round(props.supplyParachute.naturalWidth * sc);
             const dh = Math.round(props.supplyParachute.naturalHeight * sc);
-            ctx.drawImage(props.supplyParachute, cx + sway - Math.round(dw / 2), cy - dh + 4, dw, dh);
+            ctx.drawImage(props.supplyParachute, cx + sway - Math.round(dw / 2), cy - dh + 3, dw, dh);
           } else if (props.supplyLanded.complete && props.supplyLanded.naturalWidth) {
-            const sc = 0.96;
+            const sc = 0.46; // 54x52 HD -> 25x24 logical = 50x48 HD px (zero snow clump, zero specks!)
             const dw = Math.round(props.supplyLanded.naturalWidth * sc);
             const dh = Math.round(props.supplyLanded.naturalHeight * sc);
-            ctx.drawImage(props.supplyLanded, cx - Math.round(dw / 2), cy - dh + 4, dw, dh);
-            const bob = Math.round(Math.sin(state.time * 6) * 3);
-            ctx.fillStyle = '#080d10'; ctx.fillRect(cx - 4, cy - dh - 10 + bob, 8, 6);
+            ctx.drawImage(props.supplyLanded, cx - Math.round(dw / 2), cy - dh + 2, dw, dh);
+            // Crisp bobbing pixel chevron pointer ▼ above crate (replaces crude T-block!)
+            const bob = Math.round(Math.sin(state.time * 6) * 2.5);
+            const py = cy - dh - 10 + bob;
+            ctx.fillStyle = '#080d10';
+            ctx.fillRect(cx - 5, py - 1, 10, 3);
+            ctx.fillRect(cx - 3, py + 2, 6, 2);
+            ctx.fillRect(cx - 1, py + 4, 2, 2);
             ctx.fillStyle = cr.rewardType === 'gold' ? '#ffe173' : '#7ae7ff';
-            ctx.fillRect(cx - 3, cy - dh - 9 + bob, 6, 4);
-            ctx.fillRect(cx - 1, cy - dh - 5 + bob, 2, 3);
+            ctx.fillRect(cx - 4, py, 8, 2);
+            ctx.fillRect(cx - 2, py + 2, 4, 2);
+            ctx.fillRect(cx - 1, py + 4, 2, 1);
           }
         },
       });
     }
 
-    // Ground-stuck arrows (sorted with ground depth, high-contrast #0b0f17 outline, fade cleanly!)
+    // Ground-stuck HD arrows (80x28 -> 34x12 logical = 68x24 HD px, fade cleanly!)
     for (const a of state.arrows) {
       if (!a.stuck) continue;
       queue.push({
@@ -1678,7 +1712,7 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
           ctx.globalAlpha = Math.min(1, a.stuckTimer);
           ctx.translate(Math.round(a.x), Math.round(a.y));
           ctx.rotate(a.angle);
-          const sc = 0.80;
+          const sc = 0.42;
           ctx.drawImage(im, -Math.round(im.width * sc * 0.82), -Math.round(im.height * sc / 2), Math.round(im.width * sc), Math.round(im.height * sc));
           ctx.restore();
         },
@@ -1705,7 +1739,7 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
           if (state.crate && state.crate.carrierId === u.id) {
             const cy = y + UNIT_CLIPS[u.type].headY - 22 + Math.round(Math.sin(state.time * 7) * 2);
             if (props.supplyLanded.complete && props.supplyLanded.naturalWidth) {
-              ctx.drawImage(props.supplyLanded, x - 11, cy - 10, 22, 26);
+              ctx.drawImage(props.supplyLanded, x - 9, cy - 8, 18, 17);
             }
           }
           drawHp(u, x, y - (u.type === 'giant' ? 114 : 62));
@@ -1737,7 +1771,7 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
         ctx.save();
         ctx.translate(Math.round(a.x), Math.round(a.y));
         ctx.rotate(a.angle);
-        const sc = 0.88;
+        const sc = 0.45; // 80x28 HD -> 36x13 logical = 72x26 HD px!
         ctx.drawImage(im, -Math.round(im.width * sc / 2), -Math.round(im.height * sc / 2), Math.round(im.width * sc), Math.round(im.height * sc));
         ctx.restore();
       }
@@ -2050,5 +2084,12 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
     armSpell,
     setStage: n => reset(n),
     reset: () => reset(currentStage),
+    _debug: {
+      getState: () => state,
+      stepFixed: dt => step(dt),
+      spawnUnit: (type, side, x, y, free = true) => spawn(type, side, x, y, free),
+      castSpellAt,
+      damageStatueIfNear,
+    },
   };
 };

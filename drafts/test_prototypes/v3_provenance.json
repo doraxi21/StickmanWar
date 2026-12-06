@@ -9,8 +9,9 @@
     "output_dir": "animation/test/v3/map_frost_wide",
     "template": "animation/test/v3/map_frost_wide/map_template_frost.json",
     "world_size": [3200, 360],
-    "viewport": [640, 360],
-    "note": "7-zone 3200px (5-viewport) Frost Night panoramic map with 960px Central Clash Zone, extracted 2D side-view Hi-Bit props, and zero flags/dashed lines"
+    "render_world_size": [6400, 720],
+    "viewport": [1280, 720],
+    "note": "HD Hi-Bit 1280x720 (6400x720 render / 3200x360 logical = 5-viewport) 7-zone Frost Night panoramic map with 960px Central Clash Zone and 1:1 HD side-view props"
   },
   "props_reused_by_request": [
     "assets/ổn/gold_mine_2x/gold_mine_2x_base.png",
@@ -33,7 +34,8 @@
       "script": "scripts/extract_v3_sideview_props.py",
       "recipe": "drafts/image_recipes/v3_frost_props_and_items/provenance.json",
       "output": "animation/test/v3/props/barricade_stakes.png",
-      "canvas": [79, 54]
+      "alt_output": "animation/test/v3/props/barricade_stakes_alt.png",
+      "canvas": [157, 108]
     },
     "sideview_frost_props_and_items": {
       "script": "scripts/extract_v3_sideview_props.py",
