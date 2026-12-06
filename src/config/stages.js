@@ -24,7 +24,7 @@ export const STAGES = {
     focus: 'archer',
     botBurstMode: 'timed',
     botExtraPassive: 3,
-    botExtraMiner: 5,
+    botExtraMiner: 3,
     enemyStatueHp: 2600,
     ratio: { sword: 3, archer: 4, sparta: 1 },
     flex: ['sparta', 'sword'],
@@ -35,7 +35,7 @@ export const STAGES = {
     focus: 'sparta',
     botBurstMode: 'timed',
     botExtraPassive: 5,
-    botExtraMiner: 10,
+    botExtraMiner: 5,
     enemyStatueHp: 2700,
     ratio: { sparta: 2, sword: 2, archer: 4 },
     flex: ['mage', 'sword'],
@@ -46,7 +46,7 @@ export const STAGES = {
     focus: 'mage',
     botBurstMode: 'timed',
     botExtraPassive: 7,
-    botExtraMiner: 12,
+    botExtraMiner: 7,
     enemyStatueHp: 2800,
     ratio: { sparta: 2, sword: 2, archer: 3, mage: 2 },
     flex: ['giant', 'sparta'],
@@ -57,7 +57,7 @@ export const STAGES = {
     focus: 'giant',
     botBurstMode: 'timed',
     botExtraPassive: 9,
-    botExtraMiner: 15,
+    botExtraMiner: 9,
     enemyStatueHp: 2900,
     ratio: { sparta: 2, archer: 3, mage: 1, giant: 2 },
     flex: ['sword', 'mage'],
@@ -97,7 +97,7 @@ export function getPassiveGoldRate(side, stageNum, mode = 'offline') {
   return BASE_PASSIVE_GOLD_PER_SEC + (stg.botExtraPassive || 0);
 }
 
-// Player stays 35◆/s per active miner; Offline Bot scales +0/+5/+10/+12/+15 ◆/s by stage.
+// Player stays 35◆/s per active miner; Offline Bot scales +0/+3/+5/+7/+9 ◆/s by stage.
 export function getMinerGoldRate(side, stageNum, mode = 'offline') {
   if (mode === 'online' || side === 0) return BASE_MINER_GOLD_PER_SEC;
   const stg = STAGES[stageNum] || STAGES[3];

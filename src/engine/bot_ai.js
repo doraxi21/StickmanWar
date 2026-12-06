@@ -8,6 +8,9 @@ import { ZONES } from '../config/maps.js';
 
 const { DEF_L, ATK_L, ATK_R, DEF_R, STATUE_R } = ZONES;
 
+export const BOT_TRAIN_INTERVAL_NORMAL = 1.25;
+export const BOT_TRAIN_INTERVAL_RICH = 0.9;
+
 function weightedPick(weights) {
   let total = 0;
   for (const [, w] of weights) total += w;
@@ -145,7 +148,7 @@ export function stepBotAI(sim, dt) {
   // 3. Stage-prioritized Training (Miners -> Frontline -> Focus Unit -> Ratio)
   state.botTrainTimer -= dt;
   if (state.botTrainTimer <= 0) {
-    state.botTrainTimer = state.enemyGold >= 1500 ? 0.65 : 1.05;
+    state.botTrainTimer = state.enemyGold >= 1500 ? BOT_TRAIN_INTERVAL_RICH : BOT_TRAIN_INTERVAL_NORMAL;
     const stg = STAGES[state.stage];
     const bMiners = sim.countMiners(1);
     const bMelee = botCombat.filter(u => !SPECS[u.type].ranged).length;

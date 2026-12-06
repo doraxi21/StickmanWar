@@ -100,7 +100,11 @@ class MainProjectAssetsTest(unittest.TestCase):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
         self.assertIn('width="1280" height="720"', html)
         self.assertIn('<script type="module" src="./src/main.js"></script>', html)
+        self.assertIn('class="top-split"', html)
+        self.assertIn('class="action-row"', html)
         self.assertIn('UNIT <b id="pop">0/24</b>', html)
+        self.assertIn('UNIT <b id="enemyPop">0/24</b>', html)
+        self.assertIn('id="rightSideTag"', html)
         for sp in ("shield", "statueShield", "slow", "lightning", "explosion"):
             self.assertIn(f'data-spell="{sp}"', html)
 

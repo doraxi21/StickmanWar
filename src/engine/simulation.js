@@ -19,8 +19,10 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
     onHudUpdate({
       gold: Math.floor(state.gold),
       pop: getPopUsed(0),
+      enemyPop: getPopUsed(1),
       maxPop: MAX_POP,
       miners: countMiners(0),
+      enemyMiners: countMiners(1),
       maxMiners: MAX_MINERS,
       time: state.time,
       paused: state.paused,

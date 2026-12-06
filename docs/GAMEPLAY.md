@@ -34,9 +34,9 @@ Lấy chiều cao Khổng lồ (`GIANT_H = 96px` tọa độ logic) làm thướ
   - **Vàng khởi đầu ngang nhau**: Cả Người chơi và Bot đều bắt đầu bằng **`500◆`** ở mọi màn (bỏ hoàn toàn thưởng vàng khởi đầu cũ của Bot).
   - **Máu Tượng**: Tượng Người chơi cố định **`2500 HP`**; Tượng Bot tăng **`+100 HP` mỗi màn** (`2500 / 2600 / 2700 / 2800 / 2900 HP`, mốc `75% / 50% / 25%`).
   - **Giá unit riêng cho Bot theo màn (Mức A — Người chơi & Thợ mỏ luôn giữ 100% giá gốc)**: Unit chủ lực của màn giảm **`-20%`** (Màn 1 Kiếm `100◆`, Màn 2 Cung `240◆`, Màn 3 Giáo `400◆`, Màn 4 Pháp sư `960◆`, Màn 5 Khổng lồ `1200◆`); 4 unit chiến đấu còn lại tăng **`+5%`** (`Kiếm 130`, `Cung 315`, `Giáo 525`, `Pháp sư 1260`, `Khổng lồ 1575`).
-  - **Thu nhập nền & Thợ đào riêng cho Bot**: Người chơi luôn giữ **`+12◆/s`** nền và **`+35◆/s`** mỗi thợ để tự do sáng tạo; Bot được cộng thêm theo màn:
+  - **Thu nhập nền & Thợ đào riêng cho Bot**: Người chơi luôn giữ **`+12◆/s`** nền và **`+35◆/s`** mỗi thợ để tự do sáng tạo; Bot được cộng thêm theo màn (nhịp tuyển quân Bot: **`1.25s`** thường / **`0.9s`** khi vàng `>= 1500◆`):
     - Vàng nền Bot: **`+0 / +3 / +5 / +7 / +9 ◆/s`** (tổng `12 / 15 / 17 / 19 / 21 ◆/s`).
-    - Vàng thợ đào Bot: **`+0 / +5 / +10 / +12 / +15 ◆/s`** mỗi thợ (tổng `35 / 40 / 45 / 47 / 50 ◆/s`).
+    - Vàng thợ đào Bot: **`+0 / +3 / +5 / +7 / +9 ◆/s`** mỗi thợ (tổng `35 / 38 / 40 / 42 / 44 ◆/s`).
 - **Mũi tên vật lý của Cung thủ**: Mảnh, tốc độ bay nhanh, giới hạn cứng tầm tối đa **`3 × Giant` (`288px`)** (không tự động bắn xuyên bản đồ). Mũi tên trượt găm đất sẽ tự xóa sau **`1 giây`**.
 
 ## Chỉ huy toàn quân & Chọn riêng (`[C]`)

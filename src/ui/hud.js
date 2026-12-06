@@ -6,15 +6,20 @@ export function bindHud({ sim, renderer }) {
   function updateHud(h) {
     document.getElementById('gold').textContent = h.gold;
     document.getElementById('pop').textContent = `${h.pop}/${h.maxPop}`;
+    document.getElementById('enemyPop').textContent = `${h.enemyPop}/${h.maxPop}`;
     document.getElementById('minerCap').textContent = `${h.miners}/${h.maxMiners}`;
+    const enemyMinersEl = document.getElementById('enemyMiners');
+    if (enemyMinersEl) enemyMinersEl.textContent = `${h.enemyMiners}/${h.maxMiners}`;
     const m = String(Math.floor(h.time / 60)).padStart(2, '0');
     const s = String(Math.floor(h.time % 60)).padStart(2, '0');
     document.getElementById('clock').textContent = `${m}:${s}`;
     document.getElementById('pauseBtn').textContent = h.paused ? '▶' : 'Ⅱ';
-    document.getElementById('stageTag').textContent = h.stageTitle;
+    document.getElementById('stageTag').textContent = h.mode === 'online' ? 'ONLINE 1v1 · ĐỐI XỨNG' : h.stageTitle;
     document.getElementById('pPow').textContent = h.playerPower;
     document.getElementById('bPow').textContent = h.botPower;
-    document.getElementById('botPhase').textContent = `P${h.botPhase}`;
+    document.getElementById('botPhase').textContent = h.mode === 'online' ? 'PVP' : `P${h.botPhase}`;
+    const rightTag = document.getElementById('rightSideTag');
+    if (rightTag) rightTag.textContent = h.mode === 'online' ? 'PHE 2 · CHAOS' : 'PHE 2 · BOT';
     document.getElementById('crateTag').textContent = h.crateActive ? '📦 THÍNH ĐANG RƠI!' : `THÍNH: ${h.crateTimer}s`;
 
     document.querySelectorAll('[data-ord]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ord === h.order)));

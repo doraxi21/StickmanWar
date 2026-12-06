@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { createSimulation } from '../src/engine/simulation.js';
+import { BOT_TRAIN_INTERVAL_NORMAL, BOT_TRAIN_INTERVAL_RICH } from '../src/engine/bot_ai.js';
 import { SPECS, GIANT_H, SWORD_BODY } from '../src/config/units.js';
 import { createPackSelection } from '../src/config/packs.js';
 import { getMapConfig } from '../src/config/maps.js';
@@ -222,15 +223,28 @@ test('Bot-only stage pricing gives -20% on focus unit & +5% on other 4 combat un
   }
 });
 
-test('Bot-only progressive economy buff scales +0/+3/+5/+7/+9 passive & +0/+5/+10/+12/+15 miner while Player stays base', () => {
-  const extraPassive = [0, 0, 3, 5, 7, 9];
-  const extraMiner = [0, 0, 5, 10, 12, 15];
+test('Bot-only progressive economy buff scales +0/+3/+5/+7/+9 passive & miner while Player stays base', () => {
+  const extraCurve = [0, 0, 3, 5, 7, 9];
   for (let stg = 1; stg <= 5; stg++) {
     assert.equal(getPassiveGoldRate(0, stg, 'offline'), 12);
     assert.equal(getMinerGoldRate(0, stg, 'offline'), 35);
-    assert.equal(getPassiveGoldRate(1, stg, 'offline'), 12 + extraPassive[stg]);
-    assert.equal(getMinerGoldRate(1, stg, 'offline'), 35 + extraMiner[stg]);
+    assert.equal(getPassiveGoldRate(1, stg, 'offline'), 12 + extraCurve[stg]);
+    assert.equal(getMinerGoldRate(1, stg, 'offline'), 35 + extraCurve[stg]);
   }
+  assert.equal(BOT_TRAIN_INTERVAL_NORMAL, 1.25);
+  assert.equal(BOT_TRAIN_INTERVAL_RICH, 0.9);
+});
+
+test('HUD telemetry exposes symmetric pop & miner counters for both sides (Offline & Online)', () => {
+  let latestHud = null;
+  const sim = createSimulation({ stage: 3, mode: 'offline', onHudUpdate: h => { latestHud = h; } });
+  assert.equal(latestHud.pop, 0);
+  assert.equal(latestHud.enemyPop, 0);
+  assert.equal(latestHud.miners, 1);
+  assert.equal(latestHud.enemyMiners, 1);
+
+  sim.spawn('sparta', 1, 2400, 280, true);
+  assert.equal(latestHud.enemyPop, 2);
 });
 
 test('Bot 0-25% HP burst grants +30 gold/s for strictly 15s then stops during cooldown', () => {
