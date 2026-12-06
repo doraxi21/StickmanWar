@@ -181,16 +181,30 @@ class AnimationTestPrototypesTest(unittest.TestCase):
         for lf in ("layer_sky_moon.png", "layer_mountains_1280.png", "layer_trees_1600.png", "layer_ground_1920.png"):
             self.assertTrue((m / lf).exists(), lf)
 
+        # Clean v3 layout: zero intermediate finish.json / review-contact.png / per-action frames clutter
+        self.assertEqual(list(V3.rglob("finish.json")), [], "v3 should stay clean without per-action finish.json dumps")
+        self.assertEqual(list(V3.rglob("review-contact.png")), [], "v3 should stay clean without per-action review-contact.png")
+
+        # Classic carved base statue prop (Hi-Bit binary alpha)
+        statue_p = V3 / "props" / "statue_default.png"
+        self.assertTrue(statue_p.exists(), str(statue_p))
+        with Image.open(statue_p) as st:
+            self.assertEqual(st.size, (144, 156))
+            self.assertTrue(set(st.getchannel("A").get_flattened_data()).issubset({0, 255}))
+
         # All 6 unified Hi-Bit unit sets (35 animations total)
         total_actions = 0
         for unit, (cell_size, exp_actions, exp_items) in expected_units.items():
             udir = V3 / unit
             self.assertEqual(v3_prov["units"][unit]["actions"], exp_actions)
+            self.assertTrue((udir / "palette.json").exists(), f"{unit}/palette.json")
             manifest = json.loads((udir / "manifest.json").read_text(encoding="utf-8"))
+            self.assertEqual(manifest["palette"], "palette.json")
             self.assertEqual([a["action"] for a in manifest["actions"]], exp_actions)
             total_actions += len(exp_actions)
             for a in manifest["actions"]:
                 self.assertEqual(a["frameSize"], cell_size, f"{unit}/{a['action']}")
+                self.assertFalse((udir / a["action"] / "frames").exists(), f"{unit}/{a['action']}/frames should be purged")
                 sheet_p = udir / a["sheet"]
                 self.assertTrue(sheet_p.exists(), str(sheet_p))
                 with Image.open(sheet_p) as sh:

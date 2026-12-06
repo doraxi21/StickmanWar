@@ -41,5 +41,5 @@
   ],
   "transparent_index": 255,
   "locked": false,
-  "source": "finish_frames hibit: 11 body colour(s) (k-means++ on luminance-weighted RGB of 144370 opaque source pixel(s), seed 0); outline #0b0f17 #0b0f17"
+  "source": "finish_frames hibit: 11 body colour(s) (k-means++ on luminance-weighted RGB of 146518 opaque source pixel(s), seed 0); outline #0b0f17 #0b0f17"
 }

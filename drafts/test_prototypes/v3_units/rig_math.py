@@ -156,6 +156,230 @@ def draw_stick_leg(
     return knee, ankle
 
 
+def draw_flowing_ribbon(
+    draw: ImageDraw.ImageDraw,
+    anchor: tuple[float, float],
+    phase: float,
+    *,
+    length: float,
+    width: float,
+    wind: float,
+    drop: float,
+    col_dark: tuple[int, int, int, int],
+    col_mid: tuple[int, int, int, int],
+    col_light: tuple[int, int, int, int] | None = None,
+    ground_y: float = 418.0,
+    phase_shift: float = 0.0,
+    swallowtail: bool = False,
+    segs: int = 14,
+) -> None:
+    """Crisp tapered S-wave scarf/sash/ribbon with crease folds and sharp pointed or forked tip."""
+    tau = 2.0 * math.pi * phase + phase_shift
+    top_pts: list[tuple[float, float]] = []
+    bot_pts: list[tuple[float, float]] = []
+    mid_pts: list[tuple[float, float]] = []
+    hi_top: list[tuple[float, float]] = []
+    hi_bot: list[tuple[float, float]] = []
+
+    for i in range(segs + 1):
+        u = i / segs
+        # Natural cloth foreshortening on folds
+        wave1 = math.sin(tau * 2.0 - u * 4.8) * (3.5 + 11.5 * (u ** 1.15) * max(0.25, wind))
+        wave2 = math.sin(tau * 2.0 - u * 8.6 + 1.1) * (1.5 + 3.5 * u * wind)
+        x = anchor[0] - u * length
+        # Gravity droop curves downward naturally when wind is low, sweeps taut when wind is high
+        grav = drop * (1.0 - 0.58 * min(1.0, wind)) * (u ** 1.45)
+        yc = min(ground_y - 4.0, anchor[1] + grav + wave1 + wave2)
+        # Graceful taper: slight billow at u=0.28 then razor-sharp point at u=1.0
+        profile = (1.0 - 0.92 * (u ** 1.45)) * (0.85 + 0.35 * math.sin(u * math.pi * 0.85))
+        hh = max(0.8, width * profile)
+        ty = min(ground_y - 3.0, yc - hh)
+        by = min(ground_y - 2.0, yc + hh)
+        top_pts.append((x, ty))
+        bot_pts.append((x, by))
+        # Crease split shifts smoothly with wave slope so cloth folds read in 3D
+        fold_bias = 0.52 + 0.16 * math.cos(tau * 2.0 - u * 4.8)
+        mid_pts.append((x, ty + (by - ty) * fold_bias))
+        hi_top.append((x, ty))
+        hi_bot.append((x, ty + max(1.2, (by - ty) * 0.28)))
+
+    if swallowtail and len(top_pts) >= 4:
+        # Sharp V-forked heroic tail (never a blunt vertical cut!)
+        tail_x, tail_y = (top_pts[-1][0] + bot_pts[-1][0]) * 0.5, (top_pts[-1][1] + bot_pts[-1][1]) * 0.5
+        notch = (top_pts[-3][0], (top_pts[-3][1] + bot_pts[-3][1]) * 0.5)
+        upper_tip = (tail_x - 8.0, top_pts[-2][1] - 3.0)
+        lower_tip = (tail_x - 5.0, min(ground_y - 2.0, bot_pts[-2][1] + 4.0))
+        poly = top_pts[:-1] + [upper_tip, notch, lower_tip] + list(reversed(bot_pts[:-1]))
+        draw.polygon(poly, fill=col_dark)
+        poly_mid = top_pts[:-1] + [upper_tip, notch] + list(reversed(mid_pts[:-2]))
+        draw.polygon(poly_mid, fill=col_mid)
+    else:
+        # Sharp pointed pennant tip
+        tip_x = top_pts[-1][0] - 6.0
+        tip_y = (top_pts[-1][1] + bot_pts[-1][1]) * 0.5
+        draw.polygon(top_pts[:-1] + [(tip_x, tip_y)] + list(reversed(bot_pts[:-1])), fill=col_dark)
+        draw.polygon(top_pts[:-1] + [(tip_x, tip_y)] + list(reversed(mid_pts[:-1])), fill=col_mid)
+
+    if col_light is not None:
+        draw.polygon(hi_top[:-1] + list(reversed(hi_bot[:-1])), fill=col_light)
+
+
+def draw_heroic_cape(
+    draw: ImageDraw.ImageDraw,
+    shoulder: tuple[float, float],
+    hip: tuple[float, float],
+    phase: float,
+    *,
+    wind: float,
+    col_dark: tuple[int, int, int, int],
+    col_mid: tuple[int, int, int, int],
+    col_light: tuple[int, int, int, int],
+    ground_y: float = 418.0,
+    length_base: float = 74.0,
+    length_wind: float = 76.0,
+) -> None:
+    """Full-length sweeping Spartan battle cape with deep S-wave folds and jagged heroic tail."""
+    tau = 2.0 * math.pi * phase
+    segs = 14
+    length = length_base + length_wind * wind
+    w_clamped = max(0.0, min(1.2, wind))
+
+    top_pts: list[tuple[float, float]] = []
+    bot_pts: list[tuple[float, float]] = []
+    fold1_pts: list[tuple[float, float]] = []
+    fold2_pts: list[tuple[float, float]] = []
+    hi_pts: list[tuple[float, float]] = []
+
+    for i in range(segs + 1):
+        u = i / segs
+        # Upper edge sweeps cleanly from shoulder clasp with crisp S-billow
+        x_top = shoulder[0] - 10.0 - u * length
+        wave_t = math.sin(tau * 2.0 - u * 4.6) * (3.5 + 11.0 * (u ** 1.1) * max(0.25, w_clamped))
+        wave_t2 = math.sin(tau * 2.0 - u * 8.2 + 0.9) * (1.2 + 3.2 * u * w_clamped)
+        drop_top = (68.0 * (1.0 - 0.72 * min(1.0, w_clamped))) * (u ** 1.25)
+        y_top = min(ground_y - 10.0, shoulder[1] + 2.0 + drop_top + wave_t + wave_t2)
+
+        # Lower edge drapes deeper from under-arm/back toward knees/calves
+        x_bot = (shoulder[0] - 10.0) * (1.0 - u) + (shoulder[0] - 10.0 - length * (0.86 + 0.10 * min(1.0, w_clamped))) * u
+        wave_b = math.sin(tau * 2.0 - u * 4.4 - 0.55) * (4.0 + 12.0 * (u ** 1.15) * max(0.25, w_clamped))
+        drape_h = 20.0 + 68.0 * (u ** 0.78) * (1.0 - 0.28 * min(1.0, w_clamped))
+        y_bot = min(ground_y - 3.0, y_top + drape_h + wave_b * 0.35)
+        if y_bot < y_top + 6.0:
+            y_bot = min(ground_y - 2.0, y_top + 6.0)
+
+        top_pts.append((x_top, y_top))
+        bot_pts.append((x_bot, y_bot))
+
+        # Interior wave-driven shadow/highlight cloth folds
+        f1_r = 0.64 + 0.14 * math.sin(tau * 2.0 - u * 5.0)
+        f2_r = 0.34 + 0.10 * math.cos(tau * 2.0 - u * 4.8)
+        fold1_pts.append((x_top + (x_bot - x_top) * f1_r, y_top + (y_bot - y_top) * f1_r))
+        fold2_pts.append((x_top + (x_bot - x_top) * f2_r, y_top + (y_bot - y_top) * f2_r))
+        hi_pts.append((x_top, min(y_bot - 2.0, y_top + 4.0 + 5.0 * u)))
+
+    # Heroic 3-point tattered/pointed trailing hem (never a flat cut!)
+    t_end = top_pts[-1]
+    b_end = bot_pts[-1]
+    span_y = max(10.0, b_end[1] - t_end[1])
+    w_tip = math.sin(tau * 2.0 - 5.2) * (6.0 * max(0.3, w_clamped))
+    p1 = (t_end[0] - 14.0 - 6.0 * w_clamped, min(ground_y - 5.0, t_end[1] + span_y * 0.08 + w_tip * 0.4))
+    n1 = (t_end[0] + 10.0, min(ground_y - 4.0, t_end[1] + span_y * 0.34))
+    p2 = (t_end[0] - 18.0 - 8.0 * w_clamped, min(ground_y - 3.0, t_end[1] + span_y * 0.56 - w_tip * 0.3))
+    n2 = (b_end[0] + 12.0, min(ground_y - 3.0, t_end[1] + span_y * 0.78))
+    p3 = (b_end[0] - 10.0 - 4.0 * w_clamped, min(ground_y - 2.0, b_end[1] + 2.0))
+
+    # Full shadow silhouette
+    draw.polygon(top_pts + [p1, n1, p2, n2, p3] + list(reversed(bot_pts)), fill=col_dark)
+    # Main mid-crimson billowing body (leaving deep dark underside & lower fold)
+    draw.polygon(top_pts + [p1, n1, p2] + list(reversed(fold1_pts)), fill=col_mid)
+    # Secondary inner dark crease streak along mid-fold
+    crease_top = [((a[0] + b[0]) * 0.5, (a[1] + b[1]) * 0.5) for a, b in zip(fold2_pts[2:], fold1_pts[2:])]
+    draw.polygon(crease_top + list(reversed(fold1_pts[2:])), fill=col_dark)
+    # Crisp bright scarlet rim light along the wind-catching upper crest
+    draw.polygon(top_pts + [p1] + list(reversed(hi_pts)), fill=col_light)
+
+
+def draw_pleated_robe(
+    draw: ImageDraw.ImageDraw,
+    hip: tuple[float, float],
+    shoulder: tuple[float, float],
+    phase: float,
+    *,
+    float_amt: float,
+    col_dark: tuple[int, int, int, int],
+    col_mid: tuple[int, int, int, int],
+    col_light: tuple[int, int, int, int],
+    col_trim: tuple[int, int, int, int],
+    ground_y: float = 418.0,
+) -> None:
+    """Flowing arcane robe with curved silhouette, undulating multi-pleat hem, and gold trim."""
+    tau = 2.0 * math.pi * phase
+    sway = math.sin(tau * 2.0) * (7.0 + 9.0 * float_amt)
+    hem_y = min(ground_y - 6.0, hip[1] + 94.0 - 12.0 * float_amt)
+    sh_y = min(ground_y - 16.0, shoulder[1] + 4.0)
+    hip_y = min(ground_y - 12.0, hip[1])
+
+    # Curved left & right side profiles (flares gracefully past waist with fabric drape)
+    left_edge = [
+        (shoulder[0] - 16, sh_y),
+        (hip[0] - 24 + sway * 0.35, (sh_y + hip_y) * 0.55),
+        (hip[0] - 36 + sway * 0.75, (hip_y + hem_y) * 0.52),
+        (hip[0] - 54 + sway * 1.15, min(ground_y - 3.0, hem_y + 2.0)),
+    ]
+    right_edge = [
+        (shoulder[0] + 13, sh_y + 2.0),
+        (hip[0] + 15 + sway * 0.15, (sh_y + hip_y) * 0.55),
+        (hip[0] + 22 + sway * 0.35, (hip_y + hem_y) * 0.52),
+        (hip[0] + 26 + sway * 0.50, min(ground_y - 4.0, hem_y - 2.0)),
+    ]
+
+    # Undulating 5-point pleated bottom hem
+    hem_pts = []
+    for i in range(6):
+        u = i / 5.0
+        hx = left_edge[-1][0] * (1.0 - u) + right_edge[-1][0] * u
+        ripple = math.sin(u * math.pi * 3.0 - tau * 2.0) * (3.5 + 3.0 * float_amt)
+        hy = min(ground_y - 2.0, left_edge[-1][1] * (1.0 - u) + right_edge[-1][1] * u + ripple)
+        hem_pts.append((hx, hy))
+
+    # Base deep purple shadow mantle
+    draw.polygon(left_edge + hem_pts + list(reversed(right_edge)), fill=col_dark)
+
+    # Central lit cloth panel with curving pleat
+    pleat_l = [
+        (shoulder[0] - 9, sh_y + 2.0),
+        (hip[0] - 14 + sway * 0.3, (sh_y + hip_y) * 0.55),
+        (hip[0] - 22 + sway * 0.65, (hip_y + hem_y) * 0.52),
+        (hem_pts[1][0], hem_pts[1][1] - 2.0),
+    ]
+    pleat_r = [
+        (shoulder[0] + 9, sh_y + 2.0),
+        (hip[0] + 11 + sway * 0.15, (sh_y + hip_y) * 0.55),
+        (hip[0] + 16 + sway * 0.3, (hip_y + hem_y) * 0.52),
+        (hem_pts[4][0], hem_pts[4][1] - 2.0),
+    ]
+    draw.polygon(pleat_l + hem_pts[1:5] + list(reversed(pleat_r)), fill=col_mid)
+
+    # Crisp lavender highlight ridge on leading cloth fold
+    hi_l = [
+        (shoulder[0] - 2, sh_y + 6.0),
+        (hip[0] - 3 + sway * 0.25, (sh_y + hip_y) * 0.56),
+        (hip[0] - 6 + sway * 0.48, (hip_y + hem_y) * 0.54),
+        (hem_pts[2][0], hem_pts[2][1] - 5.0),
+    ]
+    hi_r = [
+        (shoulder[0] + 6, sh_y + 6.0),
+        (hip[0] + 6 + sway * 0.18, (sh_y + hip_y) * 0.56),
+        (hip[0] + 8 + sway * 0.35, (hip_y + hem_y) * 0.54),
+        (hem_pts[3][0], hem_pts[3][1] - 5.0),
+    ]
+    draw.polygon(hi_l + [hem_pts[3]] + list(reversed(hi_r)), fill=col_light)
+
+    # Gold embroidery trim hugging the wavy pleated hem
+    trim_top = [(x, max(sh_y + 8.0, y - 7.5)) for (x, y) in hem_pts]
+    draw.polygon(trim_top + list(reversed(hem_pts)), fill=col_trim)
+
+
 def draw_curved_torso(
     draw: ImageDraw.ImageDraw,
     hip: tuple[float, float],
@@ -321,17 +545,33 @@ def build_unit_hibit_set(
 
     cw_str, ch_str = canvas.split("x")
     cw_i, ch_i = int(cw_str), int(ch_str)
+    # Save ONE clean shared palette.json at unit root, then build contact sheet before purging intermediates
+    root_palette = out_root / "palette.json"
+    if palette_path.exists():
+        shutil.copy2(palette_path, root_palette)
     manifest = {
         "unit": unit,
         "version": "v3_hibit",
         "canvas": [cw_i, ch_i],
-        "palette": f"{ref_action}/palette.json",
+        "palette": "palette.json",
         "items": saved_items,
         "actions": [results[a[0]] for a in actions],
     }
     (out_root / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     _make_contact(out_root, manifest)
     _write_preview(out_root, manifest)
+
+    # Keep v3 clean: remove per-action intermediate frames/, review-contact.png, finish.json, and dup palette.json
+    for name, _, _, _, _ in actions:
+        act_dir = out_root / name
+        frames_dir = act_dir / "frames"
+        if frames_dir.exists():
+            shutil.rmtree(frames_dir)
+        for clutter in ("review-contact.png", "finish.json", "palette.json"):
+            cp = act_dir / clutter
+            if cp.exists():
+                cp.unlink()
+
     print(f"Finished v3 {unit} ({len(actions)} actions) -> {out_root}")
     return out_root
 

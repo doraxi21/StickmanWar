@@ -1,7 +1,7 @@
 {
   "unit": "sword",
   "version": "v3_hibit",
-  "palette": "run/palette.json",
+  "palette": "palette.json",
   "actions": [
     {
       "action": "idle",

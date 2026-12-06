@@ -5,7 +5,7 @@
     128,
     128
   ],
-  "palette": "run/palette.json",
+  "palette": "palette.json",
   "items": {
     "spear": "items/spear.png"
   },

@@ -15,6 +15,7 @@ from rig_math import (
     build_unit_hibit_set,
     draw_capsule,
     draw_curved_torso,
+    draw_pleated_robe,
     draw_stick_leg,
     pt_from_angle,
     scissor_leg_angles,
@@ -56,30 +57,18 @@ def draw_wizard_hat(d: ImageDraw.ImageDraw, head: tuple[float, float], tilt: flo
 
 
 def draw_robe_skirt(d: ImageDraw.ImageDraw, hip: tuple[float, float], sh: tuple[float, float], phase: float, float_amt: float) -> None:
-    tau = 2 * math.pi * phase
-    sway = math.sin(tau) * (8.0 + 10.0 * float_amt)
-    hem_y = min(GY - 4.0, hip[1] + 92.0 - 12.0 * float_amt)
-    sh_y = min(GY - 10.0, sh[1] + 6.0)
-    # Layered flowing wizard mantle behind body
-    d.polygon([
-        (sh[0] - 18, sh_y),
-        (sh[0] + 14, sh_y + 2),
-        (hip[0] + 24 + sway * 0.4, hem_y),
-        (hip[0] - 48 + sway, min(GY - 2.0, hem_y + 4)),
-    ], fill=ROBE_D)
-    d.polygon([
-        (sh[0] - 12, sh_y + 2),
-        (sh[0] + 10, sh_y + 2),
-        (hip[0] + 16 + sway * 0.4, min(GY - 4.0, hem_y - 4)),
-        (hip[0] - 28 + sway, hem_y),
-    ], fill=ROBE_M)
-    # Gold trim along hem
-    d.polygon([
-        (hip[0] - 46 + sway, min(GY - 6.0, hem_y - 4)),
-        (hip[0] + 22 + sway * 0.4, min(GY - 6.0, hem_y - 6)),
-        (hip[0] + 24 + sway * 0.4, min(GY - 2.0, hem_y + 2)),
-        (hip[0] - 48 + sway, min(GY - 2.0, hem_y + 4)),
-    ], fill=GOLD_M)
+    draw_pleated_robe(
+        d,
+        hip,
+        sh,
+        phase,
+        float_amt=float_amt,
+        col_dark=ROBE_D,
+        col_mid=ROBE_M,
+        col_light=ROBE_L,
+        col_trim=GOLD_M,
+        ground_y=GY,
+    )
 
 
 def draw_staff(d: ImageDraw.ImageDraw, hand: tuple[float, float], ang_deg: float, orb_glow: float) -> None:

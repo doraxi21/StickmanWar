@@ -14,6 +14,7 @@ from rig_math import (
     build_unit_hibit_set,
     draw_capsule,
     draw_curved_torso,
+    draw_flowing_ribbon,
     draw_stick_leg,
     pt_from_angle,
     scissor_leg_angles,
@@ -55,31 +56,46 @@ def draw_quiver(d: ImageDraw.ImageDraw, sh: tuple[float, float], hip: tuple[floa
 
 def draw_hood_and_cloak(d: ImageDraw.ImageDraw, head: tuple[float, float], sh: tuple[float, float], phase: float, wind: float) -> None:
     hx, hy = head
-    # Trailing ranger hood tail / short capelet
-    tau = 2 * math.pi * phase
-    segs = 7
-    top_p, bot_p = [], []
-    length = 38.0 + 42.0 * wind
-    for i in range(segs + 1):
-        u = i / segs
-        x = sh[0] - 10.0 - u * length
-        wave = math.sin(tau * 2 - u * 4.2) * (3.0 + 8.0 * u * wind)
-        yc = sh[1] + 6.0 + (26.0 * (1 - wind) + 8.0 * wind) * u + wave
-        hh = 11.0 * (1.0 - 0.55 * u)
-        top_p.append((x, yc - hh))
-        bot_p.append((x, yc + hh))
-    d.polygon(top_p + list(reversed(bot_p)), fill=HOOD_D)
-    mid_p = [((a[0] + b[0]) * 0.5, (a[1] + b[1]) * 0.5) for a, b in zip(top_p, bot_p)]
-    d.polygon(top_p + list(reversed(mid_p)), fill=HOOD_M)
+    # Graceful tapered ranger scarf + lower secondary cloak tail with S-wave folds & sharp pointed ends
+    draw_flowing_ribbon(
+        d,
+        (sh[0] - 8.0, sh[1] + 5.0),
+        phase,
+        length=48.0 + 44.0 * wind,
+        width=9.5,
+        wind=wind,
+        drop=44.0,
+        col_dark=HOOD_D,
+        col_mid=HOOD_M,
+        col_light=HOOD_L,
+        ground_y=GY,
+        phase_shift=0.55,
+        swallowtail=True,
+    )
+    draw_flowing_ribbon(
+        d,
+        (sh[0] - 6.0, sh[1] - 1.0),
+        phase,
+        length=36.0 + 36.0 * wind,
+        width=6.8,
+        wind=wind,
+        drop=32.0,
+        col_dark=HOOD_D,
+        col_mid=HOOD_M,
+        col_light=HOOD_L,
+        ground_y=GY,
+        phase_shift=0.0,
+        swallowtail=False,
+    )
 
-    # Pointed archer hood over head
+    # Pointed sculpted archer hood over head
     d.polygon([
-        (hx - 32, hy - 2), (hx - 38, hy - 14), (hx - 14, hy - 31),
+        (hx - 30, hy - 2), (hx - 40, hy - 15), (hx - 14, hy - 31),
         (hx + 16, hy - 28), (hx + 28, hy - 12), (hx + 12, hy - 10), (hx - 12, hy - 4),
     ], fill=HOOD_M)
     d.polygon([(hx - 18, hy - 26), (hx + 14, hy - 26), (hx + 24, hy - 14), (hx + 4, hy - 16)], fill=HOOD_L)
-    # Shoulder cowl collar
-    d.polygon([(sh[0] - 20, sh[1] - 6), (sh[0] + 18, sh[1] - 4), (sh[0] + 14, sh[1] + 12), (sh[0] - 16, sh[1] + 10)], fill=HOOD_D)
+    # Shoulder cowl collar wrapping neatly around neck
+    d.polygon([(sh[0] - 20, sh[1] - 6), (sh[0] + 18, sh[1] - 4), (sh[0] + 13, sh[1] + 12), (sh[0] - 17, sh[1] + 10)], fill=HOOD_D)
     d.polygon([(sh[0] - 16, sh[1] - 6), (sh[0] + 14, sh[1] - 4), (sh[0] + 10, sh[1] + 4), (sh[0] - 12, sh[1] + 4)], fill=HOOD_M)
 
 

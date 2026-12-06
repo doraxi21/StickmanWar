@@ -30,6 +30,8 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "drafts" / "test_prototypes" / "v3_units"))
+from rig_math import draw_flowing_ribbon  # noqa: E402
 SCRATCH_ROOT = ROOT / "drafts" / "test_prototypes" / "out" / "v3_sword_raw"
 OUT_ROOT = ROOT / "animation" / "test" / "v3" / "sword"
 FINISH_SCRIPT = ROOT / ".agents" / "skills" / "video2dsprite" / "scripts" / "finish_frames.py"
@@ -55,6 +57,7 @@ GOLD_LIGHT = (252, 224, 124, 255)
 
 CRIMSON_DARK = (116, 20, 26, 255)
 CRIMSON_MID = (196, 36, 42, 255)
+CRIMSON_LIGHT = (238, 86, 74, 255)
 
 # Limb proportions (athletic, long clean legs like black/sword — NOT squat!)
 THIGH_L = 62.0
@@ -201,21 +204,22 @@ def draw_sash(
     wind: float = 1.0,
     drop_y: float = 18.0,
 ) -> None:
-    tau = 2.0 * math.pi * phase
-    segs = 9
-    length = 42.0 + 54.0 * wind
-    top_pts, bot_pts = [], []
-    for i in range(segs + 1):
-        u = i / segs
-        x = hip[0] - 8.0 - u * length
-        wave = math.sin(tau * 2.0 - u * 4.0) * (3.0 + 9.0 * u * wind)
-        yc = hip[1] + 5.0 + drop_y * u + wave
-        hh = 9.0 + 5.0 * math.sin(u * math.pi * 0.85) - 5.0 * (u ** 1.6)
-        top_pts.append((x, yc - hh))
-        bot_pts.append((x, yc + hh))
-    draw.polygon(top_pts + list(reversed(bot_pts)), fill=CRIMSON_DARK)
-    mid_pts = [((t[0] + b[0]) * 0.5, (t[1] + b[1]) * 0.5 + 1.5) for t, b in zip(top_pts, bot_pts)]
-    draw.polygon(top_pts + list(reversed(mid_pts)), fill=CRIMSON_MID)
+    """Sharp swallowtail crimson waist sash with S-wave crease folds (no blunt sausage ends)."""
+    draw_flowing_ribbon(
+        draw,
+        (hip[0] - 8.0, hip[1] + 5.0),
+        phase,
+        length=48.0 + 56.0 * wind,
+        width=11.0,
+        wind=wind,
+        drop=drop_y + 22.0,
+        col_dark=CRIMSON_DARK,
+        col_mid=CRIMSON_MID,
+        col_light=CRIMSON_LIGHT,
+        ground_y=GROUND_Y,
+        phase_shift=0.35,
+        swallowtail=True,
+    )
 
 
 def draw_ribbon(
@@ -224,22 +228,37 @@ def draw_ribbon(
     phase: float,
     wind: float = 1.0,
 ) -> None:
-    tau = 2.0 * math.pi * phase
-    for base_len, y_off, shift, col, w0 in [
-        (36.0 + 34.0 * wind, 4.0, 0.0, CRIMSON_DARK, 5.0),
-        (44.0 + 42.0 * wind, -2.5, 1.0, CRIMSON_MID, 5.8),
-    ]:
-        segs = 8
-        pts = []
-        for i in range(segs + 1):
-            u = i / segs
-            x = anchor[0] - u * base_len
-            wave = math.sin(tau * 2.0 - u * 4.2 + shift) * (3.0 + 8.5 * u * wind)
-            y = anchor[1] + y_off + (14.0 * (1.0 - wind) - 5.0 * wind) * u + wave
-            pts.append((x, y))
-        for i in range(segs):
-            u0, u1 = i / segs, (i + 1) / segs
-            draw_capsule(draw, pts[i], pts[i + 1], w0 * (1.0 - 0.65 * u0), w0 * (1.0 - 0.65 * u1), col)
+    """Twin razor-tapered crimson headband/scarf tails with crisp traveling S-wave folds."""
+    draw_flowing_ribbon(
+        draw,
+        (anchor[0], anchor[1] + 3.0),
+        phase,
+        length=42.0 + 44.0 * wind,
+        width=6.2,
+        wind=wind,
+        drop=34.0,
+        col_dark=CRIMSON_DARK,
+        col_mid=CRIMSON_MID,
+        col_light=None,
+        ground_y=GROUND_Y,
+        phase_shift=0.0,
+        swallowtail=False,
+    )
+    draw_flowing_ribbon(
+        draw,
+        (anchor[0], anchor[1] - 2.0),
+        phase,
+        length=52.0 + 52.0 * wind,
+        width=7.4,
+        wind=wind,
+        drop=26.0,
+        col_dark=CRIMSON_DARK,
+        col_mid=CRIMSON_MID,
+        col_light=CRIMSON_LIGHT,
+        ground_y=GROUND_Y,
+        phase_shift=1.05,
+        swallowtail=False,
+    )
 
 
 def draw_helmet(draw: ImageDraw.ImageDraw, head: tuple[float, float], tilt_deg: float) -> None:
@@ -781,6 +800,7 @@ def write_preview_html(manifest: dict) -> None:
     <label><input id="flip" type="checkbox"> flipX</label>
     <label><input id="scroll" type="checkbox" checked> Chạy mặt đất khi Run</label>
     <span id="info" style="margin-left:auto;color:#e8ba66">run · f00 / 10</span>
+    <a href="../units_gallery.html" style="color:#e8ba66">Tất cả 6 Unit</a>
     <a href="../index.html" style="color:#81c8cb">← Mở Battlefield v3</a>
   </div>
 </div>
@@ -914,15 +934,29 @@ def main() -> None:
             sys.exit(res.returncode)
         results[name] = postprocess_clip(out_dir, name, fps, policy == "cycle")
 
+    if palette_path.exists():
+        shutil.copy2(palette_path, OUT_ROOT / "palette.json")
+
     manifest = {
         "unit": "sword",
         "version": "v3_hibit",
-        "palette": "run/palette.json",
+        "palette": "palette.json",
         "actions": [results[name] for name, *_ in ACTIONS],
     }
     (OUT_ROOT / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     make_master_contact(manifest)
     write_preview_html(manifest)
+
+    # Keep v3 clean: remove per-action intermediate frames/, review-contact.png, finish.json, and dup palette.json
+    for name, *_ in ACTIONS:
+        act_dir = OUT_ROOT / name
+        frames_dir = act_dir / "frames"
+        if frames_dir.exists():
+            shutil.rmtree(frames_dir)
+        for clutter in ("review-contact.png", "finish.json", "palette.json"):
+            cp = act_dir / clutter
+            if cp.exists():
+                cp.unlink()
     print(f"Finished v3 Swordwrath 6-action Hi-Bit set -> {OUT_ROOT}")
 
 

@@ -1,5 +1,5 @@
 {
-  "schema": "stickman-war.v3-prototypes.v2",
+  "schema": "stickman-war.v3-prototypes.v3",
   "route": "procedural-hibit-pipeline + approved-assets + pixelfx",
   "credit": 0,
   "ui_locked": "frost_slate (Tiny5 / VT323, top-left 6 units + spell, top-right economy+orders, bottom-center 3x radar)",
@@ -14,15 +14,24 @@
   },
   "props_reused_by_request": [
     "assets/ổn/gold_mine_2x/gold_mine_2x_base.png",
-    "assets/ổn/gold_mine_2x/gold_mine_2x_glint.png",
-    "assets/ổn/stone_stickman_statue_2x/stone_stickman_statue_2x_base.png"
+    "assets/ổn/gold_mine_2x/gold_mine_2x_glint.png"
   ],
+  "props_generated": {
+    "statue_default": {
+      "script": "drafts/test_prototypes/v3_units/gen_statue.py",
+      "output": "animation/test/v3/props/statue_default.png",
+      "canvas": [144, 156],
+      "anchor": [68, 148],
+      "note": "Classic carved granite base statue on boulder pointing horizontally forward"
+    }
+  },
   "shared_rig_helper": "drafts/test_prototypes/v3_units/rig_math.py",
   "units": {
     "miner": {
       "script": "drafts/test_prototypes/v3_units/gen_miner.py",
       "output_dir": "animation/test/v3/miner",
       "manifest": "animation/test/v3/miner/manifest.json",
+      "palette": "animation/test/v3/miner/palette.json",
       "canvas": [128, 128],
       "anchor": [58, 116],
       "motion_reference": "assets/ổn/black/miner (user-requested action roster)",
@@ -32,6 +41,7 @@
       "script": "drafts/test_prototypes/generate_v3_sword_set.py",
       "output_dir": "animation/test/v3/sword",
       "manifest": "animation/test/v3/sword/manifest.json",
+      "palette": "animation/test/v3/sword/palette.json",
       "canvas": [128, 128],
       "anchor": [58, 116],
       "motion_reference": "assets/ổn/black/sword (user-requested run rhythm & 6-action roster)",
@@ -41,6 +51,7 @@
       "script": "drafts/test_prototypes/v3_units/gen_archer.py",
       "output_dir": "animation/test/v3/archer",
       "manifest": "animation/test/v3/archer/manifest.json",
+      "palette": "animation/test/v3/archer/palette.json",
       "canvas": [128, 128],
       "anchor": [58, 116],
       "motion_reference": "assets/ổn/black/archer (user-requested action roster)",
@@ -51,9 +62,10 @@
       "script": "drafts/test_prototypes/v3_units/gen_sparta.py",
       "output_dir": "animation/test/v3/sparta",
       "manifest": "animation/test/v3/sparta/manifest.json",
+      "palette": "animation/test/v3/sparta/palette.json",
       "canvas": [128, 128],
       "anchor": [58, 116],
-      "motion_reference": "assets/ổn/black/sparta (user-requested 10-action roster + spear)",
+      "motion_reference": "assets/ổn/black/sparta (10-action roster) + Stick War Spearton reference",
       "actions": ["idle", "run", "block", "jab", "throw", "draw_sword", "slash_down", "slash_jab", "draw_spear", "die"],
       "items": ["animation/test/v3/sparta/items/spear.png"]
     },
@@ -61,6 +73,7 @@
       "script": "drafts/test_prototypes/v3_units/gen_mage.py",
       "output_dir": "animation/test/v3/mage",
       "manifest": "animation/test/v3/mage/manifest.json",
+      "palette": "animation/test/v3/mage/palette.json",
       "canvas": [128, 128],
       "anchor": [58, 116],
       "motion_reference": "assets/ổn/black/mage (user-requested 6-action roster)",
@@ -70,6 +83,7 @@
       "script": "drafts/test_prototypes/v3_units/gen_giant.py",
       "output_dir": "animation/test/v3/giant",
       "manifest": "animation/test/v3/giant/manifest.json",
+      "palette": "animation/test/v3/giant/palette.json",
       "canvas": [192, 192],
       "anchor": [92, 178],
       "motion_reference": "assets/ổn/black/giant (user-requested action roster)",

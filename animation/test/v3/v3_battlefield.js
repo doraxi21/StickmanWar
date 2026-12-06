@@ -1,7 +1,8 @@
 // v3 Full-Roster Interactive Hi-Bit Frost Battlefield (1920x360 = 3 full 640x360 screens)
 // ALL 6 UNITS use real v3 Hi-Bit multi-action sprite sheets (Player + Crimson-tinted Enemy):
-//   miner (4f sets), sword (6), archer (4 + arrow), sparta (10 + spear), mage (6), giant (5, 192x192)
-// Plus approved gold_mine_2x (base+glint), stone_stickman_statue_2x, and patch-gg/pixelfx Fireball + Explosion.
+//   miner (4), sword (6), archer (4 + arrow), sparta (10 + spear), mage (6), giant (5, 192x192)
+// Plus Hi-Bit classic carved base statue (props/statue_default.png), gold_mine_2x (base+glint),
+// pickaxe gold-strike sparks, and patch-gg/pixelfx Fireball + Explosion.
 
 window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanvas, onHudUpdate }) {
   const ctx = canvas.getContext('2d');
@@ -80,7 +81,7 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
   const props = {
     mineBase: loadImg('../../../assets/%E1%BB%95n/gold_mine_2x/gold_mine_2x_base.png'),
     mineGlint: loadImg('../../../assets/%E1%BB%95n/gold_mine_2x/gold_mine_2x_glint.png'),
-    statue: loadImg('../../../assets/%E1%BB%95n/stone_stickman_statue_2x/stone_stickman_statue_2x_base.png'),
+    statue: loadImg('./props/statue_default.png'),
     arrow: loadImg('./archer/items/arrow.png'),
     spear: loadImg('./sparta/items/spear.png'),
   };
@@ -116,7 +117,7 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       },
     },
     sparta: {
-      cell: 128, anchor: [58, 116], dieAnchor: [76, 116], scale: 0.70,
+      cell: 128, anchor: [58, 116], dieAnchor: [76, 116], scale: 0.72,
       actions: {
         idle:       { frames: 6, fps: 10, loop: true },
         run:        { frames: 8, fps: 14, loop: true },
@@ -209,9 +210,9 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       aiTimer: 2.8,
     };
 
-    // Showcase ALL 6 Hi-Bit units right away!
-    spawn('miner',  0, 214, 256);
-    spawn('miner',  0, 280, 312);
+    // Showcase ALL 6 Hi-Bit units right away! (Miners spaced ~1 full body behind gold piles)
+    spawn('miner',  0, 184, 256);
+    spawn('miner',  0, 252, 312);
     spawn('sword',  0, 560, 268);
     spawn('sword',  0, 600, 304);
     spawn('archer', 0, 465, 286);
@@ -220,8 +221,8 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
     spawn('giant',  0, 510, 294);
 
     // Enemy crimson Hi-Bit army across midfield
-    spawn('miner',  1, 1706, 256);
-    spawn('miner',  1, 1640, 312);
+    spawn('miner',  1, 1736, 256);
+    spawn('miner',  1, 1668, 312);
     spawn('sword',  1, 1140, 270);
     spawn('sword',  1, 1185, 306);
     spawn('archer', 1, 1280, 284);
@@ -297,6 +298,20 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
     state.popups.push({ x, y: y - 50, text, color, life: 0.72 });
   }
 
+  function spawnSparkBurst(x, y, dir = 1, count = 6, palette = ['#fffce0', '#ffd54a', '#ff8e2b']) {
+    // Crisp central flash cross
+    state.sparks.push({ kind: 'flash', x, y, vx: 0, vy: 0, life: 0.13, maxLife: 0.13, color: palette[0] });
+    // Flying pixel embers / ore sparks with arc gravity
+    for (let i = 0; i < count; i++) {
+      const spread = (Math.random() - 0.5) * 2.1;
+      const vx = (-dir * (26 + Math.random() * 54)) + spread * 34;
+      const vy = -(38 + Math.random() * 64);
+      const col = palette[i % palette.length];
+      const life = 0.22 + Math.random() * 0.18;
+      state.sparks.push({ kind: 'dot', x, y, vx, vy, life, maxLife: life, color: col, size: i < 2 ? 3 : 2 });
+    }
+  }
+
   function damageUnit(target, dmg, attackerX) {
     // Sword & Sparta can raise real Hi-Bit BLOCK!
     if ((target.type === 'sword' || target.type === 'sparta') && target.blockCd <= 0 && target.actionLock <= 0) {
@@ -308,14 +323,14 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
         const reduced = Math.max(3, Math.round(dmg * (target.type === 'sparta' ? 0.25 : 0.38)));
         target.hp -= reduced;
         addPopup(target.x, target.y, `ĐỠ -${reduced}`, '#81e6f0');
-        state.sparks.push({ x: target.x + target.facing * 14, y: target.y - 30, life: 0.22 });
+        spawnSparkBurst(target.x + target.facing * 14, target.y - 30, target.facing, 5, ['#eefcff', '#81e6f0', '#ffd54a']);
         return;
       }
     }
     target.hp -= dmg;
     addPopup(target.x, target.y, `-${dmg}`);
     if (attackerX !== undefined) {
-      state.sparks.push({ x: (target.x + attackerX) * 0.5, y: target.y - 28, life: 0.18 });
+      spawnSparkBurst((target.x + attackerX) * 0.5, target.y - 28, Math.sign(target.x - attackerX) || 1, 4, ['#fff9c4', '#ffb84d', '#ff5a3c']);
     }
   }
 
@@ -376,11 +391,17 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       u.actionLock = Math.max(0, u.actionLock - dt);
 
       const meta = cfg.actions[u.action] || cfg.actions.idle;
+      const prevFrame = u.frame;
       u.animAcc += dt;
       while (u.animAcc >= 1 / meta.fps) {
         u.animAcc -= 1 / meta.fps;
         if (meta.loop) u.frame = (u.frame + 1) % meta.frames;
         else u.frame = Math.min(meta.frames - 1, u.frame + 1);
+      }
+      // Pickaxe hits gold ore on mine impact frame f05 -> spray golden sparks!
+      if (u.type === 'miner' && u.action === 'mine' && prevFrame !== 5 && u.frame === 5) {
+        const m = u.mine >= 0 ? MINES[u.mine] : MINES[u.side * 4];
+        spawnSparkBurst(m.x + (u.side === 0 ? -10 : 10), m.y - 12, u.facing, 7);
       }
 
       const ord = u.side === 0 ? state.order : state.enemyOrder;
@@ -444,10 +465,10 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
         continue;
       }
 
-      // Miner behavior
+      // Miner behavior (stand ~1 full body width back from gold pile so pickaxe tip hits ore cleanly!)
       if (u.type === 'miner') {
         const m = u.mine >= 0 ? MINES[u.mine] : MINES[u.side * 4];
-        const gx = ord === 'retreat' ? (u.side === 0 ? 78 : WORLD_W - 78) : m.x + (u.side === 0 ? -24 : 24);
+        const gx = ord === 'retreat' ? (u.side === 0 ? 78 : WORLD_W - 78) : m.x + (u.side === 0 ? -44 : 44);
         const gy = ord === 'retreat' ? 278 : m.y + 4;
         const dx = gx - u.x, dy = gy - u.y, d = Math.hypot(dx, dy);
         if (d > 5) {
@@ -614,8 +635,14 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       if (state.popups[i].life <= 0) state.popups.splice(i, 1);
     }
     for (let i = state.sparks.length - 1; i >= 0; i--) {
-      state.sparks[i].life -= dt;
-      if (state.sparks[i].life <= 0) state.sparks.splice(i, 1);
+      const sp = state.sparks[i];
+      sp.life -= dt;
+      if (sp.kind === 'dot') {
+        sp.x += sp.vx * dt;
+        sp.y += sp.vy * dt;
+        sp.vy += 240 * dt;
+      }
+      if (sp.life <= 0) state.sparks.splice(i, 1);
     }
   }
 
@@ -647,20 +674,26 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
   }
 
   function drawStatue(x, y, side, hp) {
-    ctx.fillStyle = '#1b2631'; ctx.fillRect(x - 32, y - 10, 64, 14);
-    ctx.fillStyle = side === 0 ? '#81c8cb' : '#e99981'; ctx.fillRect(x - 30, y - 8, 60, 3);
+    // Natural Frost ground shadow beneath carved stone boulder pedestal (no boxy slab!)
+    ctx.fillStyle = 'rgba(12, 26, 38, 0.30)';
+    ctx.fillRect(x - 42, y - 3, 84, 7);
+    ctx.fillStyle = 'rgba(12, 26, 38, 0.16)';
+    ctx.fillRect(x - 48, y - 1, 96, 4);
     if (props.statue.complete && props.statue.naturalWidth) {
-      const sc = 0.62;
-      const dw = Math.round(props.statue.naturalWidth * sc), dh = Math.round(props.statue.naturalHeight * sc);
+      const sc = 0.84;
+      const dw = Math.round(props.statue.naturalWidth * sc);
+      const dh = Math.round(props.statue.naturalHeight * sc);
+      const ax = Math.round(68 * sc);
+      const ay = Math.round(148 * sc);
       ctx.save();
-      ctx.translate(x, y - 8);
+      ctx.translate(x, y);
       if (side === 1) ctx.scale(-1, 1);
-      ctx.drawImage(props.statue, -Math.round(dw / 2), -dh + 10, dw, dh);
+      ctx.drawImage(props.statue, -ax, -ay, dw, dh);
       ctx.restore();
     }
-    ctx.fillStyle = '#080d10'; ctx.fillRect(x - 30, y - 126, 60, 6);
+    ctx.fillStyle = '#080d10'; ctx.fillRect(x - 32, y - 132, 64, 6);
     ctx.fillStyle = side === 0 ? '#81c8cb' : '#e99981';
-    ctx.fillRect(x - 29, y - 125, Math.max(0, Math.round(58 * (hp / 1600))), 4);
+    ctx.fillRect(x - 31, y - 131, Math.max(0, Math.round(62 * (hp / 1600))), 4);
   }
 
   function render() {
@@ -747,9 +780,20 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
     }
 
     for (const sp of state.sparks) {
-      ctx.fillStyle = '#fff9c4';
-      ctx.fillRect(Math.round(sp.x) - 4, Math.round(sp.y) - 1, 8, 2);
-      ctx.fillRect(Math.round(sp.x) - 1, Math.round(sp.y) - 4, 2, 8);
+      const sx0 = Math.round(sp.x), sy0 = Math.round(sp.y);
+      if (sp.kind === 'flash') {
+        ctx.fillStyle = sp.color || '#fffce0';
+        ctx.fillRect(sx0 - 5, sy0 - 1, 10, 2);
+        ctx.fillRect(sx0 - 1, sy0 - 5, 2, 10);
+        ctx.fillStyle = '#ffd54a';
+        ctx.fillRect(sx0 - 2, sy0 - 2, 4, 4);
+      } else {
+        const sz = sp.size || 2;
+        ctx.fillStyle = '#0b0f17';
+        ctx.fillRect(sx0 - 1, sy0 - 1, sz + 2, sz + 2);
+        ctx.fillStyle = sp.color || '#ffd54a';
+        ctx.fillRect(sx0, sy0, sz, sz);
+      }
     }
 
     if (vfx.fireball.complete && vfx.fireball.naturalWidth) {
