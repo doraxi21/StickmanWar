@@ -19,7 +19,7 @@
 <body>
 <div class="wrap">
   <h1>v3 MAGE Hi-Bit — Trọn Bộ 6 Hoạt Ảnh</h1>
-  <p>Unified cell 128×128 · Shared locked Hi-Bit palette · Crisp nearest-neighbor rendering.</p>
+  <p>Unified cell 192×160 · Shared locked Hi-Bit palette · Crisp nearest-neighbor rendering.</p>
   <div class="tabs" id="tabs"></div>
   <canvas id="cv" width="640" height="320"></canvas>
   <div class="bar">
@@ -34,7 +34,7 @@
   </div>
 </div>
 <script>
-const ACTIONS = [{"action": "idle", "frames": 6, "fps": 10, "loop": true, "frameSize": [128, 128], "anchor": [58, 116], "sheet": "idle/idle_sheet_1x.png", "gif": "idle/idle_2x.gif"}, {"action": "walk", "frames": 8, "fps": 12, "loop": true, "frameSize": [128, 128], "anchor": [58, 116], "sheet": "walk/walk_sheet_1x.png", "gif": "walk/walk_2x.gif"}, {"action": "fly", "frames": 8, "fps": 14, "loop": true, "frameSize": [128, 128], "anchor": [58, 116], "sheet": "fly/fly_sheet_1x.png", "gif": "fly/fly_2x.gif"}, {"action": "cast_single", "frames": 8, "fps": 16, "loop": false, "frameSize": [128, 128], "anchor": [58, 116], "sheet": "cast_single/cast_single_sheet_1x.png", "gif": "cast_single/cast_single_2x.gif"}, {"action": "cast_aoe", "frames": 10, "fps": 16, "loop": false, "frameSize": [128, 128], "anchor": [58, 116], "sheet": "cast_aoe/cast_aoe_sheet_1x.png", "gif": "cast_aoe/cast_aoe_2x.gif"}, {"action": "die", "frames": 8, "fps": 12, "loop": false, "frameSize": [128, 128], "anchor": [76, 116], "sheet": "die/die_sheet_1x.png", "gif": "die/die_2x.gif"}];
+const ACTIONS = [{"action": "idle", "frames": 6, "fps": 10, "loop": true, "frameSize": [192, 160], "anchor": [84, 142], "sheet": "idle/idle_sheet_1x.png", "gif": "idle/idle_2x.gif"}, {"action": "walk", "frames": 8, "fps": 12, "loop": true, "frameSize": [192, 160], "anchor": [84, 142], "sheet": "walk/walk_sheet_1x.png", "gif": "walk/walk_2x.gif"}, {"action": "fly", "frames": 8, "fps": 14, "loop": true, "frameSize": [192, 160], "anchor": [84, 142], "sheet": "fly/fly_sheet_1x.png", "gif": "fly/fly_2x.gif"}, {"action": "cast_single", "frames": 8, "fps": 16, "loop": false, "frameSize": [192, 160], "anchor": [84, 142], "sheet": "cast_single/cast_single_sheet_1x.png", "gif": "cast_single/cast_single_2x.gif"}, {"action": "cast_aoe", "frames": 10, "fps": 16, "loop": false, "frameSize": [192, 160], "anchor": [84, 142], "sheet": "cast_aoe/cast_aoe_sheet_1x.png", "gif": "cast_aoe/cast_aoe_2x.gif"}, {"action": "die", "frames": 8, "fps": 12, "loop": false, "frameSize": [192, 160], "anchor": [84, 142], "sheet": "die/die_sheet_1x.png", "gif": "die/die_2x.gif"}];
 const sheets = {};
 ACTIONS.forEach(a => { const im = new Image(); im.src = a.sheet; sheets[a.action] = im; });
 const bgImg = new Image(); bgImg.src = '../map_frost_wide/plate_frost_1920.png';

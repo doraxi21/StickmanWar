@@ -19,9 +19,9 @@ from rig_math import (
     scissor_leg_angles,
 )
 
-W, H = 640, 640
-GY = 552.0
-CX = 320.0
+W, H = 896, 800
+GY = 660.0
+CX = 380.0
 THIGH, SHIN, TORSO, UA, FA, HR = 104.0, 96.0, 128.0, 64.0, 60.0, 40.0
 
 # Self-contained Giant palette
@@ -254,8 +254,8 @@ def main() -> None:
         ref_action="walk",
         target_height=136,
         colors=15,
-        canvas="192x192",
-        canvas_anchor="92,178",
+        canvas="288x240",
+        canvas_anchor="114,214",
         role="boss",
     )
 

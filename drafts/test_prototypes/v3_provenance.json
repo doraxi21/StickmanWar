@@ -32,8 +32,8 @@
       "output_dir": "animation/test/v3/miner",
       "manifest": "animation/test/v3/miner/manifest.json",
       "palette": "animation/test/v3/miner/palette.json",
-      "canvas": [128, 128],
-      "anchor": [58, 116],
+      "canvas": [192, 160],
+      "anchor": [84, 142],
       "motion_reference": "assets/ổn/black/miner (user-requested action roster)",
       "actions": ["idle", "walk", "mine", "die"]
     },
@@ -42,8 +42,8 @@
       "output_dir": "animation/test/v3/sword",
       "manifest": "animation/test/v3/sword/manifest.json",
       "palette": "animation/test/v3/sword/palette.json",
-      "canvas": [128, 128],
-      "anchor": [58, 116],
+      "canvas": [192, 160],
+      "anchor": [84, 142],
       "motion_reference": "assets/ổn/black/sword (user-requested run rhythm & 6-action roster)",
       "actions": ["idle", "run", "attack", "block", "leap_attack", "die"]
     },
@@ -52,8 +52,8 @@
       "output_dir": "animation/test/v3/archer",
       "manifest": "animation/test/v3/archer/manifest.json",
       "palette": "animation/test/v3/archer/palette.json",
-      "canvas": [128, 128],
-      "anchor": [58, 116],
+      "canvas": [192, 160],
+      "anchor": [84, 142],
       "motion_reference": "assets/ổn/black/archer (user-requested action roster)",
       "actions": ["idle", "run", "attack", "die"],
       "items": ["animation/test/v3/archer/items/arrow.png"]
@@ -63,8 +63,8 @@
       "output_dir": "animation/test/v3/sparta",
       "manifest": "animation/test/v3/sparta/manifest.json",
       "palette": "animation/test/v3/sparta/palette.json",
-      "canvas": [128, 128],
-      "anchor": [58, 116],
+      "canvas": [192, 160],
+      "anchor": [84, 142],
       "motion_reference": "assets/ổn/black/sparta (10-action roster) + Stick War Spearton reference",
       "actions": ["idle", "run", "block", "jab", "throw", "draw_sword", "slash_down", "slash_jab", "draw_spear", "die"],
       "items": ["animation/test/v3/sparta/items/spear.png"]
@@ -74,8 +74,8 @@
       "output_dir": "animation/test/v3/mage",
       "manifest": "animation/test/v3/mage/manifest.json",
       "palette": "animation/test/v3/mage/palette.json",
-      "canvas": [128, 128],
-      "anchor": [58, 116],
+      "canvas": [192, 160],
+      "anchor": [84, 142],
       "motion_reference": "assets/ổn/black/mage (user-requested 6-action roster)",
       "actions": ["idle", "walk", "fly", "cast_single", "cast_aoe", "die"]
     },
@@ -84,8 +84,8 @@
       "output_dir": "animation/test/v3/giant",
       "manifest": "animation/test/v3/giant/manifest.json",
       "palette": "animation/test/v3/giant/palette.json",
-      "canvas": [192, 192],
-      "anchor": [92, 178],
+      "canvas": [288, 240],
+      "anchor": [114, 214],
       "motion_reference": "assets/ổn/black/giant (user-requested action roster)",
       "actions": ["idle", "walk", "smash", "stomp", "die"]
     }

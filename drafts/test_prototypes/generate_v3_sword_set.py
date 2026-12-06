@@ -36,10 +36,10 @@ SCRATCH_ROOT = ROOT / "drafts" / "test_prototypes" / "out" / "v3_sword_raw"
 OUT_ROOT = ROOT / "animation" / "test" / "v3" / "sword"
 FINISH_SCRIPT = ROOT / ".agents" / "skills" / "video2dsprite" / "scripts" / "finish_frames.py"
 
-SRC_W = 512
-SRC_H = 512
-GROUND_Y = 418.0
-CENTER_X = 256.0
+SRC_W = 640
+SRC_H = 640
+GROUND_Y = 520.0
+CENTER_X = 280.0
 
 # Approved Hi-Bit Swordwrath flat-lineless 3-tone studio palette
 INK_DARK = (15, 19, 26, 255)
@@ -742,11 +742,12 @@ def make_master_contact(manifest: dict) -> None:
     """Create a 6-row contact sheet (1 row per action) cleanly framed on Frost snow backdrop."""
     rows = len(manifest["actions"])
     max_cols = max(a["frames"] for a in manifest["actions"])
-    cell_w, cell_h = 136, 136
+    fw, fh = manifest["canvas"]
+    cell_w, cell_h = fw + 8, fh + 8
     pad = 12
     canvas = Image.new("RGBA", (max_cols * cell_w + pad * 2 + 116, rows * cell_h + pad * 2 + 38), (16, 25, 34, 255))
     draw = ImageDraw.Draw(canvas)
-    draw.text((pad, 10), "V3 SWORDWRATH HI-BIT SET — ALL 6 ACTIONS (128x128 unified cell, shared foot anchor)", fill=(242, 232, 198, 255))
+    draw.text((pad, 10), f"V3 SWORDWRATH HI-BIT SET — ALL 6 ACTIONS ({fw}x{fh} unified cell, shared foot anchor)", fill=(242, 232, 198, 255))
 
     for r, act in enumerate(manifest["actions"]):
         oy = pad + 38 + r * cell_h
@@ -919,9 +920,9 @@ def main() -> None:
             "--outline",
             "#0b0f17",
             "--canvas",
-            "128x128",
+            "192x160",
             "--canvas-anchor",
-            "58,116",
+            "84,142",
         ]
         if idx == 0:
             cmd += ["--target-height", "76", "--colors", "15"]
@@ -940,6 +941,7 @@ def main() -> None:
     manifest = {
         "unit": "sword",
         "version": "v3_hibit",
+        "canvas": [192, 160],
         "palette": "palette.json",
         "actions": [results[name] for name, *_ in ACTIONS],
     }

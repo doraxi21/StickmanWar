@@ -151,16 +151,17 @@ class AnimationTestPrototypesTest(unittest.TestCase):
 
     def test_v3_wide_frost_and_all_6_hibit_units(self):
         expected_units = {
-            "miner": ([128, 128], ["idle", "walk", "mine", "die"], []),
-            "sword": ([128, 128], ["idle", "run", "attack", "block", "leap_attack", "die"], []),
-            "archer": ([128, 128], ["idle", "run", "attack", "die"], ["items/arrow.png"]),
+            "miner": ([192, 160], [84, 142], ["idle", "walk", "mine", "die"], []),
+            "sword": ([192, 160], [84, 142], ["idle", "run", "attack", "block", "leap_attack", "die"], []),
+            "archer": ([192, 160], [84, 142], ["idle", "run", "attack", "die"], ["items/arrow.png"]),
             "sparta": (
-                [128, 128],
+                [192, 160],
+                [84, 142],
                 ["idle", "run", "block", "jab", "throw", "draw_sword", "slash_down", "slash_jab", "draw_spear", "die"],
                 ["items/spear.png"],
             ),
-            "mage": ([128, 128], ["idle", "walk", "fly", "cast_single", "cast_aoe", "die"], []),
-            "giant": ([192, 192], ["idle", "walk", "smash", "stomp", "die"], []),
+            "mage": ([192, 160], [84, 142], ["idle", "walk", "fly", "cast_single", "cast_aoe", "die"], []),
+            "giant": ([288, 240], [114, 214], ["idle", "walk", "smash", "stomp", "die"], []),
         }
 
         v3_prov = json.loads((PROTOTYPES / "v3_provenance.json").read_text(encoding="utf-8"))
@@ -192,9 +193,9 @@ class AnimationTestPrototypesTest(unittest.TestCase):
             self.assertEqual(st.size, (144, 156))
             self.assertTrue(set(st.getchannel("A").get_flattened_data()).issubset({0, 255}))
 
-        # All 6 unified Hi-Bit unit sets (35 animations total)
+        # All 6 unified Hi-Bit unit sets (35 animations total, ZERO frame clipping!)
         total_actions = 0
-        for unit, (cell_size, exp_actions, exp_items) in expected_units.items():
+        for unit, (cell_size, exp_anchor, exp_actions, exp_items) in expected_units.items():
             udir = V3 / unit
             self.assertEqual(v3_prov["units"][unit]["actions"], exp_actions)
             self.assertTrue((udir / "palette.json").exists(), f"{unit}/palette.json")
@@ -202,15 +203,26 @@ class AnimationTestPrototypesTest(unittest.TestCase):
             self.assertEqual(manifest["palette"], "palette.json")
             self.assertEqual([a["action"] for a in manifest["actions"]], exp_actions)
             total_actions += len(exp_actions)
+            cw, ch = cell_size
             for a in manifest["actions"]:
                 self.assertEqual(a["frameSize"], cell_size, f"{unit}/{a['action']}")
+                self.assertEqual(a["anchor"], exp_anchor, f"{unit}/{a['action']} anchor mismatch")
                 self.assertFalse((udir / a["action"] / "frames").exists(), f"{unit}/{a['action']}/frames should be purged")
                 sheet_p = udir / a["sheet"]
                 self.assertTrue(sheet_p.exists(), str(sheet_p))
                 with Image.open(sheet_p) as sh:
-                    self.assertEqual(sh.size, (cell_size[0] * a["frames"], cell_size[1]), f"{unit}/{a['action']}")
+                    self.assertEqual(sh.size, (cw * a["frames"], ch), f"{unit}/{a['action']}")
                     alpha_vals = set(sh.getchannel("A").get_flattened_data())
                     self.assertTrue(alpha_vals.issubset({0, 255}), f"{unit}/{a['action']} non-binary alpha")
+                    # Zero-clipping guard: every single frame must sit strictly inside its cell with >=2px margin!
+                    for fi in range(a["frames"]):
+                        bb = sh.crop((fi * cw, 0, (fi + 1) * cw, ch)).getbbox()
+                        self.assertIsNotNone(bb, f"{unit}/{a['action']} f{fi:02d} empty")
+                        x0, y0, x1, y1 = bb
+                        self.assertGreaterEqual(x0, 2, f"{unit}/{a['action']} f{fi:02d} left-clipped")
+                        self.assertGreaterEqual(y0, 2, f"{unit}/{a['action']} f{fi:02d} top-clipped")
+                        self.assertLessEqual(x1, cw - 2, f"{unit}/{a['action']} f{fi:02d} right-clipped")
+                        self.assertLessEqual(y1, ch - 2, f"{unit}/{a['action']} f{fi:02d} bottom-clipped")
             for item_rel in exp_items:
                 self.assertTrue((udir / item_rel).exists(), f"{unit}/{item_rel}")
             self.assertTrue((udir / "all_actions_contact.png").exists(), f"{unit}/all_actions_contact.png")

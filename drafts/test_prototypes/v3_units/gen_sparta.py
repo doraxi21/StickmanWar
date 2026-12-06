@@ -28,9 +28,9 @@ from rig_math import (
     scissor_leg_angles,
 )
 
-W, H = 512, 512
-GY = 418.0
-CX = 256.0
+W, H = 640, 640
+GY = 520.0
+CX = 280.0
 # Commanding athletic Spartan proportions (slightly taller & broader than Sword)
 THIGH, SHIN, TORSO, UA, FA, HR = 64.0, 60.0, 80.0, 39.0, 37.0, 27.5
 
@@ -637,8 +637,8 @@ def main() -> None:
         ref_action="run",
         target_height=84,
         colors=16,
-        canvas="128x128",
-        canvas_anchor="58,116",
+        canvas="192x160",
+        canvas_anchor="84,142",
         extra_items={"spear": make_spear_sprite()},
     )
 

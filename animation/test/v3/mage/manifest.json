@@ -2,8 +2,8 @@
   "unit": "mage",
   "version": "v3_hibit",
   "canvas": [
-    128,
-    128
+    192,
+    160
   ],
   "palette": "palette.json",
   "items": {},
@@ -14,12 +14,12 @@
       "fps": 10,
       "loop": true,
       "frameSize": [
-        128,
-        128
+        192,
+        160
       ],
       "anchor": [
-        58,
-        116
+        84,
+        142
       ],
       "sheet": "idle/idle_sheet_1x.png",
       "gif": "idle/idle_2x.gif"
@@ -30,12 +30,12 @@
       "fps": 12,
       "loop": true,
       "frameSize": [
-        128,
-        128
+        192,
+        160
       ],
       "anchor": [
-        58,
-        116
+        84,
+        142
       ],
       "sheet": "walk/walk_sheet_1x.png",
       "gif": "walk/walk_2x.gif"
@@ -46,12 +46,12 @@
       "fps": 14,
       "loop": true,
       "frameSize": [
-        128,
-        128
+        192,
+        160
       ],
       "anchor": [
-        58,
-        116
+        84,
+        142
       ],
       "sheet": "fly/fly_sheet_1x.png",
       "gif": "fly/fly_2x.gif"
@@ -62,12 +62,12 @@
       "fps": 16,
       "loop": false,
       "frameSize": [
-        128,
-        128
+        192,
+        160
       ],
       "anchor": [
-        58,
-        116
+        84,
+        142
       ],
       "sheet": "cast_single/cast_single_sheet_1x.png",
       "gif": "cast_single/cast_single_2x.gif"
@@ -78,12 +78,12 @@
       "fps": 16,
       "loop": false,
       "frameSize": [
-        128,
-        128
+        192,
+        160
       ],
       "anchor": [
-        58,
-        116
+        84,
+        142
       ],
       "sheet": "cast_aoe/cast_aoe_sheet_1x.png",
       "gif": "cast_aoe/cast_aoe_2x.gif"
@@ -94,12 +94,12 @@
       "fps": 12,
       "loop": false,
       "frameSize": [
-        128,
-        128
+        192,
+        160
       ],
       "anchor": [
-        76,
-        116
+        84,
+        142
       ],
       "sheet": "die/die_sheet_1x.png",
       "gif": "die/die_2x.gif"

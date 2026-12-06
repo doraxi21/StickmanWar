@@ -88,7 +88,7 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
 
   const UNIT_CLIPS = {
     miner: {
-      cell: 128, anchor: [58, 116], dieAnchor: [76, 116], scale: 0.66,
+      cell: [192, 160], anchor: [84, 142], scale: 0.66,
       actions: {
         idle: { frames: 6,  fps: 10, loop: true },
         walk: { frames: 10, fps: 14, loop: true },
@@ -97,7 +97,7 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       },
     },
     sword: {
-      cell: 128, anchor: [58, 116], dieAnchor: [58, 116], scale: 0.68,
+      cell: [192, 160], anchor: [84, 142], scale: 0.68,
       actions: {
         idle:        { frames: 8,  fps: 10, loop: true },
         run:         { frames: 10, fps: 15, loop: true },
@@ -108,7 +108,7 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       },
     },
     archer: {
-      cell: 128, anchor: [58, 116], dieAnchor: [76, 116], scale: 0.68,
+      cell: [192, 160], anchor: [84, 142], scale: 0.68,
       actions: {
         idle:   { frames: 8,  fps: 10, loop: true },
         run:    { frames: 10, fps: 15, loop: true },
@@ -117,7 +117,7 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       },
     },
     sparta: {
-      cell: 128, anchor: [58, 116], dieAnchor: [76, 116], scale: 0.72,
+      cell: [192, 160], anchor: [84, 142], scale: 0.72,
       actions: {
         idle:       { frames: 6, fps: 10, loop: true },
         run:        { frames: 8, fps: 14, loop: true },
@@ -132,7 +132,7 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       },
     },
     mage: {
-      cell: 128, anchor: [58, 116], dieAnchor: [76, 116], scale: 0.70,
+      cell: [192, 160], anchor: [84, 142], scale: 0.70,
       actions: {
         idle:        { frames: 6,  fps: 10, loop: true },
         walk:        { frames: 8,  fps: 12, loop: true },
@@ -143,7 +143,7 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
       },
     },
     giant: {
-      cell: 192, anchor: [92, 178], dieAnchor: [110, 178], scale: 0.76,
+      cell: [288, 240], anchor: [114, 214], scale: 0.76,
       actions: {
         idle:  { frames: 6,  fps: 8,  loop: true },
         walk:  { frames: 10, fps: 10, loop: true },
@@ -651,16 +651,16 @@ window.createV3Battlefield = function createV3Battlefield({ canvas, minimapCanva
     const bank = side === 1 && enemySheets[type][act] ? enemySheets[type] : sheets[type];
     const im = bank[act] || bank.idle;
     if (!im || (im instanceof HTMLImageElement && (!im.complete || !im.naturalWidth))) return false;
-    const cell = cfg.cell;
+    const [cw, ch] = cfg.cell;
     const sc = cfg.scale;
-    const [ax0, ay0] = act === 'die' ? cfg.dieAnchor : cfg.anchor;
-    const dw = Math.round(cell * sc), dh = Math.round(cell * sc);
+    const [ax0, ay0] = cfg.anchor;
+    const dw = Math.round(cw * sc), dh = Math.round(ch * sc);
     const ax = Math.round(ax0 * sc), ay = Math.round(ay0 * sc);
     ctx.save();
     if (alpha < 1) ctx.globalAlpha = alpha;
     ctx.translate(Math.round(x), Math.round(y));
     if (facing < 0) ctx.scale(-1, 1);
-    ctx.drawImage(im, frame * cell, 0, cell, cell, -ax, -ay, dw, dh);
+    ctx.drawImage(im, frame * cw, 0, cw, ch, -ax, -ay, dw, dh);
     ctx.restore();
     return true;
   }

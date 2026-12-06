@@ -2,8 +2,8 @@
   "unit": "sparta",
   "version": "v3_hibit",
   "canvas": [
-    128,
-    128
+    192,
+    160
   ],
   "palette": "palette.json",
   "items": {
@@ -16,12 +16,12 @@
       "fps": 10,
       "loop": true,
       "frameSize": [
-        128,
-        128
+        192,
+        160
       ],
       "anchor": [
-        58,
-        116
+        84,
+        142
       ],
       "sheet": "idle/idle_sheet_1x.png",
       "gif": "idle/idle_2x.gif"
@@ -32,12 +32,12 @@
       "fps": 14,
       "loop": true,
       "frameSize": [
-        128,
-        128
+        192,
+        160
       ],
       "anchor": [
-        58,
-        116
+        84,
+        142
       ],
       "sheet": "run/run_sheet_1x.png",
       "gif": "run/run_2x.gif"
@@ -48,12 +48,12 @@
       "fps": 12,
       "loop": false,
       "frameSize": [
-        128,
-        128
+        192,
+        160
       ],
       "anchor": [
-        58,
-        116
+        84,
+        142
       ],
       "sheet": "block/block_sheet_1x.png",
       "gif": "block/block_2x.gif"
@@ -64,12 +64,12 @@
       "fps": 16,
       "loop": false,
       "frameSize": [
-        128,
-        128
+        192,
+        160
       ],
       "anchor": [
-        58,
-        116
+        84,
+        142
       ],
       "sheet": "jab/jab_sheet_1x.png",
       "gif": "jab/jab_2x.gif"
@@ -80,12 +80,12 @@
       "fps": 16,
       "loop": false,
       "frameSize": [
-        128,
-        128
+        192,
+        160
       ],
       "anchor": [
-        58,
-        116
+        84,
+        142
       ],
       "sheet": "throw/throw_sheet_1x.png",
       "gif": "throw/throw_2x.gif"
@@ -96,12 +96,12 @@
       "fps": 14,
       "loop": false,
       "frameSize": [
-        128,
-        128
+        192,
+        160
       ],
       "anchor": [
-        58,
-        116
+        84,
+        142
       ],
       "sheet": "draw_sword/draw_sword_sheet_1x.png",
       "gif": "draw_sword/draw_sword_2x.gif"
@@ -112,12 +112,12 @@
       "fps": 18,
       "loop": false,
       "frameSize": [
-        128,
-        128
+        192,
+        160
       ],
       "anchor": [
-        58,
-        116
+        84,
+        142
       ],
       "sheet": "slash_down/slash_down_sheet_1x.png",
       "gif": "slash_down/slash_down_2x.gif"
@@ -128,12 +128,12 @@
       "fps": 16,
       "loop": false,
       "frameSize": [
-        128,
-        128
+        192,
+        160
       ],
       "anchor": [
-        58,
-        116
+        84,
+        142
       ],
       "sheet": "slash_jab/slash_jab_sheet_1x.png",
       "gif": "slash_jab/slash_jab_2x.gif"
@@ -144,12 +144,12 @@
       "fps": 14,
       "loop": false,
       "frameSize": [
-        128,
-        128
+        192,
+        160
       ],
       "anchor": [
-        58,
-        116
+        84,
+        142
       ],
       "sheet": "draw_spear/draw_spear_sheet_1x.png",
       "gif": "draw_spear/draw_spear_2x.gif"
@@ -160,12 +160,12 @@
       "fps": 12,
       "loop": false,
       "frameSize": [
-        128,
-        128
+        192,
+        160
       ],
       "anchor": [
-        76,
-        116
+        84,
+        142
       ],
       "sheet": "die/die_sheet_1x.png",
       "gif": "die/die_2x.gif"

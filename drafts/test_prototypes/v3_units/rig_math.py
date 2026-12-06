@@ -458,11 +458,7 @@ def build_unit_hibit_set(
     for idx, name in enumerate(order):
         _, count, fps, policy, _ = action_map[name]
         act_dir = out_root / name
-        # For fallen horizontal die pose, shift canvas anchor slightly right so backward fall never triggers downscale
         eff_anchor = canvas_anchor
-        if name == "die":
-            ax_s, ay_s = canvas_anchor.split(",")
-            eff_anchor = f"{int(ax_s) + 18},{ay_s}"
         cmd = [
             sys.executable,
             str(FINISH_SCRIPT),

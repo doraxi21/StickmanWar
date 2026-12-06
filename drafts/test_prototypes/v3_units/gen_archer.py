@@ -20,9 +20,9 @@ from rig_math import (
     scissor_leg_angles,
 )
 
-W, H = 512, 512
-GY = 418.0
-CX = 256.0
+W, H = 640, 640
+GY = 520.0
+CX = 280.0
 THIGH, SHIN, TORSO, UA, FA, HR = 62.0, 58.0, 76.0, 36.0, 34.0, 25.5
 
 # Self-contained Archer palette
@@ -302,8 +302,8 @@ def main() -> None:
         ref_action="run",
         target_height=76,
         colors=15,
-        canvas="128x128",
-        canvas_anchor="58,116",
+        canvas="192x160",
+        canvas_anchor="84,142",
         extra_items={"arrow": make_arrow_sprite()},
     )
 

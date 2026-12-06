@@ -19,9 +19,9 @@ from rig_math import (
     scissor_leg_angles,
 )
 
-W, H = 512, 512
-GY = 418.0
-CX = 256.0
+W, H = 640, 640
+GY = 520.0
+CX = 280.0
 THIGH, SHIN, TORSO, UA, FA, HR = 58.0, 56.0, 74.0, 35.0, 33.0, 25.5
 
 # Self-contained Miner palette
@@ -210,8 +210,8 @@ def main() -> None:
         ref_action="walk",
         target_height=72,
         colors=15,
-        canvas="128x128",
-        canvas_anchor="58,116",
+        canvas="192x160",
+        canvas_anchor="84,142",
     )
 
 

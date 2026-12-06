@@ -2,8 +2,8 @@
   "unit": "archer",
   "version": "v3_hibit",
   "canvas": [
-    128,
-    128
+    192,
+    160
   ],
   "palette": "palette.json",
   "items": {
@@ -16,12 +16,12 @@
       "fps": 10,
       "loop": true,
       "frameSize": [
-        128,
-        128
+        192,
+        160
       ],
       "anchor": [
-        58,
-        116
+        84,
+        142
       ],
       "sheet": "idle/idle_sheet_1x.png",
       "gif": "idle/idle_2x.gif"
@@ -32,12 +32,12 @@
       "fps": 15,
       "loop": true,
       "frameSize": [
-        128,
-        128
+        192,
+        160
       ],
       "anchor": [
-        58,
-        116
+        84,
+        142
       ],
       "sheet": "run/run_sheet_1x.png",
       "gif": "run/run_2x.gif"
@@ -48,12 +48,12 @@
       "fps": 16,
       "loop": false,
       "frameSize": [
-        128,
-        128
+        192,
+        160
       ],
       "anchor": [
-        58,
-        116
+        84,
+        142
       ],
       "sheet": "attack/attack_sheet_1x.png",
       "gif": "attack/attack_2x.gif"
@@ -64,12 +64,12 @@
       "fps": 12,
       "loop": false,
       "frameSize": [
-        128,
-        128
+        192,
+        160
       ],
       "anchor": [
-        76,
-        116
+        84,
+        142
       ],
       "sheet": "die/die_sheet_1x.png",
       "gif": "die/die_2x.gif"
