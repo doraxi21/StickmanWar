@@ -8,7 +8,7 @@
     {
       "id": "01_moonlit_meadow",
       "route": "host_image + generate2dmap/scripts/hibit_plate.py",
-      "output_dir": "animation/test/hibit_maps/01_moonlit_meadow",
+      "output_dir": "animation/test/v2_hibit/hibit_maps/01_moonlit_meadow",
       "size": [640, 360],
       "colors": 24,
       "smooth": 1,
@@ -18,7 +18,7 @@
     {
       "id": "02_sunset_desert",
       "route": "host_image + generate2dmap/scripts/hibit_plate.py",
-      "output_dir": "animation/test/hibit_maps/02_sunset_desert",
+      "output_dir": "animation/test/v2_hibit/hibit_maps/02_sunset_desert",
       "size": [640, 360],
       "colors": 24,
       "smooth": 1,
@@ -28,7 +28,7 @@
     {
       "id": "03_frost_night",
       "route": "host_image + generate2dmap/scripts/hibit_plate.py",
-      "output_dir": "animation/test/hibit_maps/03_frost_night",
+      "output_dir": "animation/test/v2_hibit/hibit_maps/03_frost_night",
       "size": [640, 360],
       "colors": 24,
       "smooth": 1,
@@ -38,7 +38,7 @@
     {
       "id": "04_pale_bastion",
       "route": "host_image + generate2dmap/scripts/hibit_plate.py",
-      "output_dir": "animation/test/hibit_maps/04_pale_bastion",
+      "output_dir": "animation/test/v2_hibit/hibit_maps/04_pale_bastion",
       "size": [640, 360],
       "colors": 24,
       "smooth": 1,
@@ -50,7 +50,7 @@
     {
       "id": "hibit_sword_master",
       "route": "host_image + generate2dsprite/scripts/master_still.py approve + video2dsprite/scripts/finish_frames.py hibit",
-      "output_dir": "animation/test/hibit_sword_master",
+      "output_dir": "animation/test/v2_hibit/hibit_sword_master",
       "target_height": 84,
       "colors": 16,
       "outline": "#0b0f17",
@@ -60,7 +60,7 @@
       "id": "hibit_sword_run",
       "route": "drafts/test_prototypes/generate_hibit_sword_run.py + video2dsprite/scripts/finish_frames.py hibit",
       "script": "drafts/test_prototypes/generate_hibit_sword_run.py",
-      "output_dir": "animation/test/hibit_sword_run",
+      "output_dir": "animation/test/v2_hibit/hibit_sword_run",
       "frames": 12,
       "fps": 16,
       "target_height": 80,
@@ -75,24 +75,24 @@
       "route": "generate2dsprite/scripts/fx_pixelfx.py render (code-drawn by patch-gg/pixelfx, MIT)",
       "repository": "https://github.com/patch-gg/pixelfx",
       "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
-      "output_dir": "animation/test/pixelfx_fireball",
+      "output_dir": "animation/test/v2_hibit/pixelfx_fireball",
       "frames": 29,
       "fps": 24,
       "frameSize": [136, 56],
       "pivot": [112, 28],
-      "credits": "animation/test/pixelfx_fireball/CREDITS.txt"
+      "credits": "animation/test/v2_hibit/pixelfx_fireball/CREDITS.txt"
     },
     {
       "id": "explosions/small-explosion",
       "route": "generate2dsprite/scripts/fx_pixelfx.py render (code-drawn by patch-gg/pixelfx, MIT)",
       "repository": "https://github.com/patch-gg/pixelfx",
       "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
-      "output_dir": "animation/test/pixelfx_explosion",
+      "output_dir": "animation/test/v2_hibit/pixelfx_explosion",
       "frames": 131,
       "fps": 24,
       "frameSize": [300, 240],
       "pivot": [150, 196],
-      "credits": "animation/test/pixelfx_explosion/CREDITS.txt"
+      "credits": "animation/test/v2_hibit/pixelfx_explosion/CREDITS.txt"
     }
   ]
 }

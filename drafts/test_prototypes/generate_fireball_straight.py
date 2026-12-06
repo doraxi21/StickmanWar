@@ -15,7 +15,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT_DIR = ROOT / "animation" / "test" / "vfx_fireball_straight"
+OUT_DIR = ROOT / "animation" / "test" / "v1_vector" / "vfx_fireball_straight"
 
 CANVAS_W = 256
 CANVAS_H = 128

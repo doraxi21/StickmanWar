@@ -20,7 +20,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT_DIR = ROOT / "animation" / "test" / "vfx_explosion_burst"
+OUT_DIR = ROOT / "animation" / "test" / "v1_vector" / "vfx_explosion_burst"
 
 CANVAS_W = 320
 CANVAS_H = 256

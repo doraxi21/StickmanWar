@@ -21,7 +21,7 @@ from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRATCH_RAW = ROOT / "drafts" / "test_prototypes" / "out" / "hibit_sword_run_raw"
-OUT_DIR = ROOT / "animation" / "test" / "hibit_sword_run"
+OUT_DIR = ROOT / "animation" / "test" / "v2_hibit" / "hibit_sword_run"
 FINISH_SCRIPT = ROOT / ".agents" / "skills" / "video2dsprite" / "scripts" / "finish_frames.py"
 
 SRC_W = 512

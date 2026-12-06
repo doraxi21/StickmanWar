@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bản Mới (v2_hibit) — 2D Hi-Bit Pixel High Graphics</title>
+<style>
+  :root { --bg:#0d121a; --card:#161e2a; --line:#2a374b; --text:#eef3f8; --muted:#97a7bc; --gold:#f2c14b; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:'Segoe UI', system-ui, sans-serif; padding:28px 20px 44px; }
+  .wrap { max-width:1180px; margin:0 auto; }
+  header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:12px; border-bottom:1px solid var(--line); padding-bottom:14px; margin-bottom:20px; }
+  h1 { margin:0 0 6px; font-size:26px; }
+  .sub { margin:0; color:var(--muted); font-size:14px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:18px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; display:flex; flex-direction:column; gap:11px; }
+  .card h2 { margin:0; font-size:18px; }
+  .card p { margin:0; color:var(--muted); font-size:13.5px; line-height:1.5; }
+  .preview { background:#0c1118; border:1px solid #2b3749; border-radius:8px; height:164px; display:grid; place-items:center; overflow:hidden; }
+  .preview img { max-width:100%; max-height:160px; object-fit:contain; image-rendering:pixelated; }
+  .links { display:flex; flex-wrap:wrap; gap:8px; margin-top:auto; }
+  a.btn { background:var(--gold); color:#191206; text-decoration:none; font-weight:700; font-size:13px; padding:8px 14px; border-radius:7px; }
+  a.ghost { background:#232e3f; color:#e6edf6; text-decoration:none; font-size:12.5px; padding:8px 11px; border-radius:7px; border:1px solid #3a4c66; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Bản Mới — <code>v2_hibit/</code> (2D Hi-Bit Pixel High Graphics)</h1>
+      <p class="sub">Map 640×360 pixel high-graphics (theo 7 ảnh tham khảo Stick War), Swordwrath Hi-Bit 12 frames và hiệu ứng <code>patch-gg/pixelfx</code> (MIT).</p>
+    </div>
+    <a class="ghost" href="../index.html">← Chọn Bản Mới / Bản Cũ</a>
+  </header>
+
+  <div class="grid">
+    <section class="card">
+      <h2>1. 4 Giao diện &amp; Map Hi-Bit</h2>
+      <div class="preview">
+        <img src="hibit_maps/01_moonlit_meadow/plate-x2.png" alt="Moonlit Meadow Hi-Bit" style="width:100%;height:100%;object-fit:cover;">
+      </div>
+      <p>Moonlit Meadow, Sunset Desert, Frost Night, Pale Bastion — tất cả tương tác kéo/pan map, tuyển quân và bắn <code>pixelfx</code> Cầu Lửa → Nổ.</p>
+      <div class="links">
+        <a class="btn" href="hibit_ui_concepts/index.html">Mở 4 Hi-Bit Concepts →</a>
+        <a class="ghost" href="hibit_ui_concepts/01_stickwar_wood_gold.html">01</a>
+        <a class="ghost" href="hibit_ui_concepts/02_desert_iron_ember.html">02</a>
+        <a class="ghost" href="hibit_ui_concepts/03_frost_arcane_slate.html">03</a>
+        <a class="ghost" href="hibit_ui_concepts/04_bastion_tactical_rts.html">04</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2. Swordwrath Hi-Bit (Master + Run)</h2>
+      <div class="preview" style="background:#3a7d48;display:flex;justify-content:space-around;padding:8px;">
+        <img src="hibit_sword_master/frames-2x/master_00.png" alt="Swordwrath Master">
+        <img src="hibit_sword_run/run_3x.gif" alt="Swordwrath Run">
+      </div>
+      <p>Nâng cấp từ <code>animation/black/sword</code> qua <code>finish_frames.py hibit</code> (viền 1px sắc nét, 12 frames chạy, 1×/2×/4× nearest-neighbor).</p>
+      <div class="links">
+        <a class="btn" href="hibit_sword_run/preview.html">Xem Swordwrath Run →</a>
+        <a class="ghost" href="hibit_sword_run/contact.png">Contact 12f</a>
+        <a class="ghost" href="hibit_sword_master/frames-4x/master_00.png">Master 4×</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>3. VFX <code>patch-gg/pixelfx</code> (MIT)</h2>
+      <div class="preview" style="display:flex;justify-content:space-around;padding:6px;">
+        <img src="pixelfx_fireball/preview.gif" alt="pixelfx Fireball">
+        <img src="pixelfx_explosion/preview.gif" alt="pixelfx Explosion">
+      </div>
+      <p><code>fire/fireball</code> (29 frames loop) và <code>explosions/small-explosion</code> (131 frames one-shot) kèm <code>CREDITS.txt</code>.</p>
+      <div class="links">
+        <a class="btn" href="pixelfx_explosion/preview.html">Sandbox Cầu Lửa → Nổ →</a>
+        <a class="ghost" href="pixelfx_fireball/sheet.png">Fireball Sheet</a>
+        <a class="ghost" href="pixelfx_explosion/CREDITS.txt">Credits</a>
+      </div>
+    </section>
+  </div>
+</div>
+</body>
+</html>

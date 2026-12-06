@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bản Cũ (v1_vector) — 2D Smooth Vector Prototypes</title>
+<style>
+  :root { --bg:#10141b; --card:#19202b; --line:#2c3647; --text:#eef2f7; --muted:#97a4b7; --gold:#f0be5b; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:'Segoe UI', system-ui, sans-serif; padding:28px 20px 44px; }
+  .wrap { max-width:1160px; margin:0 auto; }
+  header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:12px; border-bottom:1px solid var(--line); padding-bottom:14px; margin-bottom:20px; }
+  h1 { margin:0 0 6px; font-size:26px; }
+  .sub { margin:0; color:var(--muted); font-size:14px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:18px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; display:flex; flex-direction:column; gap:11px; }
+  .card h2 { margin:0; font-size:18px; }
+  .card p { margin:0; color:var(--muted); font-size:13.5px; line-height:1.5; }
+  .preview { background:#0f131a; border:1px solid #2b3444; border-radius:8px; height:150px; display:grid; place-items:center; overflow:hidden; }
+  .preview img { max-width:100%; max-height:142px; object-fit:contain; }
+  .links { display:flex; flex-wrap:wrap; gap:8px; margin-top:auto; }
+  a.btn { background:var(--gold); color:#181207; text-decoration:none; font-weight:700; font-size:13px; padding:8px 14px; border-radius:7px; }
+  a.ghost { background:#242e3d; color:#e6ecf5; text-decoration:none; font-size:12.5px; padding:8px 11px; border-radius:7px; border:1px solid #3a4960; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Bản Cũ — <code>v1_vector/</code> (Đợt 1 · 2D Smooth Vector)</h1>
+      <p class="sub">Các bản phác thảo 2D mượt (smooth vector/procedural) đợt đầu, tách riêng để đối chiếu với bản mới Hi-Bit Pixel.</p>
+    </div>
+    <a class="ghost" href="../index.html">← Chọn Bản Mới / Bản Cũ</a>
+  </header>
+
+  <div class="grid">
+    <section class="card">
+      <h2>1. 4 Giao diện &amp; Map Vector</h2>
+      <div class="preview" style="background:linear-gradient(135deg,#f1e6d0 0%,#d97a54 45%,#89b9d1 75%,#dfe5ec 100%);color:#14181f;font-weight:800;font-size:14px;">
+        01 Giấy Dó · 02 Hoàng Hôn · 03 Vector · 04 Chiến Lược
+      </div>
+      <p>4 hướng UI/map 2D smooth vector ban đầu.</p>
+      <div class="links">
+        <a class="btn" href="ui_concepts/index.html">Mở 4 Concept Vector →</a>
+        <a class="ghost" href="ui_concepts/01_ink_parchment.html">01</a>
+        <a class="ghost" href="ui_concepts/02_twilight_silhouette.html">02</a>
+        <a class="ghost" href="ui_concepts/03_vector_legacy.html">03</a>
+        <a class="ghost" href="ui_concepts/04_chalk_tactical.html">04</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2. Sword Run (Vector 400×400)</h2>
+      <div class="preview" style="background:#efe5d0;">
+        <img src="sword_run_new/run.gif" alt="Sword run vector">
+      </div>
+      <p>12 frames smooth vector 400×400 RGBA (trước khi nâng cấp Hi-Bit).</p>
+      <div class="links">
+        <a class="btn" href="sword_run_new/preview.html">Mở trình xem →</a>
+        <a class="ghost" href="sword_run_new/contact.png">Contact</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>3. VFX Cầu Lửa &amp; Nổ (Smooth)</h2>
+      <div class="preview" style="display:flex;justify-content:space-around;padding:6px;">
+        <img src="vfx_fireball_straight/fireball_preview_dark.gif" alt="Fireball smooth">
+        <img src="vfx_explosion_burst/explosion_preview_dark.gif" alt="Explosion smooth">
+      </div>
+      <p>Cầu lửa 10 frames (256×128) và Vụ nổ 14 frames (320×256) phong cách smooth procedural.</p>
+      <div class="links">
+        <a class="btn" href="vfx_explosion_burst/preview.html">Sandbox Cầu Lửa → Nổ →</a>
+        <a class="ghost" href="vfx_fireball_straight/preview.html">Fireball</a>
+      </div>
+    </section>
+  </div>
+</div>
+</body>
+</html>

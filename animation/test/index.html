@@ -3,87 +3,67 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Stickman War — Test Prototype Lab (2D Hi-Bit Pixel High Graphics)</title>
+<title>Stickman War — animation/test (Bản Mới vs Bản Cũ)</title>
 <style>
-  :root { --bg:#0d121a; --card:#161e2a; --line:#2a374b; --text:#eef3f8; --muted:#97a7bc; --gold:#f2c14b; --accent:#68d4db; }
+  :root { --bg:#0c1118; --card:#151d29; --line:#2a374b; --text:#eef3f8; --muted:#97a7bc; --gold:#f2c14b; --cyan:#6ad5dc; }
   * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--text); font-family:'Segoe UI', system-ui, sans-serif; padding:28px 20px 48px; }
-  .wrap { max-width:1200px; margin:0 auto; }
+  body { margin:0; min-height:100vh; background:var(--bg); color:var(--text); font-family:'Segoe UI', system-ui, sans-serif; display:grid; place-items:center; padding:24px; }
+  .wrap { width:min(1080px, 96vw); }
   h1 { margin:0 0 8px; font-size:28px; }
-  .sub { margin:0 0 22px; color:var(--muted); font-size:14px; line-height:1.5; }
-  h2.sec { margin:26px 0 12px; font-size:15px; letter-spacing:0.9px; text-transform:uppercase; color:var(--gold); border-bottom:1px solid var(--line); padding-bottom:6px; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:18px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; display:flex; flex-direction:column; gap:11px; }
-  .card h3 { margin:0; font-size:17px; }
-  .card p { margin:0; color:var(--muted); font-size:13.5px; line-height:1.5; }
-  .preview { background:#0c1118; border:1px solid #2b3749; border-radius:8px; height:164px; display:grid; place-items:center; overflow:hidden; }
-  .preview img { max-width:100%; max-height:160px; object-fit:contain; image-rendering:pixelated; }
-  .links { display:flex; flex-wrap:wrap; gap:8px; margin-top:auto; }
-  a.btn { background:var(--gold); color:#191206; text-decoration:none; font-weight:700; font-size:13px; padding:8px 14px; border-radius:7px; }
-  a.ghost { background:#232e3f; color:#e6edf6; text-decoration:none; font-size:12.5px; padding:8px 11px; border-radius:7px; border:1px solid #3a4c66; }
+  .sub { margin:0 0 24px; color:var(--muted); font-size:14px; }
+  .split { display:grid; grid-template-columns:repeat(auto-fit, minmax(420px, 1fr)); gap:20px; }
+  .box { background:var(--card); border:2px solid var(--line); border-radius:14px; padding:20px; display:flex; flex-direction:column; gap:14px; }
+  .box.new { border-color:var(--gold); box-shadow:0 16px 48px rgba(242,193,75,0.12); }
+  .pill { display:inline-block; width:fit-content; font-size:11px; font-weight:800; letter-spacing:1px; padding:4px 10px; border-radius:999px; }
+  .pill.new { background:var(--gold); color:#1a1205; }
+  .pill.old { background:#273345; color:#c8d4e3; }
+  h2 { margin:0; font-size:21px; }
+  p { margin:0; color:var(--muted); font-size:14px; line-height:1.5; }
+  .thumb { height:170px; border-radius:8px; overflow:hidden; background:#090d14; border:1px solid #2c3a4f; display:grid; place-items:center; }
+  .thumb img { width:100%; height:100%; object-fit:cover; image-rendering:pixelated; }
+  ul { margin:0; padding-left:18px; color:#c7d4e4; font-size:13.5px; line-height:1.6; }
+  .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:auto; padding-top:4px; }
+  a.primary { background:var(--gold); color:#191206; text-decoration:none; font-weight:700; padding:10px 16px; border-radius:8px; font-size:13.5px; }
+  a.sec { background:#232f40; color:#eaf0f8; text-decoration:none; border:1px solid #3c4f69; padding:10px 14px; border-radius:8px; font-size:13px; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>Stickman War — Phòng Thử Nghiệm 2D Hi-Bit Pixel High Graphics</h1>
-  <p class="sub">Bộ nâng cấp theo hướng <strong>2D Pixel High Graphics (Hi-Bit)</strong> + 7 ảnh tham khảo Stick War + bộ hiệu ứng <strong><code>patch-gg/pixelfx</code> (MIT)</strong>. Toàn bộ file lưu trong <code>D:\Stickman war\animation\test\</code>.</p>
+  <h1>Stickman War — <code>animation/test/</code></h1>
+  <p class="sub">Đã tách gọn thành 2 thư mục riêng biệt để không bị lẫn: <strong><code>v2_hibit/</code> (Bản mới)</strong> và <strong><code>v1_vector/</code> (Bản cũ)</strong>.</p>
 
-  <h2 class="sec">★ Bản Nâng Cấp Mới Nhất — 2D Hi-Bit Pixel High Graphics</h2>
-  <div class="grid">
-    <section class="card">
-      <h3>1. 4 Giao diện &amp; Map Hi-Bit (640×360 ×2)</h3>
-      <div class="preview">
-        <img src="hibit_maps/01_moonlit_meadow/plate-x2.png" alt="Moonlit Meadow Hi-Bit Plate" style="width:100%;height:100%;object-fit:cover;">
+  <div class="split">
+    <section class="box new">
+      <span class="pill new">BẢN MỚI · v2_hibit/</span>
+      <h2>2D Hi-Bit Pixel High Graphics + <code>pixelfx</code></h2>
+      <div class="thumb">
+        <img src="v2_hibit/hibit_maps/01_moonlit_meadow/plate-x2.png" alt="v2_hibit preview">
       </div>
-      <p>4 biome theo ảnh tham khảo (Đêm trăng đồng cỏ, Sa mạc hoàng hôn, Đêm tuyết nghĩa địa, Thảo nguyên pháo đài) chuyển qua <code>hibit_plate.py</code>, chạy live cùng Swordwrath Hi-Bit &amp; <code>pixelfx</code>.</p>
-      <div class="links">
-        <a class="btn" href="hibit_ui_concepts/index.html">Mở 4 Hi-Bit Concepts →</a>
-        <a class="ghost" href="hibit_ui_concepts/01_stickwar_wood_gold.html">01</a>
-        <a class="ghost" href="hibit_ui_concepts/02_desert_iron_ember.html">02</a>
-        <a class="ghost" href="hibit_ui_concepts/03_frost_arcane_slate.html">03</a>
-        <a class="ghost" href="hibit_ui_concepts/04_bastion_tactical_rts.html">04</a>
+      <ul>
+        <li><code>hibit_maps/</code> + <code>hibit_ui_concepts/</code> — 4 map &amp; giao diện Stick War 640×360 pixel high-graphics</li>
+        <li><code>hibit_sword_master/</code> + <code>hibit_sword_run/</code> — Swordwrath Hi-Bit (Master + Run 12 frames)</li>
+        <li><code>pixelfx_fireball/</code> + <code>pixelfx_explosion/</code> — Hiệu ứng thật từ <code>patch-gg/pixelfx</code></li>
+      </ul>
+      <div class="actions">
+        <a class="primary" href="v2_hibit/index.html">Mở thư mục Bản Mới (v2_hibit) →</a>
+        <a class="sec" href="v2_hibit/hibit_ui_concepts/index.html">4 Concept Hi-Bit</a>
       </div>
     </section>
 
-    <section class="card">
-      <h3>2. Swordwrath Hi-Bit (Master + Run 12 frames)</h3>
-      <div class="preview" style="background:#3a7d48;display:flex;justify-content:space-around;padding:8px;">
-        <img src="hibit_sword_master/frames-2x/master_00.png" alt="Hi-Bit Swordwrath Master">
-        <img src="hibit_sword_run/run_3x.gif" alt="Hi-Bit Swordwrath Run">
+    <section class="box">
+      <span class="pill old">BẢN CŨ · v1_vector/</span>
+      <h2>Đợt 1 · 2D Smooth Vector</h2>
+      <div class="thumb" style="background:linear-gradient(135deg,#f1e6d0 0%,#d97a54 45%,#89b9d1 75%,#dfe5ec 100%);">
+        <img src="v1_vector/sword_run_new/run.gif" alt="v1_vector preview" style="object-fit:contain;image-rendering:auto;">
       </div>
-      <p>Tham khảo <code>animation/black/sword</code>, nâng cấp lên chiến binh Stickman giáp thép + mũ Corinthian + khăn/đai đỏ + kiếm cánh vàng, xử lý qua <code>finish_frames.py hibit</code> (viền 1px sắc nét, không mờ).</p>
-      <div class="links">
-        <a class="btn" href="hibit_sword_run/preview.html">Xem Swordwrath Run trên Map →</a>
-        <a class="ghost" href="hibit_sword_run/contact.png">Contact 12f</a>
-        <a class="ghost" href="hibit_sword_master/frames-4x/master_00.png">Master 4×</a>
-      </div>
-    </section>
-
-    <section class="card">
-      <h3>3. Hiệu ứng Cầu Lửa &amp; Nổ Tung (<code>patch-gg/pixelfx</code>)</h3>
-      <div class="preview" style="display:flex;justify-content:space-around;padding:6px;">
-        <img src="pixelfx_fireball/preview.gif" alt="pixelfx Fireball">
-        <img src="pixelfx_explosion/preview.gif" alt="pixelfx Explosion">
-      </div>
-      <p>Xuất trực tiếp từ thư viện <code>patch-gg/pixelfx</code> (MIT): <code>fire/fireball</code> (29 frames loop, 136×56) &amp; <code>explosions/small-explosion</code> (131 frames, 300×240, kèm <code>CREDITS.txt</code>).</p>
-      <div class="links">
-        <a class="btn" href="pixelfx_explosion/preview.html">Sandbox bắn Cầu Lửa → Nổ →</a>
-        <a class="ghost" href="pixelfx_fireball/sheet.png">Fireball Sheet</a>
-        <a class="ghost" href="pixelfx_explosion/CREDITS.txt">MIT Credits</a>
-      </div>
-    </section>
-  </div>
-
-  <h2 class="sec">Bản Phác Thảo Đợt 1 (2D Smooth Vector — Để So Sánh)</h2>
-  <div class="grid">
-    <section class="card">
-      <h3>4 Concept Vector &amp; Sword Run Smooth</h3>
-      <p>Các bản phác thảo 2D smooth vector trước đó để bạn dễ so sánh trực tiếp giữa hướng Vector mượt và hướng Hi-Bit Pixel High Graphics.</p>
-      <div class="links">
-        <a class="ghost" href="ui_concepts/index.html">4 Concept Vector</a>
-        <a class="ghost" href="sword_run_new/preview.html">Sword Run Vector</a>
-        <a class="ghost" href="vfx_fireball_straight/preview.html">Fireball Smooth</a>
-        <a class="ghost" href="vfx_explosion_burst/preview.html">Explosion Smooth</a>
+      <ul>
+        <li><code>ui_concepts/</code> — 4 giao diện &amp; map 2D vector mượt ban đầu</li>
+        <li><code>sword_run_new/</code> — Sword run 12 frames 400×400 vector</li>
+        <li><code>vfx_fireball_straight/</code> + <code>vfx_explosion_burst/</code> — VFX smooth procedural</li>
+      </ul>
+      <div class="actions">
+        <a class="sec" href="v1_vector/index.html">Mở thư mục Bản Cũ (v1_vector) →</a>
+        <a class="sec" href="v1_vector/ui_concepts/index.html">4 Concept Vector</a>
       </div>
     </section>
   </div>

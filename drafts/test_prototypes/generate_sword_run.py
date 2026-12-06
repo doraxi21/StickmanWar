@@ -13,7 +13,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT_DIR = ROOT / "animation" / "test" / "sword_run_new"
+OUT_DIR = ROOT / "animation" / "test" / "v1_vector" / "sword_run_new"
 
 CANVAS_W = 400
 CANVAS_H = 400
