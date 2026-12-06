@@ -102,7 +102,7 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
       spears: [],
       popups: [],
       sparks: [],
-      toast: { text: `${stg.title} — 1 Thợ khởi đầu · Trần ${MAX_POP} unit (ko tính thợ) · Thính mỗi 30s`, color: '#81c8cb', life: 4.0 },
+      toast: { text: stg.title, color: '#81c8cb', life: 2.2 },
 
       spells: { shield: 0, statueShield: 0, slow: 0, lightning: 0, explosion: 0 },
       botSpells: { shield: 0, statueShield: 0, slow: 0, lightning: 0, explosion: 0 },

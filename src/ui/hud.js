@@ -50,12 +50,12 @@ export function bindHud({ sim, renderer }) {
     el.onclick = () => { sim.armSpell(el.dataset.spell); renderer.updateCursor(); };
   });
   document.getElementById('pauseBtn').onclick = () => sim.togglePause();
-  document.getElementById('resetBtn').onclick = () => { sim.reset(); renderer.resetCamera(); };
-  document.getElementById('stageSel').onchange = e => { sim.reset(Number(e.target.value)); renderer.resetCamera(); };
+  const resetBtn = document.getElementById('resetBtn');
+  if (resetBtn) resetBtn.onclick = () => { sim.reset(); renderer.resetCamera(); };
+  const stageSel = document.getElementById('stageSel');
+  if (stageSel) stageSel.onchange = e => { sim.reset(Number(e.target.value)); renderer.resetCamera(); };
   const modeSel = document.getElementById('modeSel');
-  if (modeSel) {
-    modeSel.onchange = e => { sim.reset(sim.state.stage, e.target.value); renderer.resetCamera(); };
-  }
+  if (modeSel) modeSel.onchange = e => { sim.reset(sim.state.stage, e.target.value); renderer.resetCamera(); };
 
   return { updateHud };
 }
