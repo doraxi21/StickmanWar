@@ -1,4 +1,4 @@
-# Stickfront — HD Hi-Bit 1v1 Tactical Game
+# StickmanWar — HD Hi-Bit 1v1 Tactical Game
 
 Phiên bản chính thức chạy trực tiếp trên trình duyệt bằng HTML/CSS, Canvas 2D HD Hi-Bit (`1280×720`, bản đồ toàn cảnh `6400×720` / 7 khu vực logic `3200×360`) và ES Modules thuần (`src/`), hỗ trợ 2 chế độ **Offline Chiến dịch (5 màn)** và **Online Đối xứng**.
 

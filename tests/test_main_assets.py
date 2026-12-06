@@ -107,6 +107,8 @@ class MainProjectAssetsTest(unittest.TestCase):
     def test_root_html_uses_clean_module_entry_and_hd_canvas(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
         self.assertIn('width="1280" height="720"', html)
+        self.assertIn('<title>StickmanWar', html)
+        self.assertIn('<h1 class="game-logo">StickmanWar</h1>', html)
         self.assertIn('<script type="module" src="./src/main.js"></script>', html)
         self.assertIn('class="top-split"', html)
         self.assertIn('class="action-row"', html)

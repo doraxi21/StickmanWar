@@ -54,11 +54,11 @@ const server = createServer(async (req, res) => {
 });
 
 server.on('error', error => {
-  console.error(`Cannot start Stickfront server: ${error.message}`);
+  console.error(`Cannot start StickmanWar server: ${error.message}`);
   process.exitCode = 1;
 });
 
 const port = Number(process.env.STICKFRONT_PORT ?? 4173);
 server.listen(port, '127.0.0.1', () => {
-  console.log(`Stickfront HD Hi-Bit: http://127.0.0.1:${server.address().port}`);
+  console.log(`StickmanWar HD Hi-Bit: http://127.0.0.1:${server.address().port}`);
 });

@@ -1,4 +1,4 @@
-# Tiến trình Stickfront
+# Tiến trình StickmanWar
 
 Đọc cùng [kiến trúc đã chốt](HANDOFF.md). Cập nhật bảng khi một mốc có kết quả kiểm chứng hoặc có trở ngại ảnh hưởng đến bước tiếp theo.
 

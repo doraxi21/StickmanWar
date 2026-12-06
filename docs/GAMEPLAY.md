@@ -1,4 +1,4 @@
-# Đặc tả gameplay Stickfront
+# Đặc tả gameplay StickmanWar
 
 Ưu tiên triển khai chiến dịch Offline 1v1 (và mở rộng màn có tượng đặc trưng ở chế độ Online). Người chơi và Bot khai thác vàng, tuyển quân, sử dụng phép hỗ trợ định hướng, tranh đoạt thính tiếp tế rồi phá tượng đối phương về 0 máu. Tra vũ khí và hành vi chiến đấu từng lớp quân tại [đặc tả đơn vị](UNITS.md). Trạng thái triển khai thực tế nằm ở [tiến trình](../PROGRESS.md).
 
