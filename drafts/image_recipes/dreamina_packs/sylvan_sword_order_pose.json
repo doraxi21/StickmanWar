@@ -1,0 +1,110 @@
+{
+  "schema": "stickman-war.dreamina-order-pose.v1",
+  "projectId": "b6bfeac5-85ff-4dfa-9f11-de762daecdd4",
+  "unit": "sylvan/sword",
+  "masterNodeId": "node_366g0mjb6j",
+  "postProcessor": "scripts/units/pack_sylvan_sword_clean.py",
+  "blueprints": {
+    "idle": "node_dq6jb4ka87",
+    "run": "node_hy886y5yxk",
+    "attack": "node_btz5cmdfn8",
+    "block": "node_aj3cn506aj",
+    "leap_attack": "node_a0n7afxwh4",
+    "die": "node_8gn5bwjvy6"
+  },
+  "sheets": {
+    "idle": {
+      "nodeId": "node_c9pqz5d763",
+      "submitId": "3f88b60e-e885-42ab-b310-32df26572f9a",
+      "resourceId": "ee4840f3-62c3-493d-8b8e-4cf010b15067",
+      "poseNodeId": "node_dq6jb4ka87",
+      "cols": 4,
+      "rows": 2,
+      "frames": 8,
+      "fps": 10,
+      "loop": true,
+      "bpScale": 3.8,
+      "footYFrac": 0.8,
+      "creditsMax": 41,
+      "sha256": "e7becae0abfdac09f2564db63ab9a504ef2d76677f4e3bfd8fa1ee7fba35e868"
+    },
+    "run": {
+      "nodeId": "node_pqb8cvfxyt",
+      "submitId": "eaf320e3-687f-4e2b-b629-40fefc16ae6a",
+      "resourceId": "f626f02a-5622-4a1c-983a-102ddd23fce6",
+      "poseNodeId": "node_hy886y5yxk",
+      "cols": 5,
+      "rows": 2,
+      "frames": 10,
+      "fps": 15,
+      "loop": true,
+      "bpScale": 3.6,
+      "footYFrac": 0.8,
+      "creditsMax": 41,
+      "sha256": "7a2be3745d282226ad538288b1a8288e21299a88956ee465dcbee8155bb6f5f5"
+    },
+    "attack": {
+      "nodeId": "node_nq2mydkeqd",
+      "submitId": "6da79b3a-fe31-4c58-8f05-e6965c9daaee",
+      "resourceId": "1d1b0c5a-183c-49b1-8456-2e5ea61d0c20",
+      "poseNodeId": "node_btz5cmdfn8",
+      "cols": 5,
+      "rows": 2,
+      "frames": 10,
+      "fps": 18,
+      "loop": false,
+      "bpScale": 3.4,
+      "footYFrac": 0.8,
+      "creditsMax": 41,
+      "sha256": "4a12f32669d4894b984545000d28fdb1bfac9cfb0af5015fe4045f3db80db200"
+    },
+    "block": {
+      "nodeId": "node_08bk12pv2y",
+      "submitId": "e5b49ea9-46c3-4a3d-aa95-926de3df09cd",
+      "resourceId": "fe83fefc-8b5e-4b87-83c4-6130549f5c5c",
+      "poseNodeId": "node_aj3cn506aj",
+      "cols": 3,
+      "rows": 2,
+      "frames": 6,
+      "fps": 12,
+      "loop": false,
+      "bpScale": 4.0,
+      "footYFrac": 0.8,
+      "creditsMax": 41,
+      "sha256": "23261de9833093d6b67bc250182e1efb65a7ece1b255f40ef92f91d1e8cacf50"
+    },
+    "leap_attack": {
+      "nodeId": "node_9cz6rd6pkp",
+      "submitId": "a7931e56-3113-41f5-9e12-a910e6c0513d",
+      "resourceId": "c5b00fe1-e90c-46be-97f5-74e94fe023fb",
+      "poseNodeId": "node_a0n7afxwh4",
+      "cols": 6,
+      "rows": 2,
+      "frames": 12,
+      "fps": 16,
+      "loop": false,
+      "bpScale": 3.0,
+      "footYFrac": 0.86,
+      "creditsMax": 41,
+      "sha256": "a4b69f239239ed9edce3e2d1dcc764dc19abd0af442b2f7ac8066c3355aa7c80"
+    },
+    "die": {
+      "nodeId": "node_n25cm0b5rs",
+      "submitId": "3da28f97-afed-492a-bbba-8ab3f0d9e99e",
+      "cols": 4,
+      "rows": 2,
+      "frames": 8,
+      "fps": 12,
+      "loop": false,
+      "bpScale": 5.4,
+      "footYFrac": 0.88,
+      "creditsMax": 0,
+      "note": "Reused existing Dreamina 4K death frames (0 credits)"
+    }
+  },
+  "attackHandConsistentSource": {
+    "nodeId": "node_kc0thcn3s5",
+    "submitId": "81d6bad9-d616-4ec8-9136-dc6483430c95",
+    "resourceId": "4c36ddd7-6904-4bf2-9d2c-a919eb640674"
+  }
+}
