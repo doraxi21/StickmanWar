@@ -110,8 +110,20 @@ class MainProjectAssetsTest(unittest.TestCase):
             for unit in ("miner", "sword", "archer", "sparta", "mage", "giant"):
                 udir = ASSETS / "units" / pack / unit
                 manifest = json.loads((udir / "manifest.json").read_text(encoding="utf-8"))
+                if pack in ("sylvan", "inferno"):
+                    self.assertEqual(manifest.get("version"), "v4_authentic_cutout", f"{pack}/{unit}")
+                    self.assertEqual(manifest.get("art_source"), "host_image_cutout", f"{pack}/{unit}")
                 for a in manifest["actions"]:
-                    self.assertTrue((udir / a["sheet"]).exists(), f"{pack}/{unit}/{a['sheet']}")
+                    sheet_path = udir / a["sheet"]
+                    self.assertTrue(sheet_path.exists(), f"{pack}/{unit}/{a['sheet']}")
+                    if pack in ("sylvan", "inferno"):
+                        with Image.open(sheet_path) as sim:
+                            self.assertEqual(
+                                sim.size,
+                                (a["frameSize"][0] * a["frames"], a["frameSize"][1]),
+                                f"{pack}/{unit}/{a['action']}",
+                            )
+                            self.assertIsNotNone(sim.getbbox(), f"Empty sheet {pack}/{unit}/{a['action']}")
             self.assertTrue((ASSETS / "units" / pack / "archer" / "items" / "arrow.png").exists())
             self.assertTrue((ASSETS / "units" / pack / "sparta" / "items" / "spear.png").exists())
 

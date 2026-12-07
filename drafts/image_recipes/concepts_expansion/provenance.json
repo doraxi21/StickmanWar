@@ -3,10 +3,11 @@
   "group": "concepts_expansion",
   "created_at": "2026-12-07",
   "note": "Committed provenance for the 6 HD Hi-Bit concept boards (2 Home UI/Backgrounds, 4 Campaign Maps, 2 Expansion Packs) and the procedural HD 6400x720 map generator.",
-  "procedural_generator": "scripts/build_forge_assets.py (calls .agents/skills/generate2dmap/scripts/{conform_background,hibit_plate}.py)",
+  "procedural_generator": "scripts/build_forge_assets.py (calls .agents/skills/generate2dmap/scripts/{conform_background,hibit_plate}.py) + scripts/units/build_authentic_packs.py",
   "outputs_runtime_gitignored": [
     "assets/ui/{home_bg_midnight,logo_stickmanwar,pack_card_order,pack_card_chaos,pack_card_sylvan,pack_card_inferno}.png",
     "assets/props/statues/{statue_sylvan,statue_inferno}.png",
+    "assets/units/{sylvan,inferno}/{miner,sword,archer,sparta,mage,giant}/**/{*_sheet_1x.png,manifest.json}",
     "assets/maps/01_meadow_dawn/{layer_sky,layer_mountains_3840,layer_trees_4800,layer_ground_6400,plate_6400}.png",
     "assets/maps/01_meadow_dawn/{map.offline,map.online}.json",
     "assets/maps/02_canyon_dusk/{layer_sky,layer_mountains_3840,layer_trees_4800,layer_ground_6400,plate_6400}.png",
