@@ -128,31 +128,7 @@ export function bindScreens({ sim, renderer, audio, audioEngine = null }) {
     }
   }
 
-  function drawPackPreview(canvasId, packId) {
-    const cv = document.getElementById(canvasId);
-    if (!cv) return;
-    const ctx = cv.getContext('2d');
-    ctx.clearRect(0, 0, cv.width, cv.height);
-    const pack = PACKS[packId];
-    if (!pack) return;
-    ctx.imageSmoothingEnabled = false;
-
-    loadSprite(pack.statue, im => {
-      ctx.drawImage(im, 0, 0, im.width, im.height, 14, 16, 72, 108);
-    });
-    loadSprite(`${pack.unitRoot}/sparta/idle/idle_sheet_1x.png`, im => {
-      ctx.drawImage(im, 0, 0, 192, 160, 56, 14, 128, 106);
-    });
-    loadSprite(`${pack.unitRoot}/sword/idle/idle_sheet_1x.png`, im => {
-      ctx.drawImage(im, 0, 0, 192, 160, 110, 18, 122, 102);
-    });
-  }
-
   function renderPackCards() {
-    drawPackPreview('packPreviewOrder', 'order');
-    drawPackPreview('packPreviewChaos', 'chaos');
-    drawPackPreview('packPreviewSylvan', 'sylvan');
-    drawPackPreview('packPreviewInferno', 'inferno');
     document.querySelectorAll('[data-pick-pack]').forEach(btn => {
       const id = btn.dataset.pickPack;
       const isSelected = id === playerPack;

@@ -110,16 +110,14 @@
 
   <!-- ==================== SCREEN 1: HOME (MIDNIGHT CITADEL) ==================== -->
   <section id="screenHome" class="menu-overlay home-citadel">
-    <button class="px-panel gear-btn" data-open-settings title="Cài đặt">⚙</button>
+    <img class="home-bg-img" src="./assets/ui/home_bg_midnight.png" alt="" draggable="false">
+    <div class="home-vignette"></div>
+    <button class="citadel-gear-btn" data-open-settings title="Cài đặt">⚙</button>
 
     <div class="home-center">
       <div class="logo-wrap">
-        <div class="logo-crest">
-          <span class="torch-gem"></span>
-          <h1 class="game-logo">StickmanWar</h1>
-          <span class="torch-gem"></span>
-        </div>
-        <div class="logo-rule"></div>
+        <h1 class="sr-only">StickmanWar</h1>
+        <img class="game-logo-img" src="./assets/ui/logo_stickmanwar.png" alt="StickmanWar" draggable="false">
       </div>
 
       <nav class="home-menu">
@@ -179,25 +177,25 @@
       <h2 class="screen-heading">CHỌN PACK</h2>
       <div class="pack-grid">
         <div class="px-panel pack-card selected">
-          <canvas id="packPreviewOrder" width="220" height="132"></canvas>
+          <img class="pack-card-img" id="packPreviewOrder" src="./assets/ui/pack_card_order.png" alt="Order" draggable="false">
           <div class="pack-name blue-val">ORDER</div>
           <button class="pack-pick-btn picked" data-pick-pack="order">ĐANG DÙNG</button>
         </div>
 
         <div class="px-panel pack-card">
-          <canvas id="packPreviewChaos" width="220" height="132"></canvas>
+          <img class="pack-card-img" id="packPreviewChaos" src="./assets/ui/pack_card_chaos.png" alt="Chaos" draggable="false">
           <div class="pack-name red-val">CHAOS</div>
           <button class="pack-pick-btn" data-pick-pack="chaos">CHỌN</button>
         </div>
 
         <div class="px-panel pack-card">
-          <canvas id="packPreviewSylvan" width="220" height="132"></canvas>
+          <img class="pack-card-img" id="packPreviewSylvan" src="./assets/ui/pack_card_sylvan.png" alt="Sylvan" draggable="false">
           <div class="pack-name sylvan-val">SYLVAN</div>
           <button class="pack-pick-btn" data-pick-pack="sylvan">CHỌN</button>
         </div>
 
         <div class="px-panel pack-card">
-          <canvas id="packPreviewInferno" width="220" height="132"></canvas>
+          <img class="pack-card-img" id="packPreviewInferno" src="./assets/ui/pack_card_inferno.png" alt="Inferno" draggable="false">
           <div class="pack-name inferno-val">INFERNO</div>
           <button class="pack-pick-btn" data-pick-pack="inferno">CHỌN</button>
         </div>

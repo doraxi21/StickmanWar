@@ -197,75 +197,82 @@ canvas#minimap { width: 320px; height: 28px; display: block; border: 2px solid v
 .gear-btn:hover { border-color: var(--gold); color: var(--gold); transform: rotate(24deg); }
 .gear-btn.small-gear { top: 12px; right: 12px; width: 40px; height: 40px; font-size: 22px; }
 
-/* Home Screen — Midnight Citadel Siege Steel & Gold Polish */
+/* Home Screen — Authentic Midnight Citadel Siege (Image 7 Craft) */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
 .home-citadel {
+  background: #0a1422;
+}
+.home-bg-img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; image-rendering: pixelated; pointer-events: none;
+}
+.home-vignette {
+  position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(circle at 50% 42%, rgba(8, 16, 28, 0.06) 0%, rgba(5, 10, 18, 0.42) 100%);
+}
+.citadel-gear-btn {
+  position: absolute; top: 18px; right: 20px; z-index: 4;
+  width: 58px; height: 58px;
   background:
-    radial-gradient(circle at 22% 72%, rgba(232, 162, 64, 0.16) 0%, transparent 32%),
-    radial-gradient(circle at 78% 72%, rgba(232, 162, 64, 0.16) 0%, transparent 32%),
-    radial-gradient(circle at 50% 38%, rgba(12, 26, 44, 0.28) 0%, rgba(6, 11, 18, 0.80) 100%);
-}
-.home-center {
-  display: flex; flex-direction: column; align-items: center; gap: 30px;
-}
-.logo-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; }
-.logo-crest {
-  display: flex; align-items: center; gap: 22px;
-  padding: 12px 28px;
-  background: rgba(14, 24, 34, 0.72);
+    linear-gradient(135deg, #e8ba66 0 7px, transparent 7px),
+    linear-gradient(225deg, #e8ba66 0 7px, transparent 7px),
+    linear-gradient(45deg, #e8ba66 0 7px, transparent 7px),
+    linear-gradient(315deg, #e8ba66 0 7px, transparent 7px),
+    linear-gradient(180deg, #35495a 0%, #1e2c38 100%);
   border: 3px solid var(--outline);
-  box-shadow: inset 0 0 0 2px rgba(232, 186, 102, 0.55), 0 12px 32px rgba(0, 0, 0, 0.55);
+  box-shadow: inset 0 0 0 2px #587084, 4px 4px 0 rgba(8,13,16,0.85);
+  color: #e4ebf2; font-size: 32px; line-height: 1;
+  cursor: pointer; display: grid; place-items: center;
+  transition: transform 0.14s ease, filter 0.12s ease;
 }
-.torch-gem {
-  width: 14px; height: 14px;
-  background: radial-gradient(circle, #fff3b0 0%, #e8ba66 55%, #c46822 100%);
-  border: 2px solid var(--outline);
-  transform: rotate(45deg);
-  box-shadow: 0 0 16px rgba(232, 186, 102, 0.85);
+.citadel-gear-btn:hover { color: var(--gold); filter: brightness(1.12); transform: rotate(24deg); }
+
+.home-center {
+  position: relative; z-index: 3;
+  display: flex; flex-direction: column; align-items: center; gap: 22px;
+  margin-top: -46px;
 }
-.game-logo {
-  margin: 0;
-  font-family: 'Tiny5', monospace;
-  font-size: 68px; letter-spacing: 4px; line-height: 1;
-  color: #f6e7c4;
-  text-shadow: 0 4px 0 #8a642c, 0 8px 0 var(--outline), 0 0 26px rgba(232, 186, 102, 0.42);
-}
-.logo-rule {
-  width: 300px; height: 4px;
-  background: linear-gradient(90deg, transparent, var(--gold), #fff4c8, var(--gold), transparent);
+.logo-wrap { display: flex; flex-direction: column; align-items: center; }
+.game-logo-img {
+  width: min(560px, 60vw); height: auto;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 8px 0 rgba(6, 10, 16, 0.72));
 }
 
 .home-menu {
-  display: flex; flex-direction: column; gap: 14px; width: 300px;
+  display: flex; flex-direction: column; gap: 12px; width: 286px;
 }
 .menu-btn {
   position: relative;
-  min-height: 58px; padding: 10px 22px;
-  background: rgba(20, 31, 38, 0.94);
+  min-height: 54px; padding: 8px 22px;
+  background:
+    linear-gradient(135deg, #e8ba66 0 7px, transparent 7px),
+    linear-gradient(225deg, #e8ba66 0 7px, transparent 7px),
+    linear-gradient(45deg, #e8ba66 0 7px, transparent 7px),
+    linear-gradient(315deg, #e8ba66 0 7px, transparent 7px),
+    linear-gradient(180deg, #334656 0%, #202f3c 100%);
   border: 3px solid var(--outline);
-  box-shadow: inset 0 0 0 2px var(--line), 5px 5px 0 rgba(8,13,16,0.75);
-  color: var(--text);
+  box-shadow: inset 0 0 0 2px #526a7d, 0 5px 0 rgba(6,10,16,0.85);
+  color: #f3f6fa;
   font-family: 'Tiny5', monospace; font-size: 24px; letter-spacing: 1.5px;
+  text-shadow: 0 2px 0 var(--outline);
   cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;
-  transition: transform 0.08s ease, background 0.12s ease;
+  transition: transform 0.08s ease, filter 0.12s ease;
 }
 .menu-btn:hover:not(:disabled) {
-  background: #233845;
-  box-shadow: inset 0 0 0 2px var(--gold), 5px 5px 0 rgba(8,13,16,0.85);
-  color: var(--gold);
-  transform: translate(-1px, -1px);
+  filter: brightness(1.14);
+  box-shadow: inset 0 0 0 2px var(--gold), 0 6px 0 rgba(6,10,16,0.9);
+  color: #ffe394;
+  transform: translateY(-1px);
 }
 .menu-btn.primary {
-  background: linear-gradient(180deg, #274857 0%, #19313d 100%);
-  box-shadow: inset 0 0 0 2px var(--teamBlue), 5px 5px 0 rgba(8,13,16,0.85);
-  color: #f4fdff;
-}
-.menu-btn.primary:hover {
-  background: linear-gradient(180deg, #325e70 0%, #1e3e4d 100%);
-  box-shadow: inset 0 0 0 2px var(--gold), 5px 5px 0 rgba(8,13,16,0.9);
-  color: var(--gold);
+  color: #f3d286;
 }
 .menu-btn.locked {
-  opacity: 0.56; cursor: not-allowed;
+  opacity: 0.72; cursor: not-allowed; color: #d8c296;
 }
 .soon-tag {
   position: absolute; right: 12px;
@@ -387,8 +394,10 @@ canvas#stageUnitPreview {
   box-shadow: inset 0 0 0 2px var(--gold), 5px 5px 0 rgba(8,13,16,0.8);
 }
 .pack-card.locked { opacity: 0.72; }
-.pack-card canvas {
-  width: 204px; height: 124px;
+.pack-card canvas,
+.pack-card-img {
+  width: 212px; height: 124px;
+  display: block; object-fit: cover;
   background: rgba(11, 25, 44, 0.85);
   border: 2px solid var(--outline);
   image-rendering: pixelated;

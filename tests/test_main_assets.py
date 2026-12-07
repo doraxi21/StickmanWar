@@ -96,6 +96,12 @@ class MainProjectAssetsTest(unittest.TestCase):
             "props/05_volcanic_citadel/chained_iron_pylon.png",
             "props/05_volcanic_citadel/obsidian_spire.png",
             "props/05_volcanic_citadel/forged_anvil_shrine.png",
+            "ui/home_bg_midnight.png",
+            "ui/logo_stickmanwar.png",
+            "ui/pack_card_order.png",
+            "ui/pack_card_chaos.png",
+            "ui/pack_card_sylvan.png",
+            "ui/pack_card_inferno.png",
         ):
             self.assertTrue((ASSETS / rel).exists(), rel)
 
@@ -128,7 +134,11 @@ class MainProjectAssetsTest(unittest.TestCase):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
         self.assertIn('width="1280" height="720"', html)
         self.assertIn('<title>StickmanWar', html)
-        self.assertIn('<h1 class="game-logo">StickmanWar</h1>', html)
+        self.assertIn('StickmanWar</h1>', html)
+        self.assertIn('src="./assets/ui/home_bg_midnight.png"', html)
+        self.assertIn('src="./assets/ui/logo_stickmanwar.png"', html)
+        self.assertIn('src="./assets/ui/pack_card_sylvan.png"', html)
+        self.assertIn('src="./assets/ui/pack_card_inferno.png"', html)
         self.assertIn('<script type="module" src="./src/main.js"></script>', html)
         self.assertIn('class="top-split"', html)
         self.assertIn('class="action-row"', html)

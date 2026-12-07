@@ -3,8 +3,10 @@
   "group": "concepts_expansion",
   "created_at": "2026-12-07",
   "note": "Committed provenance for the 6 HD Hi-Bit concept boards (2 Home UI/Backgrounds, 4 Campaign Maps, 2 Expansion Packs) and the procedural HD 6400x720 map generator.",
-  "procedural_generator": "scripts/maps/generate_campaign_maps.py",
+  "procedural_generator": "scripts/build_forge_assets.py (calls .agents/skills/generate2dmap/scripts/{conform_background,hibit_plate}.py)",
   "outputs_runtime_gitignored": [
+    "assets/ui/{home_bg_midnight,logo_stickmanwar,pack_card_order,pack_card_chaos,pack_card_sylvan,pack_card_inferno}.png",
+    "assets/props/statues/{statue_sylvan,statue_inferno}.png",
     "assets/maps/01_meadow_dawn/{layer_sky,layer_mountains_3840,layer_trees_4800,layer_ground_6400,plate_6400}.png",
     "assets/maps/01_meadow_dawn/{map.offline,map.online}.json",
     "assets/maps/02_canyon_dusk/{layer_sky,layer_mountains_3840,layer_trees_4800,layer_ground_6400,plate_6400}.png",
@@ -15,6 +17,20 @@
     "assets/maps/05_volcanic_citadel/{map.offline,map.online}.json"
   ],
   "concepts": [
+    {
+      "id": "home_bg_clean_midnight_citadel",
+      "tool": "image-generator + generate2dmap/conform_background.py",
+      "aspect_ratio": "16:9",
+      "prompt": "Clean text-free, UI-free 16:9 HD Hi-Bit 2D pixel-art Midnight Citadel Siege title screen background with 3-arch stone bridge, twin red-gold war banners, 4 glowing fire braziers, cliffside castles, dramatic moonlit clouds, open center sky and mist.",
+      "artifact_file": "stickfront_title_bg_clean_1796611438817.jpg"
+    },
+    {
+      "id": "logo_stickmanwar_magenta_key",
+      "tool": "image-generator + chroma-key extraction",
+      "aspect_ratio": "16:9",
+      "prompt": "16:9 HD Hi-Bit pixel-art title logo ONLY reading exact text 'StickmanWar' in chiseled silver-steel medieval lettering inside beveled antique-gold outer crest frame with black pixel outline on 100% pure flat #FF00FF magenta background.",
+      "artifact_file": "stickmanwar_title_logo_magenta_1796611442959.jpg"
+    },
     {
       "id": "home_ui_concept_a_midnight_citadel",
       "tool": "image-generator",
