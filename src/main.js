@@ -5,6 +5,7 @@ import { createRenderer } from './engine/renderer.js';
 import { bindHud } from './ui/hud.js';
 import { createAudioSettings } from './ui/audio_settings.js';
 import { createAudioEngine } from './ui/audio_engine.js';
+import { createMenuBackdrop } from './ui/menu_backdrop.js';
 import { bindScreens } from './ui/screens.js';
 
 let hudUpdater = null;
@@ -40,7 +41,11 @@ const renderer = createRenderer({
 
 const hud = bindHud({ sim, renderer });
 hudUpdater = hud.updateHud;
-screenController = bindScreens({ sim, renderer, audio, audioEngine });
+const menuBackdrop = createMenuBackdrop({
+  rootEl: document.getElementById('menuBackdrop'),
+  fxCanvas: document.getElementById('menuBackdropFx'),
+});
+screenController = bindScreens({ sim, renderer, audio, audioEngine, menuBackdrop });
 sim.notifyHud();
 
 let last = performance.now();
@@ -51,8 +56,10 @@ function loop(now) {
   last = now;
   if (screenController.activeScreen === 'battle') {
     sim.step(dt);
+    renderer.render(dt);
+  } else {
+    menuBackdrop.update(dt);
   }
-  renderer.render(dt);
   hudAcc += dt;
   if (hudAcc >= 0.14) {
     hudAcc = 0;

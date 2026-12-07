@@ -33,6 +33,7 @@ SCRATCH = ROOT / "drafts" / "forge_work"
 # Default artifact sources (override via CLI if needed)
 BRAIN = Path("C:/Users/Admin/.gemini/antigravity/brain/270746de-9600-4783-a73b-6eda5a7bbaed")
 SRC_HOME_BG = BRAIN / "stickfront_title_bg_clean_1796611438817.jpg"
+SRC_HOME_BG_DAWN = BRAIN / "home_bg_golden_dawn_clean_1796623352394.jpg"
 SRC_LOGO = BRAIN / "stickmanwar_title_logo_magenta_1796611442959.jpg"
 SRC_MAPS_12 = BRAIN / "game_env_concept_meadow_canyon_1796590756378.jpg"
 SRC_MAPS_45 = BRAIN / "map4_map5_environment_concept_sheet_1796590755789.jpg"
@@ -148,6 +149,29 @@ def build_home_backdrop_and_logo() -> None:
     conformed = next(bg_out.glob("*.png"))
     shutil.copy2(conformed, UI_DIR / "home_bg_midnight.png")
     print(f"[UI] Home Midnight Citadel backdrop (conform_background.py) -> {UI_DIR / 'home_bg_midnight.png'}")
+
+    # 1b. Conform clean Golden Dawn Warfront backdrop to 1280x720 via generate2dmap conform_background.py
+    if SRC_HOME_BG_DAWN.exists():
+        dawn_out = _fresh_dir(SCRATCH / "home_bg_dawn")
+        res_dawn = subprocess.run(
+            [
+                sys.executable,
+                str(CONFORM_BG),
+                "conform",
+                "--input", str(SRC_HOME_BG_DAWN),
+                "--size", "1280x720",
+                "--mode", "cover",
+                "--output-dir", str(dawn_out),
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if res_dawn.returncode != 0:
+            raise RuntimeError(f"conform_background (dawn) failed: {res_dawn.stdout}\n{res_dawn.stderr}")
+        conformed_dawn = next(dawn_out.glob("*.png"))
+        shutil.copy2(conformed_dawn, UI_DIR / "home_bg_golden_dawn.png")
+        print(f"[UI] Home Golden Dawn backdrop (conform_background.py) -> {UI_DIR / 'home_bg_golden_dawn.png'}")
 
     # 2. Extract crisp transparent StickmanWar logo from pure #FF00FF magenta key
     raw_logo = Image.open(SRC_LOGO).convert("RGBA")

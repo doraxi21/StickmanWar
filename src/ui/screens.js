@@ -13,7 +13,7 @@ function loadSprite(src, onLoad) {
   im.src = src;
 }
 
-export function bindScreens({ sim, renderer, audio, audioEngine = null }) {
+export function bindScreens({ sim, renderer, audio, audioEngine = null, menuBackdrop = null }) {
   let activeScreen = 'home'; // 'home' | 'stages' | 'packs' | 'battle'
   let selectedStage = sim.state.stage || 3;
   let playerPack = 'order';
@@ -56,6 +56,7 @@ export function bindScreens({ sim, renderer, audio, audioEngine = null }) {
     resultShown = false;
 
     renderer.setBackdropMode(!inBattle);
+    if (menuBackdrop) menuBackdrop.setScreen(next);
     if (!inBattle) {
       sim.state.paused = true;
       if (audioEngine) audioEngine.setMode('menu');

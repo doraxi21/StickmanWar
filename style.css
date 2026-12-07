@@ -178,12 +178,40 @@ canvas#minimap { width: 320px; height: 28px; display: block; border: 2px solid v
 
 /* ==================== FRONT-END MENUS & LIVE BACKDROP OVERLAYS ==================== */
 .hidden { display: none !important; }
-.battle-hud { position: absolute; inset: 0; pointer-events: none; }
+.battle-hud { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
 .battle-hud > * { pointer-events: auto; }
 
+.menu-backdrop {
+  position: absolute; inset: 0; z-index: 1;
+  overflow: hidden; background: #0a1422; pointer-events: none;
+}
+.menu-bg-slide {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; image-rendering: pixelated;
+  transform-origin: center center;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+.menu-bg-fx {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  image-rendering: pixelated; pointer-events: none;
+}
+.menu-bg-vignette {
+  position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(circle at 50% 42%, rgba(8, 16, 28, 0.05) 0%, rgba(5, 10, 18, 0.40) 100%);
+}
+.menu-bg-scrim {
+  position: absolute; inset: 0; pointer-events: none;
+  background: rgba(7, 13, 22, 0);
+  transition: background 0.28s ease;
+}
+.menu-backdrop[data-dim="true"] .menu-bg-scrim {
+  background: rgba(7, 13, 22, 0.36);
+}
+
 .menu-overlay {
-  position: absolute; inset: 0;
-  background: radial-gradient(circle at 50% 42%, rgba(9, 20, 34, 0.34) 0%, rgba(7, 13, 21, 0.76) 100%);
+  position: absolute; inset: 0; z-index: 2;
+  background: transparent;
   display: flex; align-items: center; justify-content: center;
 }
 
@@ -197,21 +225,13 @@ canvas#minimap { width: 320px; height: 28px; display: block; border: 2px solid v
 .gear-btn:hover { border-color: var(--gold); color: var(--gold); transform: rotate(24deg); }
 .gear-btn.small-gear { top: 12px; right: 12px; width: 40px; height: 40px; font-size: 22px; }
 
-/* Home Screen — Authentic Midnight Citadel Siege (Image 7 Craft) */
+/* Home Screen — Shared Animated Midnight Citadel / Golden Dawn Backdrop */
 .sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
 }
 .home-citadel {
-  background: #0a1422;
-}
-.home-bg-img {
-  position: absolute; inset: 0; width: 100%; height: 100%;
-  object-fit: cover; image-rendering: pixelated; pointer-events: none;
-}
-.home-vignette {
-  position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(circle at 50% 42%, rgba(8, 16, 28, 0.06) 0%, rgba(5, 10, 18, 0.42) 100%);
+  background: transparent;
 }
 .citadel-gear-btn {
   position: absolute; top: 18px; right: 20px; z-index: 4;

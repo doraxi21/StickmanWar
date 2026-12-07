@@ -108,10 +108,17 @@
     </div>
   </div>
 
-  <!-- ==================== SCREEN 1: HOME (MIDNIGHT CITADEL) ==================== -->
+  <!-- ==================== SHARED ANIMATED MENU BACKDROP ==================== -->
+  <div id="menuBackdrop" class="menu-backdrop" data-dim="false" data-screen="home" aria-hidden="true">
+    <img class="menu-bg-slide" data-bg-scene="0" src="./assets/ui/home_bg_midnight.png" alt="" draggable="false">
+    <img class="menu-bg-slide" data-bg-scene="1" src="./assets/ui/home_bg_golden_dawn.png" alt="" draggable="false">
+    <canvas id="menuBackdropFx" class="menu-bg-fx" width="640" height="360"></canvas>
+    <div class="menu-bg-vignette"></div>
+    <div class="menu-bg-scrim"></div>
+  </div>
+
+  <!-- ==================== SCREEN 1: HOME (MIDNIGHT CITADEL / GOLDEN DAWN) ==================== -->
   <section id="screenHome" class="menu-overlay home-citadel">
-    <img class="home-bg-img" src="./assets/ui/home_bg_midnight.png" alt="" draggable="false">
-    <div class="home-vignette"></div>
     <button class="citadel-gear-btn" data-open-settings title="Cài đặt">⚙</button>
 
     <div class="home-center">
