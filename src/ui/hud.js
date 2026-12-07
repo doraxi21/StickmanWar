@@ -19,7 +19,7 @@ export function bindHud({ sim, renderer }) {
     document.getElementById('bPow').textContent = h.botPower;
     document.getElementById('botPhase').textContent = h.mode === 'online' ? 'PVP' : `P${h.botPhase}`;
     const rightTag = document.getElementById('rightSideTag');
-    if (rightTag) rightTag.textContent = h.mode === 'online' ? 'PHE 2 · CHAOS' : 'PHE 2 · BOT';
+    if (rightTag && h.mode !== 'online') rightTag.textContent = 'PHE 2 · BOT';
     document.getElementById('crateTag').textContent = h.crateActive ? '📦 THÍNH ĐANG RƠI!' : `THÍNH: ${h.crateTimer}s`;
 
     document.querySelectorAll('[data-ord]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ord === h.order)));

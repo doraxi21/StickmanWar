@@ -7,9 +7,11 @@ import { createAudioSettings } from './ui/audio_settings.js';
 import { createAudioEngine } from './ui/audio_engine.js';
 import { createMenuBackdrop } from './ui/menu_backdrop.js';
 import { bindScreens } from './ui/screens.js';
+import { createOnlineClient } from './net/online_client.js';
 
 let hudUpdater = null;
 let screenController = null;
+let activeSim = null;
 
 const audio = createAudioSettings();
 const audioEngine = createAudioEngine(audio);
@@ -17,7 +19,7 @@ const audioEngine = createAudioEngine(audio);
 window.addEventListener('pointerdown', () => audioEngine.unlock(), { once: true });
 window.addEventListener('keydown', () => audioEngine.unlock(), { once: true });
 
-const sim = createSimulation({
+const offlineSim = createSimulation({
   stage: 3,
   mode: 'offline',
   mapId: '03_frost',
@@ -32,6 +34,34 @@ const sim = createSimulation({
   },
 });
 
+const onlineClient = createOnlineClient({
+  onHudUpdate(h) {
+    if (!activeSim || activeSim !== onlineClient) return;
+    if (hudUpdater) hudUpdater(h);
+    if (screenController) screenController.syncBattleOverlay(h);
+  },
+  onEvent(type) {
+    if (activeSim === onlineClient && screenController && screenController.activeScreen === 'battle') {
+      audioEngine.playSfx(type);
+    }
+  },
+  onMessage(m) {
+    if (screenController) screenController.onOnlineMessage(m);
+  },
+});
+
+// Renderer/HUD/screens talk to `sim`; it forwards to the offline sim or the online client.
+activeSim = offlineSim;
+const sim = new Proxy({}, {
+  get(_, key) {
+    const v = activeSim[key];
+    return typeof v === 'function' ? v.bind(activeSim) : v;
+  },
+});
+function useOnline(on) {
+  activeSim = on ? onlineClient : offlineSim;
+}
+
 const renderer = createRenderer({
   canvas: document.getElementById('battle'),
   minimapCanvas: document.getElementById('minimap'),
@@ -45,7 +75,7 @@ const menuBackdrop = createMenuBackdrop({
   rootEl: document.getElementById('menuBackdrop'),
   fxCanvas: document.getElementById('menuBackdropFx'),
 });
-screenController = bindScreens({ sim, renderer, audio, audioEngine, menuBackdrop });
+screenController = bindScreens({ sim, renderer, audio, audioEngine, menuBackdrop, online: { client: onlineClient, useOnline } });
 sim.notifyHud();
 
 let last = performance.now();

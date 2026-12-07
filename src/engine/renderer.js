@@ -578,15 +578,7 @@ export function createRenderer({ canvas, minimapCanvas, sim, packs = ['order', '
     const pt = getViewCoords(e);
     const wx = pt.x + camX, wy = pt.y;
     if (st.armedSpell) { sim.castSpellAt(st.armedSpell, wx, wy, 0, false); updateCursor(); return; }
-    if (st.microOrderMode) {
-      const kind = st.microOrderMode;
-      const clampedX = Math.max(SAFE_L + 10, Math.min(SAFE_R - 10, wx));
-      for (const u of st.units) {
-        if (u.side === 0 && st.selectedIds.has(u.id)) u.microOrder = { type: kind, x: clampedX, y: wy };
-      }
-      sim.setToast(`Đã chỉ định ${st.selectedIds.size} unit ${kind === 'attack' ? 'TIẾN CÔNG' : 'GIỮ ĐIỂM'}!`, '#6ef2ff', 2.0);
-      st.microOrderMode = null; updateCursor(); sim.notifyHud(); return;
-    }
+    if (st.microOrderMode) { sim.commitMicroOrder(wx, wy); updateCursor(); return; }
     if (st.microMode) { dragBox = { sx: pt.x, sy: pt.y, ex: pt.x, ey: pt.y, shift: e.shiftKey }; return; }
     draggingCam = true; dragStartX = e.clientX; camStartX = targetCamX; canvas.style.cursor = 'grabbing';
   });

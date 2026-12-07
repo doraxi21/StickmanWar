@@ -129,10 +129,7 @@
 
       <nav class="home-menu">
         <button class="menu-btn primary" id="btnOffline">OFFLINE</button>
-        <button class="menu-btn locked" id="btnOnline" disabled>
-          <span>ONLINE</span>
-          <span class="soon-tag">SOON</span>
-        </button>
+        <button class="menu-btn" id="btnOnline">ONLINE / LAN</button>
         <button class="menu-btn" id="btnPacks">CHỌN PACK</button>
       </nav>
     </div>
@@ -210,6 +207,44 @@
     </div>
 
     <button class="px-panel home-corner-btn" id="packHomeBtn">HOME</button>
+  </section>
+
+  <!-- ==================== SCREEN 4: ONLINE / LAN LOBBY ==================== -->
+  <section id="screenOnline" class="menu-overlay hidden">
+    <button class="px-panel gear-btn" data-open-settings title="Cài đặt">⚙</button>
+
+    <div class="online-lobby-wrap">
+      <h2 class="screen-heading">ONLINE / LAN 1v1</h2>
+      <div class="px-panel online-panel">
+        <div class="online-row">
+          <label class="online-lbl" for="onlineMapSel">BẢN ĐỒ</label>
+          <select id="onlineMapSel" class="online-input">
+            <option value="01_meadow_dawn">Thảo Nguyên Bình Minh</option>
+            <option value="02_canyon_dusk">Hẻm Núi Hoàng Hôn</option>
+            <option value="03_frost" selected>Thung Lũng Băng Giá</option>
+            <option value="04_arcane_ruins">Phế Tích Cổ Ngữ</option>
+            <option value="05_volcanic_citadel">Thành Trì Núi Lửa</option>
+          </select>
+        </div>
+
+        <div class="online-actions">
+          <button class="menu-btn primary" id="onlineCreateBtn">TẠO PHÒNG</button>
+          <div class="online-join-group">
+            <input type="text" id="onlineCodeInput" class="online-input code-input" maxlength="4" placeholder="MÃ PHÒNG" autocomplete="off">
+            <button class="menu-btn" id="onlineJoinBtn">VÀO PHÒNG</button>
+          </div>
+        </div>
+
+        <div class="online-status" id="onlineStatus">Chọn Pack ở màn hình chính trước khi tạo hoặc vào phòng.</div>
+        <div class="online-code-box hidden" id="onlineCodeBox">
+          <span>MÃ PHÒNG CỦA BẠN:</span>
+          <strong id="onlineCodeDisplay">----</strong>
+          <span class="online-wait-hint">Đang chờ người chơi thứ 2 vào phòng...</span>
+        </div>
+      </div>
+    </div>
+
+    <button class="px-panel home-corner-btn" id="onlineHomeBtn">HOME</button>
   </section>
 
   <!-- ==================== MODAL: SETTING ==================== -->

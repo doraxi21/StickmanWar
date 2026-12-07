@@ -1,6 +1,9 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
+import { networkInterfaces } from 'node:os';
 import { extname, normalize, resolve } from 'node:path';
+import { acceptWebSocket } from './server/websocket.mjs';
+import { createRoomManager } from './server/rooms.mjs';
 
 const ROOT = resolve('.');
 const MIME = {
@@ -53,12 +56,28 @@ const server = createServer(async (req, res) => {
   }
 });
 
+const rooms = createRoomManager();
+server.on('upgrade', (req, socket) => {
+  if ((req.url || '').split('?')[0] !== '/ws') { socket.destroy(); return; }
+  acceptWebSocket(req, socket, conn => rooms.handleConnection(conn));
+});
+
 server.on('error', error => {
   console.error(`Cannot start StickmanWar server: ${error.message}`);
   process.exitCode = 1;
 });
 
+const lan = process.argv.includes('--lan');
+const host = lan ? '0.0.0.0' : '127.0.0.1';
 const port = Number(process.env.STICKFRONT_PORT ?? 4173);
-server.listen(port, '127.0.0.1', () => {
-  console.log(`StickmanWar HD Hi-Bit: http://127.0.0.1:${server.address().port}`);
+server.listen(port, host, () => {
+  const p = server.address().port;
+  console.log(`StickmanWar HD Hi-Bit: http://127.0.0.1:${p}`);
+  if (lan) {
+    const ips = Object.values(networkInterfaces()).flat()
+      .filter(n => n && n.family === 'IPv4' && !n.internal)
+      .map(n => n.address);
+    console.log('LAN mode: may khac cung mang mo mot trong cac dia chi sau:');
+    for (const ip of ips) console.log(`  http://${ip}:${p}`);
+  }
 });

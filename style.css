@@ -487,3 +487,78 @@ canvas#stageUnitPreview {
 .pause-title.win { color: #9fd28a; }
 .pause-title.lose { color: var(--teamRed); }
 .pause-actions { width: 100%; display: flex; flex-direction: column; gap: 10px; }
+
+/* Online / LAN Lobby */
+.online-lobby-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  width: min(520px, 92vw);
+}
+.online-panel {
+  width: 100%;
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.online-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.online-lbl {
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: #cfe6f5;
+}
+.online-input {
+  background: rgba(8, 16, 26, 0.85);
+  color: #f4f8fb;
+  border: 2px solid #4d6b80;
+  padding: 8px 10px;
+  font-family: inherit;
+  font-size: 13px;
+}
+.online-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.online-join-group {
+  display: flex;
+  gap: 10px;
+}
+.code-input {
+  flex: 1;
+  text-transform: uppercase;
+  text-align: center;
+  letter-spacing: 0.22em;
+  font-weight: 700;
+}
+.online-status {
+  font-size: 12px;
+  color: #a8c7da;
+  text-align: center;
+  min-height: 18px;
+}
+.online-code-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px;
+  background: rgba(12, 34, 48, 0.72);
+  border: 2px solid #6ef2ff;
+}
+.online-code-box strong {
+  font-size: 28px;
+  letter-spacing: 0.28em;
+  color: #ffe173;
+}
+.online-wait-hint {
+  font-size: 11px;
+  color: #9fd28a;
+}

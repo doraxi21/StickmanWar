@@ -13,19 +13,27 @@ function loadSprite(src, onLoad) {
   im.src = src;
 }
 
-export function bindScreens({ sim, renderer, audio, audioEngine = null, menuBackdrop = null }) {
-  let activeScreen = 'home'; // 'home' | 'stages' | 'packs' | 'battle'
+export function bindScreens({ sim, renderer, audio, audioEngine = null, menuBackdrop = null, online = null }) {
+  let activeScreen = 'home'; // 'home' | 'stages' | 'packs' | 'online' | 'battle'
   let selectedStage = sim.state.stage || 3;
   let playerPack = 'order';
   let settingOpen = false;
   let resultShown = false;
+  let inOnlineMatch = false;
 
   const battleHud = document.getElementById('battleHud');
   const screenHome = document.getElementById('screenHome');
   const screenStages = document.getElementById('screenStages');
   const screenPacks = document.getElementById('screenPacks');
+  const screenOnline = document.getElementById('screenOnline');
   const modalSetting = document.getElementById('modalSetting');
   const modalPause = document.getElementById('modalPause');
+
+  const onlineMapSel = document.getElementById('onlineMapSel');
+  const onlineCodeInput = document.getElementById('onlineCodeInput');
+  const onlineStatus = document.getElementById('onlineStatus');
+  const onlineCodeBox = document.getElementById('onlineCodeBox');
+  const onlineCodeDisplay = document.getElementById('onlineCodeDisplay');
 
   const stageTitleBadge = document.getElementById('stageSelectBadge');
   const stagePreviewBg = document.getElementById('stagePreviewBg');
@@ -52,12 +60,18 @@ export function bindScreens({ sim, renderer, audio, audioEngine = null, menuBack
     screenHome.classList.toggle('hidden', next !== 'home');
     screenStages.classList.toggle('hidden', next !== 'stages');
     screenPacks.classList.toggle('hidden', next !== 'packs');
+    if (screenOnline) screenOnline.classList.toggle('hidden', next !== 'online');
     modalPause.classList.add('hidden');
     resultShown = false;
 
     renderer.setBackdropMode(!inBattle);
-    if (menuBackdrop) menuBackdrop.setScreen(next);
+    if (menuBackdrop) menuBackdrop.setScreen(next === 'online' ? 'stages' : next);
     if (!inBattle) {
+      if (inOnlineMatch && online) {
+        online.client.leave();
+        online.useOnline(false);
+        inOnlineMatch = false;
+      }
       sim.state.paused = true;
       if (audioEngine) audioEngine.setMode('menu');
     } else if (audioEngine) {
@@ -66,6 +80,10 @@ export function bindScreens({ sim, renderer, audio, audioEngine = null, menuBack
     if (next === 'home') renderer.setMap('03_frost');
     if (next === 'stages') renderStageCard();
     if (next === 'packs') renderPackCards();
+    if (next === 'online' && onlineCodeBox) {
+      onlineCodeBox.classList.add('hidden');
+      if (onlineStatus) onlineStatus.textContent = `Pack hiện tại: ${PACKS[playerPack].name.toUpperCase()} — Tạo phòng hoặc nhập mã phòng để vào.`;
+    }
   }
 
   function syncAudioUI() {
@@ -140,6 +158,8 @@ export function bindScreens({ sim, renderer, audio, audioEngine = null, menuBack
   }
 
   function startOfflineBattle() {
+    if (online) { online.client.leave(); online.useOnline(false); }
+    inOnlineMatch = false;
     const enemyPack = playerPack === 'order' ? 'chaos' : 'order';
     const stg = STAGES[selectedStage] || STAGES[3];
     renderer.setPacks([playerPack, enemyPack]);
@@ -151,6 +171,44 @@ export function bindScreens({ sim, renderer, audio, audioEngine = null, menuBack
     setScreen('battle');
     sim.state.paused = false;
     sim.notifyHud();
+  }
+
+  function onOnlineMessage(m) {
+    if (!m) return;
+    if (m.t === 'created') {
+      if (onlineCodeDisplay) onlineCodeDisplay.textContent = m.code;
+      if (onlineCodeBox) onlineCodeBox.classList.remove('hidden');
+      if (onlineStatus) onlineStatus.textContent = `Đã tạo phòng ${m.code}. Chia sẻ mã này cho máy kia.`;
+    } else if (m.t === 'error') {
+      if (onlineStatus) onlineStatus.textContent = `Lỗi: ${m.msg}`;
+    } else if (m.t === 'start') {
+      inOnlineMatch = true;
+      if (online) online.useOnline(true);
+      const myPack = m.packs[m.side];
+      const foePack = m.packs[1 - m.side];
+      renderer.setPacks([myPack, foePack]);
+      renderer.setMap(m.mapId);
+      const leftTag = document.getElementById('leftSideTag');
+      const rightTag = document.getElementById('rightSideTag');
+      if (leftTag) leftTag.textContent = `BẠN · ${PACKS[myPack].name.toUpperCase()}`;
+      if (rightTag) rightTag.textContent = `ĐỐI THỦ · ${PACKS[foePack].name.toUpperCase()}`;
+      renderer.resetCamera();
+      setScreen('battle');
+      sim.notifyHud();
+    } else if (m.t === 'restarted') {
+      resultShown = false;
+      modalPause.classList.add('hidden');
+      renderer.resetCamera();
+    } else if (m.t === 'opponentLeft' || m.t === 'disconnected') {
+      if (activeScreen === 'battle' && inOnlineMatch) {
+        sim.setToast(m.t === 'opponentLeft' ? 'Đối thủ đã rời phòng!' : 'Mất kết nối server!', '#e99981', 5.0);
+        setScreen('online');
+        if (onlineStatus) onlineStatus.textContent = m.t === 'opponentLeft' ? 'Đối thủ đã rời phòng.' : 'Mất kết nối server.';
+      } else if (activeScreen === 'online' && onlineStatus) {
+        onlineStatus.textContent = 'Mất kết nối server.';
+        if (onlineCodeBox) onlineCodeBox.classList.add('hidden');
+      }
+    }
   }
 
   function syncBattleOverlay(h) {
@@ -174,8 +232,41 @@ export function bindScreens({ sim, renderer, audio, audioEngine = null, menuBack
 
   // Home buttons
   document.getElementById('btnOffline').onclick = () => { audio.playUiBlip(620); setScreen('stages'); };
-  document.getElementById('btnOnline').onclick = () => { audio.playUiBlip(320, 0.08); };
+  document.getElementById('btnOnline').onclick = () => { audio.playUiBlip(600); setScreen('online'); };
   document.getElementById('btnPacks').onclick = () => { audio.playUiBlip(580); setScreen('packs'); };
+
+  // Online / LAN lobby controls
+  const onlineCreateBtn = document.getElementById('onlineCreateBtn');
+  const onlineJoinBtn = document.getElementById('onlineJoinBtn');
+  const onlineHomeBtn = document.getElementById('onlineHomeBtn');
+  if (onlineCreateBtn && online) {
+    onlineCreateBtn.onclick = () => {
+      audio.playUiBlip(640);
+      const mapId = onlineMapSel ? onlineMapSel.value : '03_frost';
+      if (onlineStatus) onlineStatus.textContent = 'Đang kết nối server...';
+      online.client.createRoom(playerPack, mapId).catch(err => {
+        if (onlineStatus) onlineStatus.textContent = `Lỗi: ${err.message}`;
+      });
+    };
+  }
+  if (onlineJoinBtn && online) {
+    onlineJoinBtn.onclick = () => {
+      audio.playUiBlip(640);
+      const code = (onlineCodeInput ? onlineCodeInput.value : '').trim().toUpperCase();
+      if (!code) { if (onlineStatus) onlineStatus.textContent = 'Hãy nhập mã phòng 4 ký tự.'; return; }
+      if (onlineStatus) onlineStatus.textContent = `Đang vào phòng ${code}...`;
+      online.client.joinRoom(code, playerPack).catch(err => {
+        if (onlineStatus) onlineStatus.textContent = `Lỗi: ${err.message}`;
+      });
+    };
+  }
+  if (onlineHomeBtn) {
+    onlineHomeBtn.onclick = () => {
+      audio.playUiBlip(460);
+      if (online) online.client.leave();
+      setScreen('home');
+    };
+  }
 
   // Stage Select controls (Hình 2)
   document.getElementById('prevStageBtn').onclick = () => {
@@ -226,7 +317,11 @@ export function bindScreens({ sim, renderer, audio, audioEngine = null, menuBack
 
   // Battle Pause / Result modal buttons
   resumeBtn.onclick = () => { audio.playUiBlip(580); sim.togglePause(); };
-  document.getElementById('pauseRestartBtn').onclick = () => { audio.playUiBlip(520); startOfflineBattle(); };
+  document.getElementById('pauseRestartBtn').onclick = () => {
+    audio.playUiBlip(520);
+    if (inOnlineMatch && online) online.client.restart();
+    else startOfflineBattle();
+  };
   document.getElementById('pauseHomeBtn').onclick = () => { audio.playUiBlip(440); setScreen('home'); };
 
   // Menu keyboard shortcuts
@@ -240,7 +335,8 @@ export function bindScreens({ sim, renderer, audio, audioEngine = null, menuBack
       else if (e.key === 'ArrowRight') { selectedStage = selectedStage >= STAGE_COUNT ? 1 : selectedStage + 1; renderStageCard(); }
       else if (e.key === 'Enter') startOfflineBattle();
       else if (e.key === 'Escape') setScreen('home');
-    } else if (activeScreen === 'packs' && e.key === 'Escape') {
+    } else if ((activeScreen === 'packs' || activeScreen === 'online') && e.key === 'Escape') {
+      if (activeScreen === 'online' && online) online.client.leave();
       setScreen('home');
     }
   });
@@ -252,5 +348,6 @@ export function bindScreens({ sim, renderer, audio, audioEngine = null, menuBack
     get activeScreen() { return activeScreen; },
     setScreen,
     syncBattleOverlay,
+    onOnlineMessage,
   };
 }

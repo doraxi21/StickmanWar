@@ -18,6 +18,17 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
     if (onEvent) onEvent(type, data);
   }
 
+  // Side 0 is always human; in Online PvP side 1 is human too (no Bot AI).
+  const isHuman = side => side === 0 || state.mode === 'online';
+  const foeName = () => (state.mode === 'online' ? 'ĐỐI THỦ' : 'BOT');
+  // Per-viewer toast: fn(viewerSide) => [text, color, life]
+  function toastEach(fn) {
+    for (const v of [0, 1]) {
+      const [text, color, life] = fn(v);
+      setToast(text, color, life, v);
+    }
+  }
+
   function notifyHud() {
     if (!onHudUpdate || !state) return;
     onHudUpdate({
@@ -107,6 +118,7 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
       popups: [],
       sparks: [],
       toast: { text: stg.title, color: '#81c8cb', life: 2.2 },
+      toast2: { text: currentMode === 'online' ? 'ONLINE 1v1' : stg.title, color: '#81c8cb', life: 2.2 },
 
       spells: { shield: 0, statueShield: 0, slow: 0, lightning: 0, explosion: 0 },
       botSpells: { shield: 0, statueShield: 0, slow: 0, lightning: 0, explosion: 0 },
@@ -134,8 +146,9 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
     notifyHud();
   }
 
-  function setToast(text, color = '#e8ba66', life = 3.2) {
-    state.toast = { text, color, life };
+  function setToast(text, color = '#e8ba66', life = 3.2, viewer = null) {
+    if (viewer !== 1) state.toast = { text, color, life };
+    if (viewer !== 0) state.toast2 = { text, color, life };
   }
 
   function getPower(side) {
@@ -180,11 +193,11 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
     const spec = SPECS[type];
     if (!spec || state.winner !== null) return false;
     if (type === 'miner' && countMiners(side) >= MAX_MINERS) {
-      if (side === 0 && !free) setToast('Đã đạt tối đa 4 Thợ mỏ (4/4)!', '#e99981', 2.0);
+      if (isHuman(side) && !free) setToast('Đã đạt tối đa 4 Thợ mỏ (4/4)!', '#e99981', 2.0, side);
       return false;
     }
     if (!bypassPopCap && spec.pop > 0 && getPopUsed(side) + spec.pop > MAX_POP) {
-      if (side === 0 && !free) setToast(`Không đủ giới hạn unit (${getPopUsed(0)}/${MAX_POP} unit, cần +${spec.pop})!`, '#e99981', 2.0);
+      if (isHuman(side) && !free) setToast(`Không đủ giới hạn unit (${getPopUsed(side)}/${MAX_POP} unit, cần +${spec.pop})!`, '#e99981', 2.0, side);
       return false;
     }
     const cost = getUnitCost(type, side, state.stage, SPECS, state.mode);
@@ -229,7 +242,7 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
       botRole: 'main',
       laneFrac: (y - GROUND_TOP) / (GROUND_BOT - GROUND_TOP),
     });
-    if (!free && side === 0) emitEvent('spawn', { type, side });
+    if (!free && isHuman(side)) emitEvent('spawn', { type, side });
     notifyHud();
     return true;
   }
@@ -244,8 +257,18 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
     u.hitDealt = false;
   }
 
-  function setOrder(ord) {
+  function setOrder(ord, side = 0) {
     if (!['retreat', 'defend', 'attack'].includes(ord)) return;
+    if (side !== 0) {
+      state.enemyOrder = ord;
+      for (const u of state.units) {
+        if (u.side !== side) continue;
+        if (ord === 'retreat') u.microOrder = null;
+        else if (u.microOrder && u.microOrder.type !== 'mine' && u.microOrder.type !== ord) u.microOrder = null;
+      }
+      emitEvent('order', { order: ord, side });
+      return;
+    }
     state.order = ord;
     state.microOrderMode = null;
     for (const u of state.units) {
@@ -254,7 +277,7 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
       else if (u.microOrder && u.microOrder.type !== 'mine' && u.microOrder.type !== ord) u.microOrder = null;
     }
     if (ord === 'retreat') state.selectedIds.clear();
-    emitEvent('order', { order: ord });
+    emitEvent('order', { order: ord, side: 0 });
     notifyHud();
   }
 
@@ -266,10 +289,63 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
     notifyHud();
   }
 
-  function clearSelection() {
+  function clearMineOrders(side = 0) {
     for (const u of state.units) {
-      if (u.side === 0 && u.microOrder && u.microOrder.type === 'mine') u.microOrder = null;
+      if (u.side === side && u.microOrder && u.microOrder.type === 'mine') u.microOrder = null;
     }
+  }
+
+  // Assign a micro order to given unit ids of one side. Returns affected count.
+  function issueMicroOrder(kind, wx, wy, side = 0, ids = null) {
+    if (!['attack', 'defend', 'mine'].includes(kind)) return 0;
+    const idSet = ids ? new Set(ids) : state.selectedIds;
+    let count = 0;
+    if (kind === 'mine') {
+      for (const u of state.units) {
+        if (u.side === side && idSet.has(u.id) && u.type === 'miner') { u.microOrder = { type: 'mine' }; count++; }
+      }
+      return count;
+    }
+    if (!Number.isFinite(wx) || !Number.isFinite(wy)) return 0;
+    const clampedX = Math.max(SAFE_L + 10, Math.min(SAFE_R - 10, wx));
+    const clampedY = Math.max(GROUND_TOP + 8, Math.min(GROUND_BOT - 6, wy));
+    for (const u of state.units) {
+      if (u.side === side && idSet.has(u.id)) { u.microOrder = { type: kind, x: clampedX, y: clampedY }; count++; }
+    }
+    return count;
+  }
+
+  // Offline UI: commit the armed micro order at a world point for the current selection.
+  function commitMicroOrder(wx, wy) {
+    const kind = state.microOrderMode;
+    if (!kind) return;
+    issueMicroOrder(kind, wx, wy, 0);
+    setToast(`Đã chỉ định ${state.selectedIds.size} unit ${kind === 'attack' ? 'TIẾN CÔNG' : 'GIỮ ĐIỂM'}!`, '#6ef2ff', 2.0);
+    state.microOrderMode = null;
+    notifyHud();
+  }
+
+  // Network/PvP command entry point (data-only commands, validated here).
+  function applyCommand(side, c) {
+    if (!c || typeof c !== 'object' || (side !== 0 && side !== 1)) return false;
+    switch (c.type) {
+      case 'spawn': return SPECS[c.unit] ? spawn(c.unit, side) : false;
+      case 'order': setOrder(c.order, side); return true;
+      case 'buySpell': return SPELLS[c.key] ? buySpell(c.key, side) : false;
+      case 'cast': return SPELLS[c.key] && Number.isFinite(c.x) && Number.isFinite(c.y) ? castSpellAt(c.key, c.x, c.y, side, false) : false;
+      case 'micro': return issueMicroOrder(c.kind, c.x, c.y, side, Array.isArray(c.ids) ? c.ids.slice(0, 200) : []) > 0;
+      case 'clearMine': clearMineOrders(side); return true;
+      case 'pause': togglePause(); return true;
+      default: return false;
+    }
+  }
+
+  function loadState(next) {
+    state = next;
+  }
+
+  function clearSelection() {
+    clearMineOrders(0);
     state.selectedIds.clear();
     state.microOrderMode = null;
     notifyHud();
@@ -281,13 +357,7 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
       return;
     }
     if (kind === 'mine') {
-      let count = 0;
-      for (const u of state.units) {
-        if (u.side === 0 && state.selectedIds.has(u.id) && u.type === 'miner') {
-          u.microOrder = { type: 'mine' };
-          count++;
-        }
-      }
+      const count = issueMicroOrder('mine', 0, 0, 0);
       setToast(count > 0 ? `Đã ép ${count} Thợ ở lại đào (giữ chọn để duy trì)!` : 'Không có Thợ mỏ trong nhóm đang chọn.', '#e8ba66', 2.4);
       state.microOrderMode = null;
       notifyHud();
@@ -305,14 +375,17 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
   function buySpell(key, side = 0) {
     const sp = SPELLS[key];
     if (!sp || state.winner !== null) return false;
-    if (side === 0) {
-      if (state.gold < sp.cost) {
-        setToast(`Thiếu vàng mua ${sp.name} (${sp.cost}◆)`, '#e99981', 1.8);
+    if (isHuman(side)) {
+      const gold = side === 0 ? state.gold : state.enemyGold;
+      const bag = side === 0 ? state.spells : state.botSpells;
+      if (gold < sp.cost) {
+        setToast(`Thiếu vàng mua ${sp.name} (${sp.cost}◆)`, '#e99981', 1.8, side);
         return false;
       }
-      state.gold -= sp.cost;
-      state.spells[key]++;
-      setToast(`Đã tích trữ ${sp.name} (x${state.spells[key]})`, sp.color, 1.8);
+      if (side === 0) state.gold -= sp.cost;
+      else state.enemyGold -= sp.cost;
+      bag[key]++;
+      setToast(`Đã tích trữ ${sp.name} (x${bag[key]})`, sp.color, 1.8, side);
       notifyHud();
       return true;
     }
@@ -344,8 +417,9 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
     if (!sp) return false;
     if (!sp.instant) {
       const bounds = getSpellXBounds(side);
-      if (side === 0 && wx > bounds.maxX + 8) {
-        setToast('Ngoài tầm phép! Sang nửa địch chỉ cast tối đa quân cao nhất + 1 chiều cao Giant.', '#e99981', 2.4);
+      const outOfRange = side === 0 ? wx > bounds.maxX + 8 : wx < bounds.minX - 8;
+      if (isHuman(side) && outOfRange) {
+        setToast('Ngoài tầm phép! Sang nửa địch chỉ cast tối đa quân cao nhất + 1 chiều cao Giant.', '#e99981', 2.4, side);
         return false;
       }
       wx = Math.max(bounds.minX, Math.min(bounds.maxX, wx));
@@ -368,20 +442,22 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
         }
       }
       spawnSparkBurst(tx, ty - 22, 0, 10, ['#e6fdff', '#6ef2ff', '#81c8cb']);
-      addPopup(tx, ty - 10, side === 0 ? `KHIÊN QUÂN (+${buffed})` : 'ĐỊCH KHIÊN QUÂN', '#6ef2ff');
+      addPopup(tx, ty - 10, isHuman(side) ? `KHIÊN QUÂN (+${buffed})` : 'ĐỊCH KHIÊN QUÂN', '#6ef2ff');
       emitEvent('spell_shield', { side });
     } else if (key === 'statueShield') {
       const sx = side === 0 ? STATUE_L : STATUE_R;
       state.statueShieldHp[side] = Math.min(MAX_STATUE_SHIELD, state.statueShieldHp[side] + 450);
       state.statueShieldTimer[side] = 15.0;
       spawnSparkBurst(sx, 240, 0, 14, side === 0 ? ['#ffffff', '#bae6fd', '#38bdf8'] : ['#ffffff', '#fecaca', '#ef4444']);
-      addPopup(sx, 250, side === 0 ? 'KHIÊN TƯỢNG +450!' : 'BOT KHIÊN TƯỢNG!', side === 0 ? '#38bdf8' : '#f87171');
-      setToast(side === 0 ? 'Đã bật KHIÊN TƯỢNG (+450 giáp / 15s)!' : 'BOT kích hoạt KHIÊN TƯỢNG bảo vệ!', side === 0 ? '#38bdf8' : '#f87171', 2.4);
+      addPopup(sx, 250, isHuman(side) ? 'KHIÊN TƯỢNG +450!' : 'BOT KHIÊN TƯỢNG!', side === 0 ? '#38bdf8' : '#f87171');
+      toastEach(v => v === side
+        ? ['Đã bật KHIÊN TƯỢNG (+450 giáp / 15s)!', '#38bdf8', 2.4]
+        : [`${foeName()} kích hoạt KHIÊN TƯỢNG bảo vệ!`, '#f87171', 2.4]);
       emitEvent('spell_shield', { side });
     } else if (key === 'slow') {
       state.iceZones.push({ side, x: tx, y: ty, radius: sp.radius, life: 5.0, frame: 0, acc: 0, dotAcc: 0 });
       spawnSparkBurst(tx, ty - 16, 0, 10, ['#ffffff', '#9ad4ff', '#4b8fe8']);
-      addPopup(tx, ty - 10, side === 0 ? 'BĂNG GAI -50%' : 'ĐỊCH BĂNG GAI', '#78d2ff');
+      addPopup(tx, ty - 10, isHuman(side) ? 'BĂNG GAI -50%' : 'ĐỊCH BĂNG GAI', '#78d2ff');
       emitEvent('spell_ice', { side });
     } else if (key === 'lightning') {
       state.lightnings.push({ x: tx, y: ty, frame: 0, acc: 0 });
@@ -475,11 +551,13 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
       const crossed = ms.shift();
       if (attackerSide === 0) state.gold += 250;
       else state.enemyGold += 250;
-      setToast(`${attackerSide === 0 ? 'BẠN' : 'BOT'} phá mốc ${Math.round(crossed * 100)}% tượng! (+250◆)`, attackerSide === 0 ? '#81c8cb' : '#e99981', 2.8);
+      toastEach(v => [`${attackerSide === v ? 'BẠN' : foeName()} phá mốc ${Math.round(crossed * 100)}% tượng! (+250◆)`, attackerSide === v ? '#81c8cb' : '#e99981', 2.8]);
     }
     if (state.hp[targetSide] <= 0) {
       state.winner = attackerSide;
-      setToast(attackerSide === 0 ? 'CHIẾN THẮNG! Tượng Bot đã sụp đổ!' : 'THẤT BẠI! Tượng của bạn đã sụp đổ!', attackerSide === 0 ? '#9fd28a' : '#e99981', 99);
+      toastEach(v => attackerSide === v
+        ? [`CHIẾN THẮNG! Tượng ${foeName() === 'BOT' ? 'Bot' : 'đối thủ'} đã sụp đổ!`, '#9fd28a', 99]
+        : ['THẤT BẠI! Tượng của bạn đã sụp đổ!', '#e99981', 99]);
       emitEvent(attackerSide === 0 ? 'victory' : 'defeat', { winner: attackerSide });
       notifyHud();
     }
@@ -654,6 +732,11 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
     setOrder,
     toggleMicroMode,
     clearSelection,
+    clearMineOrders,
+    issueMicroOrder,
+    commitMicroOrder,
+    applyCommand,
+    loadState,
     armMicroOrder,
     buySpell,
     armSpell,
@@ -677,6 +760,7 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
     state.time += dt;
     state.shake = Math.max(0, state.shake - dt * 20);
     if (state.toast && state.toast.life > 0) state.toast.life -= dt;
+    if (state.toast2 && state.toast2.life > 0) state.toast2.life -= dt;
 
     for (const s of [0, 1]) {
       if (state.statueShieldTimer[s] > 0) {
@@ -729,7 +813,7 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
           state.chestBursts.push({ x: homeStatue, y: 274, frame: 0, acc: 0 });
           spawnSparkBurst(homeStatue, 250, 0, 14, ['#fffbe0', '#ffe173', '#81c8cb']);
           emitEvent('crate_collect', { side: carrier.side });
-          setToast(`${carrier.side === 0 ? 'BẠN' : 'BOT'} MANG THÍNH VỀ TƯỢNG! (${rw === 'gold' ? '+1000◆' : '+2 PHÉP'})`, carrier.side === 0 ? '#9fd28a' : '#e99981', 3.5);
+          toastEach(v => [`${carrier.side === v ? 'BẠN' : foeName()} MANG THÍNH VỀ TƯỢNG! (${rw === 'gold' ? '+1000◆' : '+2 PHÉP'})`, carrier.side === v ? '#9fd28a' : '#e99981', 3.5]);
           state.crate = null;
           notifyHud();
         }
@@ -767,7 +851,10 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
         const eligible = state.units.filter(u => {
           if (u.side !== side || u.hp <= 0) return false;
           if (!['sword', 'sparta', 'archer'].includes(u.type)) return false;
-          if (side === 0) return state.order !== 'retreat' || (u.microOrder && u.microOrder.type === 'attack');
+          if (isHuman(side)) {
+            const ord = side === 0 ? state.order : state.enemyOrder;
+            return ord !== 'retreat' || (u.microOrder && u.microOrder.type === 'attack');
+          }
           return u.botRole !== 'guard';
         });
         if (eligible.length > 0) {
@@ -807,7 +894,7 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
       u.slowTimer = Math.max(0, u.slowTimer - dt);
       u.stunTimer = Math.max(0, u.stunTimer - dt);
       u.hurtRetreatTimer = Math.max(0, (u.hurtRetreatTimer || 0) - dt);
-      if (u.side === 1 && u.type !== 'miner' && u.x < CENTER_X) u.committedAcross = true;
+      if (u.side === 1 && !isHuman(1) && u.type !== 'miner' && u.x < CENTER_X) u.committedAcross = true;
 
       const speedMul = u.slowTimer > 0 ? 0.5 : 1.0;
       u.cd = Math.max(0, u.cd - dt * speedMul);
@@ -898,9 +985,10 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
       if (u.type === 'miner') {
         const m = u.mine >= 0 ? state.mines[u.mine] : state.mines[u.side * 4];
         const isSafeMine = m.zone === 'safe';
-        const isForcedMicro = u.side === 0 && state.selectedIds.has(u.id) && u.microOrder && u.microOrder.type === 'mine';
+        // Mine micro orders only exist while selected (cleared together with the selection).
+        const isForcedMicro = isHuman(u.side) && u.microOrder && u.microOrder.type === 'mine';
         const defThreat = enemiesInDef[u.side] > 0 && !(alliesInDef[u.side] >= enemiesInDef[u.side] * 2);
-        const botUnderAttackRetreat = u.side === 1 && state.botUnderAttack && !isSafeMine;
+        const botUnderAttackRetreat = u.side === 1 && !isHuman(1) && state.botUnderAttack && !isSafeMine;
         const mustRetreat = globalOrd === 'retreat' || (!isForcedMicro && (u.hurtRetreatTimer > 0 || botUnderAttackRetreat || (!isSafeMine && defThreat)));
 
         const gx = mustRetreat ? (u.side === 0 ? -24 - (u.id % 4) * 14 : WORLD_W + 24 + (u.id % 4) * 14) : (m.x + (u.side === 0 ? -44 : 44));
@@ -937,7 +1025,7 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
         const cdx = state.crate.x - u.x, cdy = state.crate.y - u.y, cd = Math.hypot(cdx, cdy);
         if (cd <= 22) {
           state.crate.carrierId = u.id;
-          setToast(`${u.side === 0 ? 'QUÂN BẠN' : 'QUÂN BOT'} (${spec.name}) đã nhặt thính! Đang chạy về tượng!`, '#ffe173', 2.4);
+          toastEach(v => [`${u.side === v ? 'QUÂN BẠN' : `QUÂN ${foeName()}`} (${spec.name}) đã nhặt thính! Đang chạy về tượng!`, '#ffe173', 2.4]);
           continue;
         }
         u.facing = Math.sign(cdx) || u.facing;
@@ -962,9 +1050,10 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
 
       // 3. SAFE ZONE SHELTER
       const inOwnSafe = u.side === 0 ? u.x <= SAFE_L : u.x >= SAFE_R;
-      const playerRangedWaitMelee = u.side === 0 && spec.ranged && globalOrd !== 'retreat' && inOwnSafe &&
-        meleeOutOfSafe[0] < 1 &&
-        state.units.some(m => m.side === 0 && m.type !== 'miner' && !SPECS[m.type].ranged && m.hp > 0 && m.x <= SAFE_L + 10);
+      const playerRangedWaitMelee = isHuman(u.side) && spec.ranged && globalOrd !== 'retreat' && inOwnSafe &&
+        meleeOutOfSafe[u.side] < 1 &&
+        state.units.some(m => m.side === u.side && m.type !== 'miner' && !SPECS[m.type].ranged && m.hp > 0 &&
+          (u.side === 0 ? m.x <= SAFE_L + 10 : m.x >= SAFE_R - 10));
       const shouldRetreat = globalOrd === 'retreat' && !(u.side === 1 && u.committedAcross);
 
       if (shouldRetreat || playerRangedWaitMelee) {
@@ -989,7 +1078,7 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
       }
 
       // 4. COMBAT & STATIC-ANCHOR DEFENSE POSITIONING
-      const effOrd = u.side === 0
+      const effOrd = isHuman(u.side)
         ? ((u.microOrder && u.microOrder.type !== 'mine') ? u.microOrder.type : globalOrd)
         : (u.committedAcross ? 'attack' : (u.botRole === 'scout' ? 'attack' : (u.botRole === 'guard' ? 'defend' : globalOrd)));
 
@@ -1015,12 +1104,12 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
         let gy = u.y;
         let engagingFoe = false;
         let lockedRangedBand = false;
-        if (u.side === 0 && u.microOrder && u.microOrder.x !== undefined) {
+        if (isHuman(u.side) && u.microOrder && u.microOrder.x !== undefined) {
           gx = u.microOrder.x + (u.laneFrac - 0.5) * 44;
           if (u.microOrder.type === 'attack' && foe && Math.abs(foe.x - u.microOrder.x) < 180) {
             gx = foe.x; gy = foe.y; engagingFoe = true;
           }
-        } else if (u.side === 1 && spec.ranged && state.botUnderAttack && !u.committedAcross) {
+        } else if (u.side === 1 && !isHuman(1) && spec.ranged && state.botUnderAttack && !u.committedAcross) {
           // Distribute defending Bot Archers & Mages across 3 bands:
           // 0: Front of Defense Zone | 1: Defense/Safe Border | 2: Behind Safe Zone stakes
           const band = u.id % 3;
