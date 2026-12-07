@@ -111,8 +111,8 @@ class MainProjectAssetsTest(unittest.TestCase):
                 udir = ASSETS / "units" / pack / unit
                 manifest = json.loads((udir / "manifest.json").read_text(encoding="utf-8"))
                 if pack in ("sylvan", "inferno"):
-                    self.assertEqual(manifest.get("version"), "v4_authentic_cutout", f"{pack}/{unit}")
-                    self.assertEqual(manifest.get("art_source"), "host_image_cutout", f"{pack}/{unit}")
+                    self.assertEqual(manifest.get("version"), "v5_dreamina_sheet", f"{pack}/{unit}")
+                    self.assertEqual(manifest.get("art_source"), "dreamina_seedream_5.5_sheet", f"{pack}/{unit}")
                 for a in manifest["actions"]:
                     sheet_path = udir / a["sheet"]
                     self.assertTrue(sheet_path.exists(), f"{pack}/{unit}/{a['sheet']}")
@@ -126,6 +126,11 @@ class MainProjectAssetsTest(unittest.TestCase):
                             self.assertIsNotNone(sim.getbbox(), f"Empty sheet {pack}/{unit}/{a['action']}")
             self.assertTrue((ASSETS / "units" / pack / "archer" / "items" / "arrow.png").exists())
             self.assertTrue((ASSETS / "units" / pack / "sparta" / "items" / "spear.png").exists())
+
+        # 3b. Dreamina provenance recipe covers all 12 Sylvan/Inferno masters + 36 4K sprite sheets
+        job_state = json.loads((ROOT / "drafts" / "image_recipes" / "dreamina_packs" / "job_state.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(job_state["masters"]), 12)
+        self.assertEqual(len(job_state["sheets"]), 36)
 
         # 4. VFX sheets
         for vfx_rel in (
