@@ -69,7 +69,7 @@ server.on('error', error => {
 
 const lan = process.argv.includes('--lan');
 const host = lan ? '0.0.0.0' : '127.0.0.1';
-const port = Number(process.env.STICKFRONT_PORT ?? 4173);
+const port = Number(process.env.PORT ?? process.env.STICKFRONT_PORT ?? 4173);
 server.listen(port, host, () => {
   const p = server.address().port;
   console.log(`StickmanWar HD Hi-Bit: http://127.0.0.1:${p}`);
@@ -79,5 +79,6 @@ server.listen(port, host, () => {
       .map(n => n.address);
     console.log('LAN mode: may khac cung mang mo mot trong cac dia chi sau:');
     for (const ip of ips) console.log(`  http://${ip}:${p}`);
+    console.log(`Remote (Internet): chay "cloudflared tunnel --url http://127.0.0.1:${p}" de lay link cho ban be tu xa.`);
   }
 });

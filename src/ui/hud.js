@@ -51,7 +51,14 @@ export function bindHud({ sim, renderer }) {
   });
   document.getElementById('pauseBtn').onclick = () => sim.togglePause();
   const resetBtn = document.getElementById('resetBtn');
-  if (resetBtn) resetBtn.onclick = () => { sim.reset(); renderer.resetCamera(); };
+  if (resetBtn) resetBtn.onclick = () => {
+    if (sim.state.mode === 'online' && typeof sim.requestQuickRestart === 'function') {
+      sim.requestQuickRestart();
+    } else {
+      sim.reset();
+      renderer.resetCamera();
+    }
+  };
   const stageSel = document.getElementById('stageSel');
   if (stageSel) stageSel.onchange = e => { sim.reset(Number(e.target.value)); renderer.resetCamera(); };
   const modeSel = document.getElementById('modeSel');

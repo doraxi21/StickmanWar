@@ -119,6 +119,10 @@
 
   <!-- ==================== SCREEN 1: HOME (MIDNIGHT CITADEL / GOLDEN DAWN) ==================== -->
   <section id="screenHome" class="menu-overlay home-citadel">
+    <div class="px-panel home-name-box" title="Tên hiển thị của bạn (lưu riêng trên trình duyệt)">
+      <span class="home-name-ic">👤</span>
+      <input type="text" id="playerNameInput" class="home-name-input" maxlength="16" placeholder="Tên của bạn" autocomplete="off">
+    </div>
     <button class="citadel-gear-btn" data-open-settings title="Cài đặt">⚙</button>
 
     <div class="home-center">
@@ -209,43 +213,188 @@
     <button class="px-panel home-corner-btn" id="packHomeBtn">HOME</button>
   </section>
 
-  <!-- ==================== SCREEN 4: ONLINE / LAN LOBBY ==================== -->
+  <!-- ==================== SCREEN 4: ONLINE / LAN ROOM LIST ==================== -->
   <section id="screenOnline" class="menu-overlay hidden">
     <button class="px-panel gear-btn" data-open-settings title="Cài đặt">⚙</button>
 
     <div class="online-lobby-wrap">
-      <h2 class="screen-heading">ONLINE / LAN 1v1</h2>
-      <div class="px-panel online-panel">
-        <div class="online-row">
-          <label class="online-lbl" for="onlineMapSel">BẢN ĐỒ</label>
-          <select id="onlineMapSel" class="online-input">
-            <option value="01_meadow_dawn">Thảo Nguyên Bình Minh</option>
-            <option value="02_canyon_dusk">Hẻm Núi Hoàng Hôn</option>
-            <option value="03_frost" selected>Thung Lũng Băng Giá</option>
-            <option value="04_arcane_ruins">Phế Tích Cổ Ngữ</option>
-            <option value="05_volcanic_citadel">Thành Trì Núi Lửa</option>
-          </select>
-        </div>
-
-        <div class="online-actions">
-          <button class="menu-btn primary" id="onlineCreateBtn">TẠO PHÒNG</button>
-          <div class="online-join-group">
-            <input type="text" id="onlineCodeInput" class="online-input code-input" maxlength="4" placeholder="MÃ PHÒNG" autocomplete="off">
-            <button class="menu-btn" id="onlineJoinBtn">VÀO PHÒNG</button>
-          </div>
-        </div>
-
-        <div class="online-status" id="onlineStatus">Chọn Pack ở màn hình chính trước khi tạo hoặc vào phòng.</div>
-        <div class="online-code-box hidden" id="onlineCodeBox">
-          <span>MÃ PHÒNG CỦA BẠN:</span>
-          <strong id="onlineCodeDisplay">----</strong>
-          <span class="online-wait-hint">Đang chờ người chơi thứ 2 vào phòng...</span>
+      <div class="online-head">
+        <h2 class="screen-heading">ONLINE 1v1</h2>
+        <div class="online-head-actions">
+          <button class="menu-btn primary compact-btn" id="openCreateRoomBtn">TẠO PHÒNG</button>
+          <button class="menu-btn compact-btn" id="openQuickJoinBtn">VÀO PHÒNG NHANH</button>
         </div>
       </div>
+
+      <div class="px-panel room-list-panel">
+        <div id="roomListContainer" class="room-list">
+          <div class="room-empty">Đang kết nối máy chủ...</div>
+        </div>
+      </div>
+
+      <div class="online-status" id="onlineStatus"></div>
     </div>
 
     <button class="px-panel home-corner-btn" id="onlineHomeBtn">HOME</button>
   </section>
+
+  <!-- ==================== SCREEN 5: ONLINE WAITING ROOM ==================== -->
+  <section id="screenRoom" class="menu-overlay hidden">
+    <button class="px-panel gear-btn" data-open-settings title="Cài đặt">⚙</button>
+
+    <div class="room-stage-wrap">
+      <div class="px-panel room-topbar">
+        <div class="room-meta-edit" id="roomHostEditWrap">
+          <input type="text" id="roomNameInput" class="online-input room-name-field" maxlength="28" placeholder="Tên phòng" autocomplete="off">
+          <div class="pass-field-wrap compact-pass">
+            <input type="password" id="roomPassInput" class="online-input" maxlength="24" placeholder="Không mật khẩu" autocomplete="off">
+            <button type="button" class="eye-btn" data-toggle-eye="roomPassInput" title="Ẩn/hiện mật khẩu">👁</button>
+          </div>
+          <button class="room-mini-btn" id="roomSaveMetaBtn">LƯU</button>
+        </div>
+        <div class="room-meta-readonly hidden" id="roomGuestMetaWrap">
+          <span id="roomTitleReadonly" class="room-title-ro">Phòng chờ</span>
+          <span id="roomLockReadonly" class="room-lock-badge hidden">🔒</span>
+        </div>
+
+        <div class="room-codes">
+          <span class="code-pill" title="Mã hiển thị trên danh sách">PHÒNG <b id="roomDisplayCode">#------</b></span>
+          <span class="code-pill invite" title="Mã vào nhanh (không cần mật khẩu)">VÀO NHANH <b id="roomInviteCode">------</b>
+            <button type="button" class="copy-mini-btn" id="copyInviteBtn" title="Sao chép mã vào nhanh">📋</button>
+          </span>
+        </div>
+      </div>
+
+      <div class="room-grid">
+        <!-- LEFT: HOST PACK -->
+        <div class="px-panel room-side-col">
+          <div class="room-slot-head">
+            <span class="room-player-name blue-val" id="roomHostName">Chủ phòng</span>
+            <span class="room-role-tag host">CHỦ PHÒNG</span>
+          </div>
+          <img class="room-pack-art" id="roomHostPackImg" src="./assets/ui/pack_card_order.png" alt="Host Pack" draggable="false">
+          <div class="room-pack-picks" id="roomHostPacks"></div>
+        </div>
+
+        <!-- CENTER: LARGE MAP + PAUSE LIMIT -->
+        <div class="px-panel room-center-col">
+          <div class="room-map-shell">
+            <button class="tri-btn left small-tri" id="roomPrevMapBtn" aria-label="Bản đồ trước">◀</button>
+            <div class="room-map-card">
+              <div class="room-map-preview" id="roomMapPreview"></div>
+              <div class="room-map-foot">
+                <span id="roomMapName">Thung Lũng Băng Giá</span>
+              </div>
+            </div>
+            <button class="tri-btn right small-tri" id="roomNextMapBtn" aria-label="Bản đồ sau">▶</button>
+          </div>
+
+          <div class="room-rule-row">
+            <span class="online-lbl">TẠM DỪNG / BÊN</span>
+            <select id="roomPauseLimitSel" class="online-input pause-sel">
+              <option value="0">0 lần (Tắt)</option>
+              <option value="1">1 lần</option>
+              <option value="2">2 lần</option>
+              <option value="3" selected>3 lần</option>
+              <option value="-1">Không giới hạn</option>
+            </select>
+            <span id="roomPauseLimitReadonly" class="room-rule-ro hidden">3 lần</span>
+          </div>
+        </div>
+
+        <!-- RIGHT: GUEST PACK -->
+        <div class="px-panel room-side-col">
+          <div class="room-slot-head">
+            <span class="room-player-name red-val" id="roomGuestName">Đang chờ...</span>
+            <div class="room-guest-ctrls">
+              <span class="room-role-tag" id="roomGuestReadyTag">CHỜ</span>
+              <button class="kick-btn hidden" id="roomKickBtn" title="Mời người chơi này ra khỏi phòng">KICK</button>
+            </div>
+          </div>
+          <div id="roomGuestEmpty" class="room-guest-empty">
+            <span>Đang chờ người chơi thứ 2...</span>
+          </div>
+          <div id="roomGuestFilled" class="room-guest-filled hidden">
+            <img class="room-pack-art" id="roomGuestPackImg" src="./assets/ui/pack_card_chaos.png" alt="Guest Pack" draggable="false">
+            <div class="room-pack-picks" id="roomGuestPacks"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="online-status" id="roomStatus"></div>
+    </div>
+
+    <button class="px-panel home-corner-btn" id="roomBackBtn">BACK</button>
+    <button class="start-arrow-btn" id="roomActionBtn">
+      <span id="roomActionLabel">START</span>
+    </button>
+  </section>
+
+  <!-- ==================== MODAL: CREATE ROOM ==================== -->
+  <div id="modalCreateRoom" class="modal-backdrop hidden">
+    <div class="px-panel modal-box online-modal-box">
+      <div class="modal-head">
+        <span>TẠO PHÒNG</span>
+        <button class="modal-close" data-close-modal="modalCreateRoom">✕</button>
+      </div>
+      <div class="online-field">
+        <label class="online-lbl" for="createRoomName">TÊN PHÒNG</label>
+        <input type="text" id="createRoomName" class="online-input" maxlength="28" placeholder="Để trống sẽ tự đặt tên" autocomplete="off">
+      </div>
+      <div class="online-field">
+        <label class="online-lbl" for="createRoomPass">MẬT KHẨU (TÙY CHỌN)</label>
+        <div class="pass-field-wrap">
+          <input type="password" id="createRoomPass" class="online-input" maxlength="24" placeholder="Để trống = không mật khẩu" autocomplete="off">
+          <button type="button" class="eye-btn" data-toggle-eye="createRoomPass" title="Ẩn/hiện mật khẩu">👁</button>
+        </div>
+      </div>
+      <div class="modal-btn-row">
+        <button class="menu-btn primary" id="confirmCreateRoomBtn">TẠO</button>
+        <button class="menu-btn" data-close-modal="modalCreateRoom">HỦY</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: QUICK JOIN (BY INVITE CODE) ==================== -->
+  <div id="modalQuickJoin" class="modal-backdrop hidden">
+    <div class="px-panel modal-box online-modal-box">
+      <div class="modal-head">
+        <span>VÀO PHÒNG NHANH</span>
+        <button class="modal-close" data-close-modal="modalQuickJoin">✕</button>
+      </div>
+      <div class="online-field">
+        <label class="online-lbl" for="quickJoinCode">MÃ VÀO NHANH (6 KÝ TỰ)</label>
+        <input type="text" id="quickJoinCode" class="online-input code-input" maxlength="6" placeholder="VD: A7K9P2" autocomplete="off">
+      </div>
+      <div class="online-modal-err" id="quickJoinErr"></div>
+      <div class="modal-btn-row">
+        <button class="menu-btn primary" id="confirmQuickJoinBtn">VÀO PHÒNG</button>
+        <button class="menu-btn" data-close-modal="modalQuickJoin">HỦY</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ROOM PASSWORD ==================== -->
+  <div id="modalRoomPass" class="modal-backdrop hidden">
+    <div class="px-panel modal-box online-modal-box">
+      <div class="modal-head">
+        <span>NHẬP MẬT KHẨU</span>
+        <button class="modal-close" data-close-modal="modalRoomPass">✕</button>
+      </div>
+      <div class="online-field">
+        <label class="online-lbl" id="joinRoomPassLabel" for="joinRoomPass">PHÒNG CÓ MẬT KHẨU</label>
+        <div class="pass-field-wrap">
+          <input type="password" id="joinRoomPass" class="online-input" maxlength="24" placeholder="Nhập mật khẩu phòng" autocomplete="off">
+          <button type="button" class="eye-btn" data-toggle-eye="joinRoomPass" title="Ẩn/hiện mật khẩu">👁</button>
+        </div>
+      </div>
+      <div class="online-modal-err" id="joinRoomPassErr"></div>
+      <div class="modal-btn-row">
+        <button class="menu-btn primary" id="confirmRoomPassBtn">THAM GIA</button>
+        <button class="menu-btn" data-close-modal="modalRoomPass">HỦY</button>
+      </div>
+    </div>
+  </div>
 
   <!-- ==================== MODAL: SETTING ==================== -->
   <div id="modalSetting" class="modal-backdrop hidden">
@@ -274,11 +423,26 @@
     <div class="px-panel modal-box pause-box">
       <button class="px-panel gear-btn small-gear" data-open-settings title="Cài đặt">⚙</button>
       <div class="pause-title" id="pauseTitle">TẠM DỪNG</div>
+      <div class="pause-sub hidden" id="pauseSub"></div>
       <div class="pause-actions">
         <button class="menu-btn primary" id="resumeBtn">TIẾP TỤC</button>
         <button class="menu-btn" id="pauseRestartBtn">CHƠI LẠI</button>
         <button class="menu-btn" id="pauseHomeBtn">TRANG CHỦ</button>
       </div>
+    </div>
+  </div>
+
+  <!-- ==================== ONLINE: SYNCED 3-2-1 RESUME COUNTDOWN ==================== -->
+  <div id="resumeCountdownOverlay" class="countdown-overlay hidden">
+    <div class="countdown-num" id="resumeCountdownNum">3</div>
+  </div>
+
+  <!-- ==================== ONLINE: MUTUAL CONSENT VOTE BANNER ==================== -->
+  <div id="voteBanner" class="px-panel vote-banner hidden">
+    <span class="vote-text" id="voteText">Đối thủ muốn trở lại phòng</span>
+    <div class="vote-actions">
+      <button class="vote-btn accept" id="voteAcceptBtn">ĐỒNG Ý</button>
+      <button class="vote-btn decline" id="voteDeclineBtn">TỪ CHỐI</button>
     </div>
   </div>
 </div>

@@ -1,6 +1,5 @@
 // Online/LAN client: same API surface as the local simulation (renderer/HUD don't care),
-// but every gameplay action is sent to the authoritative server and state comes from snapshots.
-// Player on side 1 sees a mirrored world so that they always stand on the LEFT.
+// sends commands to the authoritative server and renders mirrored snapshots for side 1.
 
 import { createSimulation } from '../engine/simulation.js';
 import { SPELLS } from '../config/spells.js';
@@ -33,8 +32,13 @@ export function mirrorState(s) {
   for (const p of s.spears) { p.x = mx(p.x); p.dir = -p.dir; p.side = 1 - p.side; }
   for (const f of s.fireballs) { f.x = mx(f.x); f.tx = mx(f.tx); f.vx = -f.vx; f.side = 1 - f.side; }
   for (const z of s.iceZones) { z.x = mx(z.x); z.side = 1 - z.side; }
-  for (const list of [s.mageExplosions, s.mushrooms, s.lightnings, s.chestBursts, s.popups]) {
+  for (const list of [s.mageExplosions, s.mushrooms, s.lightnings, s.chestBursts]) {
     for (const o of list) o.x = mx(o.x);
+  }
+  for (const p of s.popups) {
+    p.x = mx(p.x);
+    if (p.altText !== undefined) p.text = p.altText;
+    if (p.altColor !== undefined) p.color = p.altColor;
   }
   for (const sp of s.sparks) { sp.x = mx(sp.x); sp.vx = -sp.vx; }
   if (s.crate) s.crate.x = mx(s.crate.x);
@@ -43,20 +47,39 @@ export function mirrorState(s) {
   swapKeys(s, 'spells', 'botSpells');
   swapKeys(s, 'order', 'enemyOrder');
   swapKeys(s, 'toast', 'toast2');
-  for (const k of ['hp', 'maxHp', 'statueShieldHp', 'statueShieldTimer', 'hpMilestones']) s[k] = [s[k][1], s[k][0]];
+  for (const k of ['hp', 'maxHp', 'statueShieldHp', 'statueShieldTimer']) {
+    if (s[k]) s[k] = [s[k][1], s[k][0]];
+  }
   if (s.winner === 0 || s.winner === 1) s.winner = 1 - s.winner;
   return s;
 }
 
 export function createOnlineClient({ onHudUpdate = null, onEvent = null, onMessage = null } = {}) {
-  const local = createSimulation({ stage: 3, mode: 'online', onHudUpdate });
-  const flakes = local.state.snowflakes;
   let ws = null;
   let mySide = 0;
   let lastSnapAt = 0;
   let lastSnapTime = 0;
   let localToast = null;
   let localToastUntil = 0;
+  let pauseMeta = { pausedBy: null, resumeMs: 0, pauseUsed: [0, 0], pauseLimit: 3 };
+  let resumeEndAt = 0;
+
+  const local = createSimulation({
+    stage: 3,
+    mode: 'online',
+    onHudUpdate(h) {
+      if (!onHudUpdate) return;
+      const resumeMs = resumeEndAt > 0 ? Math.max(0, Math.round(resumeEndAt - performance.now())) : 0;
+      onHudUpdate({
+        ...h,
+        isOnline: true,
+        pausedByMe: pauseMeta.pausedBy === mySide,
+        pausedByFoe: pauseMeta.pausedBy !== null && pauseMeta.pausedBy !== mySide,
+        resumeMs,
+      });
+    },
+  });
+  const flakes = local.state.snowflakes;
 
   const st = () => local.state;
   const toServerX = x => (mySide === 1 ? mx(x) : x);
@@ -66,20 +89,46 @@ export function createOnlineClient({ onHudUpdate = null, onEvent = null, onMessa
   }
   const cmd = c => sendRaw({ t: 'cmd', c });
 
+  function resetMatchLocal(mapId = '03_frost') {
+    local.reset(3, 'online', mapId);
+    local.state.paused = false;
+    lastSnapTime = 0;
+    lastSnapAt = 0;
+    localToast = null;
+    localToastUntil = 0;
+    pauseMeta = { pausedBy: null, resumeMs: 0, pauseUsed: [0, 0], pauseLimit: 3 };
+    resumeEndAt = 0;
+  }
+
   function connect() {
     if (ws && (ws.readyState === 0 || ws.readyState === 1)) {
-      return ws.readyState === 1 ? Promise.resolve() : new Promise((res, rej) => {
-        ws.addEventListener('open', () => res(), { once: true });
-        ws.addEventListener('error', () => rej(new Error('Không kết nối được server')), { once: true });
+      const existing = ws;
+      return existing.readyState === 1 ? Promise.resolve() : new Promise((res, rej) => {
+        existing.addEventListener('open', () => res(), { once: true });
+        existing.addEventListener('error', () => rej(new Error('Không kết nối được server')), { once: true });
       });
     }
     return new Promise((resolve, reject) => {
       const proto = location.protocol === 'https:' ? 'wss' : 'ws';
-      ws = new WebSocket(`${proto}://${location.host}/ws`);
-      ws.addEventListener('open', () => resolve(), { once: true });
-      ws.addEventListener('error', () => reject(new Error('Không kết nối được server')), { once: true });
-      ws.addEventListener('message', e => handleMessage(e.data));
-      ws.addEventListener('close', () => { if (onMessage) onMessage({ t: 'disconnected' }); });
+      const sock = new WebSocket(`${proto}://${location.host}/ws`);
+      ws = sock;
+      sock.addEventListener('open', () => {
+        if (sock !== ws) return;
+        resolve();
+      }, { once: true });
+      sock.addEventListener('error', () => {
+        if (sock !== ws) return;
+        reject(new Error('Không kết nối được server'));
+      }, { once: true });
+      sock.addEventListener('message', e => {
+        if (sock !== ws) return;
+        handleMessage(e.data);
+      });
+      sock.addEventListener('close', () => {
+        if (sock !== ws) return;
+        ws = null;
+        if (onMessage) onMessage({ t: 'disconnected' });
+      });
     });
   }
 
@@ -87,16 +136,33 @@ export function createOnlineClient({ onHudUpdate = null, onEvent = null, onMessa
     let m;
     try { m = JSON.parse(text); } catch { return; }
     if (m.t === 'snap') { applySnapshot(m); return; }
+    if (m.t === 'notice') {
+      setToast(m.msg, m.color || '#e99981', 2.8);
+      if (onMessage) onMessage(m);
+      return;
+    }
     if (m.t === 'start') {
       mySide = m.side;
-      lastSnapTime = 0;
+      resetMatchLocal(m.mapId);
+    } else if (m.t === 'restarted') {
+      resetMatchLocal(st().mapId);
     }
     if (onMessage) onMessage(m);
   }
 
   function applySnapshot(m) {
     const s = m.state;
-    // Events: decide victory/defeat from MY perspective, mirror sides for side 1.
+    const prev = st();
+    const prevPaused = prev.paused;
+    const prevPausedBy = pauseMeta.pausedBy;
+    const prevResumeActive = resumeEndAt > 0;
+    const prevWinner = prev.winner;
+
+    if (m.pauseMeta) {
+      pauseMeta = m.pauseMeta;
+      resumeEndAt = pauseMeta.resumeMs > 0 ? performance.now() + pauseMeta.resumeMs : 0;
+    }
+
     for (const ev of m.events || []) {
       const data = ev.data || {};
       let type = ev.type;
@@ -107,8 +173,6 @@ export function createOnlineClient({ onHudUpdate = null, onEvent = null, onMessa
     }
     if (mySide === 1) mirrorState(s);
 
-    // Carry over local-only UI state (selection, armed spell/micro) from previous view.
-    const prev = st();
     const prevUnits = new Map(prev.units.map(u => [u.id, u]));
     const snapDt = s.time - lastSnapTime;
     const okDt = snapDt > 0 && snapDt < 0.5;
@@ -136,15 +200,30 @@ export function createOnlineClient({ onHudUpdate = null, onEvent = null, onMessa
     lastSnapTime = s.time;
     lastSnapAt = performance.now();
     local.loadState(s);
+
+    const overlayChanged =
+      prevPaused !== s.paused ||
+      prevPausedBy !== pauseMeta.pausedBy ||
+      prevResumeActive !== (resumeEndAt > 0) ||
+      prevWinner !== s.winner;
+    if (overlayChanged || resumeEndAt > 0) local.notifyHud();
   }
 
-  // Client-side smoothing: extrapolate positions between 30 Hz snapshots.
+  // Client-side smoothing: extrapolate positions between 20 Hz snapshots.
   function step(dt) {
     const s = st();
     for (const sf of s.snowflakes) {
       sf.x += sf.vx * dt; sf.y += sf.vy * dt;
       if (sf.x < 0) sf.x += 640;
       if (sf.y > 360) { sf.y -= 360; sf.x = (sf.x + 97) % 640; }
+    }
+    if (localToast && performance.now() < localToastUntil) {
+      localToast.life = (localToastUntil - performance.now()) / 1000;
+      s.toast = localToast;
+    }
+    if (resumeEndAt > 0 && performance.now() >= resumeEndAt) {
+      resumeEndAt = 0;
+      local.notifyHud();
     }
     if (!lastSnapAt || s.paused || s.winner !== null) return;
     const e = Math.min((performance.now() - lastSnapAt) / 1000, 0.08);
@@ -156,10 +235,6 @@ export function createOnlineClient({ onHudUpdate = null, onEvent = null, onMessa
     for (const a of s.arrows) if (!a.stuck && a._bx !== undefined) { a.x = a._bx + a.vx * e; a.y = a._by + a.vy * e; }
     for (const p of s.spears) if (p._bx !== undefined) p.x = p._bx + p.dir * p.speed * e;
     for (const f of s.fireballs) if (f._bx !== undefined) f.x = f._bx + f.vx * e;
-    if (localToast && performance.now() < localToastUntil) {
-      localToast.life = (localToastUntil - performance.now()) / 1000;
-      s.toast = localToast;
-    }
   }
 
   function setToast(text, color = '#e8ba66', life = 3.2) {
@@ -176,19 +251,41 @@ export function createOnlineClient({ onHudUpdate = null, onEvent = null, onMessa
     local.notifyHud();
   }
 
+  function leaveRoom() {
+    sendRaw({ t: 'leave' });
+    lastSnapAt = 0;
+    resumeEndAt = 0;
+  }
+
+  function disconnect() {
+    sendRaw({ t: 'leave' });
+    const sock = ws;
+    ws = null;
+    if (sock) { try { sock.close(); } catch { /* ignore */ } }
+    lastSnapAt = 0;
+    resumeEndAt = 0;
+  }
+
   const api = {
     get state() { return st(); },
     get side() { return mySide; },
+    get pauseMeta() { return pauseMeta; },
     connect,
-    createRoom(pack, mapId) { return connect().then(() => sendRaw({ t: 'create', pack, mapId })); },
-    joinRoom(code, pack) { return connect().then(() => sendRaw({ t: 'join', code, pack })); },
-    restart() { sendRaw({ t: 'restart' }); },
-    leave() {
-      sendRaw({ t: 'leave' });
-      if (ws) { try { ws.close(); } catch { /* ignore */ } }
-      ws = null;
-      lastSnapAt = 0;
-    },
+    listRooms() { return connect().then(() => sendRaw({ t: 'list' })); },
+    createRoom(opts) { return connect().then(() => sendRaw({ t: 'create', ...opts })); },
+    joinRoom(opts) { return connect().then(() => sendRaw({ t: 'join', ...opts })); },
+    quickJoin(opts) { return connect().then(() => sendRaw({ t: 'quickJoin', ...opts })); },
+    updateRoom(patch) { sendRaw({ t: 'updateRoom', ...patch }); },
+    pickPack(pack) { sendRaw({ t: 'pickPack', pack }); },
+    setReady(value) { sendRaw({ t: 'ready', value }); },
+    kickGuest() { sendRaw({ t: 'kick' }); },
+    startMatch() { sendRaw({ t: 'start' }); },
+    requestReturnRoom() { sendRaw({ t: 'request', kind: 'returnRoom' }); },
+    requestQuickRestart() { sendRaw({ t: 'request', kind: 'quickRestart' }); },
+    respondVote(accept) { sendRaw({ t: 'voteRespond', accept: !!accept }); },
+    leaveRoom,
+    leave: disconnect,
+    disconnect,
     reset() {},
     step,
     notifyHud: () => local.notifyHud(),
@@ -203,10 +300,12 @@ export function createOnlineClient({ onHudUpdate = null, onEvent = null, onMessa
     setOrder(ord) {
       cmd({ type: 'order', order: ord });
       const s = st();
-      s.order = ord;
-      s.microOrderMode = null;
-      if (ord === 'retreat') s.selectedIds.clear();
-      local.notifyHud();
+      if (!s.paused && resumeEndAt === 0) {
+        s.order = ord;
+        s.microOrderMode = null;
+        if (ord === 'retreat') s.selectedIds.clear();
+        local.notifyHud();
+      }
     },
     buySpell(key) { cmd({ type: 'buySpell', key }); },
     togglePause() { cmd({ type: 'pause' }); },

@@ -442,14 +442,25 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
         }
       }
       spawnSparkBurst(tx, ty - 22, 0, 10, ['#e6fdff', '#6ef2ff', '#81c8cb']);
-      addPopup(tx, ty - 10, isHuman(side) ? `KHIÊN QUÂN (+${buffed})` : 'ĐỊCH KHIÊN QUÂN', '#6ef2ff');
+      addPopup(
+        tx, ty - 10,
+        side === 0 ? `KHIÊN QUÂN (+${buffed})` : 'ĐỊCH KHIÊN QUÂN',
+        '#6ef2ff',
+        side === 1 ? `KHIÊN QUÂN (+${buffed})` : 'ĐỊCH KHIÊN QUÂN'
+      );
       emitEvent('spell_shield', { side });
     } else if (key === 'statueShield') {
       const sx = side === 0 ? STATUE_L : STATUE_R;
       state.statueShieldHp[side] = Math.min(MAX_STATUE_SHIELD, state.statueShieldHp[side] + 450);
       state.statueShieldTimer[side] = 15.0;
       spawnSparkBurst(sx, 240, 0, 14, side === 0 ? ['#ffffff', '#bae6fd', '#38bdf8'] : ['#ffffff', '#fecaca', '#ef4444']);
-      addPopup(sx, 250, isHuman(side) ? 'KHIÊN TƯỢNG +450!' : 'BOT KHIÊN TƯỢNG!', side === 0 ? '#38bdf8' : '#f87171');
+      addPopup(
+        sx, 250,
+        side === 0 ? 'KHIÊN TƯỢNG +450!' : `${foeName()} KHIÊN TƯỢNG!`,
+        side === 0 ? '#38bdf8' : '#f87171',
+        side === 1 ? 'KHIÊN TƯỢNG +450!' : `${foeName()} KHIÊN TƯỢNG!`,
+        side === 1 ? '#38bdf8' : '#f87171'
+      );
       toastEach(v => v === side
         ? ['Đã bật KHIÊN TƯỢNG (+450 giáp / 15s)!', '#38bdf8', 2.4]
         : [`${foeName()} kích hoạt KHIÊN TƯỢNG bảo vệ!`, '#f87171', 2.4]);
@@ -457,7 +468,12 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
     } else if (key === 'slow') {
       state.iceZones.push({ side, x: tx, y: ty, radius: sp.radius, life: 5.0, frame: 0, acc: 0, dotAcc: 0 });
       spawnSparkBurst(tx, ty - 16, 0, 10, ['#ffffff', '#9ad4ff', '#4b8fe8']);
-      addPopup(tx, ty - 10, isHuman(side) ? 'BĂNG GAI -50%' : 'ĐỊCH BĂNG GAI', '#78d2ff');
+      addPopup(
+        tx, ty - 10,
+        side === 0 ? 'BĂNG GAI -50%' : 'ĐỊCH BĂNG GAI',
+        '#78d2ff',
+        side === 1 ? 'BĂNG GAI -50%' : 'ĐỊCH BĂNG GAI'
+      );
       emitEvent('spell_ice', { side });
     } else if (key === 'lightning') {
       state.lightnings.push({ x: tx, y: ty, frame: 0, acc: 0 });
@@ -505,8 +521,11 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
     notifyHud();
   }
 
-  function addPopup(x, y, text, color = '#ff4a3d') {
-    state.popups.push({ x, y: y - 50, text, color, life: 0.78 });
+  function addPopup(x, y, text, color = '#ff4a3d', altText = null, altColor = null) {
+    const p = { x, y: y - 50, text, color, life: 0.78 };
+    if (altText !== null) p.altText = altText;
+    if (altColor !== null) p.altColor = altColor;
+    state.popups.push(p);
   }
 
   function spawnSparkBurst(x, y, dir = 1, count = 6, palette = ['#fffce0', '#ffd54a', '#ff8e2b']) {
@@ -531,7 +550,7 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
       dmg -= abs;
       spawnSparkBurst(sx + (targetSide === 0 ? 18 : -18), 235, targetSide === 0 ? 1 : -1, 6, targetSide === 0 ? ['#ffffff', '#bae6fd', '#38bdf8'] : ['#ffffff', '#fecaca', '#ef4444']);
       if (dmg <= 0) {
-        addPopup(sx, 250, 'KHIÊN TƯỢNG!', targetSide === 0 ? '#38bdf8' : '#f87171');
+        addPopup(sx, 250, 'KHIÊN TƯỢNG!', targetSide === 0 ? '#38bdf8' : '#f87171', 'KHIÊN TƯỢNG!', targetSide === 1 ? '#38bdf8' : '#f87171');
         return true;
       }
     }

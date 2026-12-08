@@ -7,6 +7,7 @@ import { createAudioSettings } from './ui/audio_settings.js';
 import { createAudioEngine } from './ui/audio_engine.js';
 import { createMenuBackdrop } from './ui/menu_backdrop.js';
 import { bindScreens } from './ui/screens.js';
+import { createPlayerProfile } from './ui/player_profile.js';
 import { createOnlineClient } from './net/online_client.js';
 
 let hudUpdater = null;
@@ -15,6 +16,7 @@ let activeSim = null;
 
 const audio = createAudioSettings();
 const audioEngine = createAudioEngine(audio);
+const profile = createPlayerProfile();
 
 window.addEventListener('pointerdown', () => audioEngine.unlock(), { once: true });
 window.addEventListener('keydown', () => audioEngine.unlock(), { once: true });
@@ -75,7 +77,7 @@ const menuBackdrop = createMenuBackdrop({
   rootEl: document.getElementById('menuBackdrop'),
   fxCanvas: document.getElementById('menuBackdropFx'),
 });
-screenController = bindScreens({ sim, renderer, audio, audioEngine, menuBackdrop, online: { client: onlineClient, useOnline } });
+screenController = bindScreens({ sim, renderer, audio, audioEngine, menuBackdrop, profile, online: { client: onlineClient, useOnline } });
 sim.notifyHud();
 
 let last = performance.now();
