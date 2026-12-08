@@ -1,11 +1,13 @@
 import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { readFile, stat } from 'node:fs/promises';
 import { networkInterfaces } from 'node:os';
 import { extname, normalize, resolve } from 'node:path';
 import { acceptWebSocket } from './server/websocket.mjs';
 import { createRoomManager } from './server/rooms.mjs';
 
 const ROOT = resolve('.');
+const etagCache = new Map(); // fullPath -> { sig, etag }
 const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
@@ -47,13 +49,42 @@ const server = createServer(async (req, res) => {
     return;
   }
   try {
-    const body = await readFile(fullPath);
     const ct = MIME[extname(fullPath).toLowerCase()] || 'application/octet-stream';
     const isCloud = Boolean(process.env.PORT);
     const cacheable = isCloud && (rel.startsWith('/assets/') || rel.startsWith('/ui/fonts/'));
+    if (cacheable) {
+      const info = await stat(fullPath);
+      const sig = `${info.size}:${info.mtimeMs}`;
+      const cached = etagCache.get(fullPath);
+      let body = null;
+      let etag;
+      if (cached && cached.sig === sig) {
+        etag = cached.etag;
+      } else {
+        body = await readFile(fullPath);
+        etag = `"${createHash('sha1').update(body).digest('base64url').slice(0, 16)}"`;
+        etagCache.set(fullPath, { sig, etag });
+      }
+      const headers = {
+        'Content-Type': ct,
+        'Cache-Control': 'public, no-cache',
+        'ETag': etag,
+        'X-Content-Type-Options': 'nosniff',
+      };
+      if (req.headers['if-none-match'] === etag) {
+        res.writeHead(304, headers);
+        res.end();
+        return;
+      }
+      if (!body && req.method !== 'HEAD') body = await readFile(fullPath);
+      res.writeHead(200, headers);
+      res.end(req.method === 'HEAD' ? undefined : body);
+      return;
+    }
+    const body = await readFile(fullPath);
     res.writeHead(200, {
       'Content-Type': ct,
-      'Cache-Control': cacheable ? 'public, max-age=86400' : 'no-store',
+      'Cache-Control': 'no-store',
       'X-Content-Type-Options': 'nosniff',
     });
     res.end(req.method === 'HEAD' ? undefined : body);

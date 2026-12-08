@@ -591,5 +591,12 @@ test('server exposes /health 200 OK and serves cacheable assets in cloud PORT mo
 
   const assetRes = await fetch(`${baseUrl}/assets/ui/logo_stickmanwar.png`, { method: 'HEAD' });
   assert.equal(assetRes.status, 200);
-  assert.match(assetRes.headers.get('cache-control') || '', /max-age=86400/);
+  assert.equal(assetRes.headers.get('cache-control'), 'public, no-cache');
+  const etag = assetRes.headers.get('etag');
+  assert.ok(etag && etag.startsWith('"'));
+
+  const notModRes = await fetch(`${baseUrl}/assets/ui/logo_stickmanwar.png`, {
+    headers: { 'If-None-Match': etag },
+  });
+  assert.equal(notModRes.status, 304);
 });
