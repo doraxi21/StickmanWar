@@ -258,10 +258,11 @@ def _load_parts() -> dict[str, dict[str, Image.Image]]:
     # 5. MAGE
     mg_im = _load_keyed_master(SCR_INF / "mage" / "master_right.png")
     mg_cast = _extract_grid_intact(SCR_INF / "mage" / "cast_sheet_raw.png", 4, 2)
+    # Use the crisp pure side-profile forward-facing hood directly from cast[4] (faces unmistakably right!)
+    hood_side = _keep_largest_component(_crop_frac(mg_cast[4], 0.27, 0.16, 0.49, 0.36))
     parts["mage"] = {
         "staff": _keep_largest_component(_strip_pure_black_islands(_crop_frac(mg_im, 0.00, 0.00, 0.28, 0.94))),
-        # Flip master hood horizontally so the hood face opening faces cleanly forward-right!
-        "hood": _keep_largest_component(_crop_frac(mg_im, 0.33, 0.22, 0.68, 0.51)).transpose(Image.Transpose.FLIP_LEFT_RIGHT),
+        "hood": hood_side,
         "fire_orb": _extract_fire_vfx(_crop_frac(mg_cast[3], 0.50, 0.10, 1.00, 0.85)),
         "fireball": _extract_fire_vfx(_crop_frac(mg_cast[5], 0.48, 0.05, 1.00, 0.90)),
     }
@@ -841,9 +842,9 @@ def build_mage(pt: dict[str, Image.Image]) -> None:
         sh = (hip[0] + math.sin(tr) * TORSO, hip[1] - math.cos(tr) * TORSO)
         hd = (sh[0] + math.sin(tr) * 26.0, sh[1] - math.cos(tr) * 26.0)
 
-        # Hover fire jets underneath robe hem when flying / levitating!
+        # Hover fire jets tucked cleanly into robe hem when flying / levitating!
         if jet:
-            jx, jy = hip[0] - 24, hip[1] + 92
+            jx, jy = hip[0] - 20, hip[1] + 74
             flick = 10.0 * math.sin(phase * 12.56)
             d.polygon([(jx + 28, jy - 8), (jx - 38 - flick, jy + 52), (jx - 6, jy + 32), (jx - 18, jy + 58 + flick * 0.5), (jx + 34, jy + 12)], fill=p["fire_d"])
             d.polygon([(jx + 24, jy - 4), (jx - 26 - flick * 0.6, jy + 40), (jx + 2, jy + 24), (jx - 6, jy + 44), (jx + 28, jy + 8)], fill=p["fire_m"])
@@ -860,8 +861,11 @@ def build_mage(pt: dict[str, Image.Image]) -> None:
 
         draw_curved_torso(d, hip, sh, torso_deg, p["ink"], p["ash_l"], r_base=10.0, r_chest_add=3.2)
         draw_capsule(d, sh, (hd[0] - math.sin(tr) * 9, hd[1] + math.cos(tr) * 9), 7.8, 7.0, p["ink"])
-        # Real Dreamina 2K hooded ash-cowl mantle!
-        _paste_part(img, pt["hood"], (0.50, 0.42), (hd[0], hd[1] + 6), rot_deg=head_tilt * 0.7, scale=0.30)
+        # Smooth ash-grey shoulder mantle connecting hood cleanly into robe
+        draw_capsule(d, (sh[0] - 16, sh[1] - 2), (sh[0] + 15, sh[1] + 2), 12.0, 10.5, p["ash_m"])
+        draw_capsule(d, (sh[0] - 12, sh[1] + 2), (sh[0] + 12, sh[1] + 4), 7.0, 6.0, p["ash_d"])
+        # Pure side-profile forward-facing Dreamina ash hood!
+        _paste_part(img, pt["hood"], (0.52, 0.56), (hd[0] - 2, hd[1] + 2), rot_deg=head_tilt * 0.7, scale=0.56)
 
         nel = pt_from_angle(sh, UA, na[0])
         nha = pt_from_angle(nel, FA, na[0] + na[1])
