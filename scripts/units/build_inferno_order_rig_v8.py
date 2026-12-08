@@ -260,7 +260,8 @@ def _load_parts() -> dict[str, dict[str, Image.Image]]:
     mg_cast = _extract_grid_intact(SCR_INF / "mage" / "cast_sheet_raw.png", 4, 2)
     parts["mage"] = {
         "staff": _keep_largest_component(_strip_pure_black_islands(_crop_frac(mg_im, 0.00, 0.00, 0.28, 0.94))),
-        "hood": _keep_largest_component(_crop_frac(mg_im, 0.33, 0.22, 0.68, 0.51)),
+        # Flip master hood horizontally so the hood face opening faces cleanly forward-right!
+        "hood": _keep_largest_component(_crop_frac(mg_im, 0.33, 0.22, 0.68, 0.51)).transpose(Image.Transpose.FLIP_LEFT_RIGHT),
         "fire_orb": _extract_fire_vfx(_crop_frac(mg_cast[3], 0.50, 0.10, 1.00, 0.85)),
         "fireball": _extract_fire_vfx(_crop_frac(mg_cast[5], 0.48, 0.05, 1.00, 0.90)),
     }

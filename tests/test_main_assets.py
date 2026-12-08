@@ -98,6 +98,8 @@ class MainProjectAssetsTest(unittest.TestCase):
             "props/05_volcanic_citadel/forged_anvil_shrine.png",
             "ui/home_bg_midnight.png",
             "ui/home_bg_golden_dawn.png",
+            "ui/page_flank_order.png",
+            "ui/page_flank_inferno.png",
             "ui/logo_stickmanwar.png",
             "ui/pack_card_order.png",
             "ui/pack_card_chaos.png",
@@ -161,6 +163,9 @@ class MainProjectAssetsTest(unittest.TestCase):
         self.assertIn('width="1280" height="720"', html)
         self.assertIn('<title>StickmanWar', html)
         self.assertIn('StickmanWar</h1>', html)
+        self.assertIn('id="pageFlanks"', html)
+        self.assertIn('src="./assets/ui/page_flank_order.png"', html)
+        self.assertIn('src="./assets/ui/page_flank_inferno.png"', html)
         self.assertIn('id="menuBackdrop"', html)
         self.assertIn('id="menuBackdropFx"', html)
         self.assertIn('src="./assets/ui/home_bg_midnight.png"', html)

@@ -12,16 +12,69 @@
 * { box-sizing: border-box; }
 body {
   margin: 0; min-height: 100vh;
-  background: var(--bg); color: var(--text);
+  background:
+    radial-gradient(ellipse 52% 82% at 6% 50%, rgba(28, 92, 154, 0.36) 0%, rgba(12, 24, 38, 0) 70%),
+    radial-gradient(ellipse 52% 82% at 94% 50%, rgba(176, 60, 20, 0.34) 0%, rgba(24, 12, 14, 0) 70%),
+    linear-gradient(90deg, #071321 0%, #0d1620 48%, #160c0f 100%);
+  color: var(--text);
   font-family: 'VT323', ui-monospace, monospace;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   padding: 8px;
+  overflow-x: hidden;
 }
+
+.page-flanks {
+  position: fixed; inset: 0; z-index: 0;
+  pointer-events: none; overflow: hidden;
+}
+.page-flank-aura {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(circle at 12% 48%, rgba(86, 198, 255, 0.14) 0%, transparent 42%),
+    radial-gradient(circle at 88% 48%, rgba(255, 118, 38, 0.16) 0%, transparent 42%);
+  animation: flankAuraBreath 7.5s ease-in-out infinite alternate;
+}
+@keyframes flankAuraBreath {
+  0% { opacity: 0.72; }
+  100% { opacity: 1; }
+}
+.page-flank {
+  position: absolute; top: 50%;
+  width: clamp(230px, max(22vw, calc((100vw - min(1280px, 98vw, calc(96vh * 16 / 9))) / 2 + 78px)), 460px);
+  transform: translateY(-50%);
+  display: flex; align-items: center;
+}
+.page-flank-left {
+  left: max(0px, calc(50vw - 640px - 410px));
+  justify-content: flex-start;
+}
+.page-flank-right {
+  right: max(0px, calc(50vw - 640px - 410px));
+  justify-content: flex-end;
+}
+.page-flank-img {
+  width: 100%; height: auto; max-height: 98vh;
+  object-fit: contain;
+  image-rendering: pixelated;
+  display: block;
+  filter: drop-shadow(0 0 28px rgba(0, 0, 0, 0.7));
+}
+.page-flank-left .page-flank-img {
+  filter: drop-shadow(0 0 26px rgba(66, 178, 245, 0.28));
+}
+.page-flank-right .page-flank-img {
+  filter: drop-shadow(0 0 26px rgba(248, 108, 32, 0.30));
+}
+
 .stage-wrap {
-  position: relative;
+  position: relative; z-index: 2;
   width: min(1280px, 98vw, calc(96vh * 16 / 9));
   aspect-ratio: 16 / 9;
-  border: 4px solid var(--outline); box-shadow: 0 24px 64px rgba(0,0,0,0.75);
+  border: 4px solid var(--outline);
+  box-shadow:
+    -18px 0 46px rgba(64, 170, 240, 0.20),
+    18px 0 46px rgba(244, 110, 32, 0.22),
+    0 24px 64px rgba(0, 0, 0, 0.85);
   overflow: hidden; background: #0b192c; user-select: none;
 }
 canvas#battle { width: 100%; height: 100%; display: block; image-rendering: pixelated; cursor: grab; }

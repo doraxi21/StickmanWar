@@ -5,7 +5,7 @@
   "note": "Committed provenance for the 6 HD Hi-Bit concept boards (2 Home UI/Backgrounds, 4 Campaign Maps, 2 Expansion Packs) and the procedural HD 6400x720 map generator.",
   "procedural_generator": "scripts/build_forge_assets.py (maps/UI/statues) + scripts/units/pack_sylvan_full_clean.py (all 6 Sylvan units intact Dreamina 4K + Order body-lock) + scripts/units/build_inferno_order_rig_v8.py (all 6 Inferno units Order 2-bone IK skeleton + Dreamina 2K/4K parts & VFX + native 10f Giant Smash)",
   "outputs_runtime_gitignored": [
-    "assets/ui/{home_bg_midnight,home_bg_golden_dawn,logo_stickmanwar,pack_card_order,pack_card_chaos,pack_card_sylvan,pack_card_inferno}.png",
+    "assets/ui/{home_bg_midnight,home_bg_golden_dawn,page_flank_order,page_flank_inferno,logo_stickmanwar,pack_card_order,pack_card_chaos,pack_card_sylvan,pack_card_inferno}.png",
     "assets/props/statues/{statue_sylvan,statue_inferno}.png",
     "assets/units/{sylvan,inferno}/{miner,sword,archer,sparta,mage,giant}/**/{*_sheet_1x.png,manifest.json}",
     "assets/maps/01_meadow_dawn/{layer_sky,layer_mountains_3840,layer_trees_4800,layer_ground_6400,plate_6400}.png",
@@ -31,6 +31,20 @@
       "aspect_ratio": "16:9",
       "prompt": "Clean text-free, UI-free 16:9 HD Hi-Bit 2D pixel-art Golden Dawn Warfront menu background featuring a fiery orange-amber sunrise sky, low glowing center sun, diagonal drifting smoke and embers, left wooden watchtowers, right ruined castle keep on rocky ridge, two rival black stickman warrior armies facing off across dusty plains, and rocky foreground trenches with planted swords.",
       "artifact_file": "home_bg_golden_dawn_clean_1796623352394.jpg"
+    },
+    {
+      "id": "page_flank_order_statue",
+      "tool": "image-generator + scripts/build_forge_assets.py",
+      "aspect_ratio": "9:16",
+      "prompt": "9:16 vertical HD Hi-Bit 2D pixel-art left-flank mural of a monumental silver-marble and antique-gold Order Paladin Colossus facing three-quarter right with upright glowing broadsword, royal-blue crested shield, fluttering Order war banner, stone bastion pillar, cyan arcane runes, and midnight-navy sky softly fading into shadow on the right edge.",
+      "artifact_file": "page_flank_order_raw_1796725950624.jpg"
+    },
+    {
+      "id": "page_flank_inferno_statue",
+      "tool": "image-generator + scripts/build_forge_assets.py",
+      "aspect_ratio": "9:16",
+      "prompt": "9:16 vertical HD Hi-Bit 2D pixel-art right-flank mural of a monumental horned black-obsidian and molten-lava Inferno Juggernaut Colossus facing three-quarter left gripping a blazing magma warhammer atop a volcanic cliff pedestal with embers, flame braziers, basalt spires, and scorched crimson-gold banners softly fading into shadow on the left edge.",
+      "artifact_file": "page_flank_inferno_raw_1796725932086.jpg"
     },
     {
       "id": "logo_stickmanwar_magenta_key",

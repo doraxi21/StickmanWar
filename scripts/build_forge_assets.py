@@ -34,6 +34,8 @@ SCRATCH = ROOT / "drafts" / "forge_work"
 BRAIN = Path("C:/Users/Admin/.gemini/antigravity/brain/270746de-9600-4783-a73b-6eda5a7bbaed")
 SRC_HOME_BG = BRAIN / "stickfront_title_bg_clean_1796611438817.jpg"
 SRC_HOME_BG_DAWN = BRAIN / "home_bg_golden_dawn_clean_1796623352394.jpg"
+SRC_FLANK_ORDER = BRAIN / "page_flank_order_raw_1796725950624.jpg"
+SRC_FLANK_INFERNO = BRAIN / "page_flank_inferno_raw_1796725932086.jpg"
 SRC_LOGO = BRAIN / "stickmanwar_title_logo_magenta_1796611442959.jpg"
 SRC_MAPS_12 = BRAIN / "game_env_concept_meadow_canyon_1796590756378.jpg"
 SRC_MAPS_45 = BRAIN / "map4_map5_environment_concept_sheet_1796590755789.jpg"
@@ -172,6 +174,31 @@ def build_home_backdrop_and_logo() -> None:
         conformed_dawn = next(dawn_out.glob("*.png"))
         shutil.copy2(conformed_dawn, UI_DIR / "home_bg_golden_dawn.png")
         print(f"[UI] Home Golden Dawn backdrop (conform_background.py) -> {UI_DIR / 'home_bg_golden_dawn.png'}")
+
+    # 1c. Build outer-page dual-faction flank murals (540x960 RGBA with soft inner-edge feathering)
+    for src_path, out_name, fade_side in (
+        (SRC_FLANK_ORDER, "page_flank_order.png", "right"),
+        (SRC_FLANK_INFERNO, "page_flank_inferno.png", "left"),
+    ):
+        if src_path.exists():
+            raw_fl = Image.open(src_path).convert("RGBA").resize((540, 960), Image.Resampling.LANCZOS)
+            arr = np.array(raw_fl)
+            h_f, w_f = arr.shape[:2]
+            alpha = np.ones((h_f, w_f), dtype=np.float32)
+            # Soft feather along inner edge facing the game frame + top/bottom vignette blend
+            inner_px = int(w_f * 0.22)
+            ramp_x = np.linspace(0.0, 1.0, inner_px, dtype=np.float32)
+            if fade_side == "right":
+                alpha[:, w_f - inner_px:] *= ramp_x[::-1][None, :]
+            else:
+                alpha[:, :inner_px] *= ramp_x[None, :]
+            tb_px = int(h_f * 0.08)
+            ramp_y = np.linspace(0.0, 1.0, tb_px, dtype=np.float32)
+            alpha[:tb_px, :] *= ramp_y[:, None]
+            alpha[h_f - tb_px:, :] *= ramp_y[::-1][:, None]
+            arr[:, :, 3] = np.clip(arr[:, :, 3].astype(np.float32) * alpha, 0, 255).astype(np.uint8)
+            Image.fromarray(arr, "RGBA").save(UI_DIR / out_name)
+            print(f"[UI] Page flank mural (540x960 RGBA) -> {UI_DIR / out_name}")
 
     # 2. Extract crisp transparent StickmanWar logo from pure #FF00FF magenta key
     raw_logo = Image.open(SRC_LOGO).convert("RGBA")
