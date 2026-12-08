@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
+import { readFileSync } from 'node:fs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { createOnlineClient, mirrorState } from '../src/net/online_client.js';
 import { createRoomManager } from '../server/rooms.mjs';
@@ -255,6 +256,12 @@ test('room manager: in-match chat broadcasts sender name, chosen pack, and trimm
 
   host.close();
   guest.close();
+});
+
+test('style.css keeps battle-hud pass-through so top-bar Pause/Restart buttons stay fully clickable and styles dark scrollbars', () => {
+  const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  assert.doesNotMatch(css, /\.battle-hud\s*>\s*\*\s*\{\s*pointer-events:\s*auto/);
+  assert.match(css, /\.battle-chat-log::-webkit-scrollbar/);
 });
 
 test('bindScreens handles two consecutive online rounds (room -> battle -> return -> room -> battle) without runtime errors', () => {
