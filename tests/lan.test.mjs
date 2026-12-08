@@ -337,6 +337,8 @@ test('style.css keeps battle-hud pass-through so top-bar Pause/Restart buttons s
   const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
   assert.doesNotMatch(css, /\.battle-hud\s*>\s*\*\s*\{\s*pointer-events:\s*auto/);
   assert.match(css, /\.battle-chat-log::-webkit-scrollbar/);
+  assert.match(css, /#matchmakeBtn,\s*#roomActionBtn/);
+  assert.match(css, /\.start-arrow-btn[\s\S]*?white-space:\s*nowrap/);
 });
 
 test('bindScreens handles two consecutive online rounds (room -> battle -> return -> room -> battle) without runtime errors', () => {
