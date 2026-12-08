@@ -772,3 +772,75 @@ canvas#stageUnitPreview {
 .vote-btn.accept:hover { background: #295c38; }
 .vote-btn.decline { border-color: var(--teamRed); background: #4a1c1c; color: #ffd7d2; }
 .vote-btn.decline:hover { background: #6b2727; }
+
+/* Matchmaking Queue, 15s Prep Timer & Synced Loading Screen */
+.eye-btn:disabled {
+  opacity: 0.35; cursor: not-allowed; pointer-events: none;
+}
+.online-input:disabled {
+  opacity: 0.72; cursor: default;
+}
+.room-prep-timer {
+  text-align: center;
+  font-family: 'Tiny5', monospace; font-size: 20px; letter-spacing: 0.08em;
+  color: #ffe173;
+  padding: 4px 10px;
+  background: rgba(16, 36, 52, 0.75);
+  border: 2px solid var(--gold);
+}
+.matchmake-box { width: 360px; align-items: center; text-align: center; }
+.matchmake-box .modal-head { width: 100%; justify-content: center; }
+.matchmake-timer {
+  font-family: ui-monospace, 'Cascadia Mono', 'Consolas', monospace;
+  font-size: 40px; font-weight: 700; color: #ffe173;
+  text-shadow: 0 3px 0 #080d10;
+}
+.matchmake-hint { font-size: 20px; color: #b7d2e2; }
+
+.loading-stage-wrap {
+  display: flex; flex-direction: column; align-items: center; gap: 22px;
+  width: min(640px, 92vw);
+}
+.loading-head {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center;
+}
+.loading-map-title {
+  font-family: 'Tiny5', monospace; font-size: 30px; letter-spacing: 1.5px;
+  color: var(--gold); text-shadow: 0 3px 0 #080d10;
+}
+.loading-vs {
+  font-size: 23px; font-weight: 700; color: #f4f8fb; text-shadow: 0 2px 0 #080d10;
+  display: flex; align-items: center; gap: 12px;
+}
+.loading-vs-sep { color: var(--gold); font-family: 'Tiny5', monospace; font-size: 18px; }
+.loading-bar-zone {
+  width: 560px; max-width: 100%;
+  display: flex; flex-direction: column; align-items: center;
+}
+.loading-runner-canvas {
+  width: 560px; max-width: 100%; height: 96px;
+  display: block; image-rendering: pixelated;
+  margin-bottom: -6px;
+}
+.loading-bar-track {
+  width: 100%; height: 18px;
+  background: rgba(8, 16, 24, 0.92);
+  border: 3px solid #080d10;
+  box-shadow: inset 0 0 0 2px #3c5969, 0 4px 0 rgba(8, 13, 16, 0.7);
+  overflow: hidden;
+}
+.loading-bar-fill {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, #519fa6 0%, #81c8cb 55%, #ffe173 100%);
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.25);
+}
+.loading-pct {
+  margin-top: 10px;
+  font-family: 'Tiny5', monospace; font-size: 32px; letter-spacing: 1px;
+  color: #ffe173; text-shadow: 0 3px 0 #080d10;
+}
+.loading-sub {
+  margin-top: 4px;
+  font-size: 19px; color: #c7e0ef; text-shadow: 0 2px 0 #080d10;
+  text-align: center;
+}

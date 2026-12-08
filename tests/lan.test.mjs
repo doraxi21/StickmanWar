@@ -166,6 +166,10 @@ test('room manager: pause limit, shared cooldown, pauser-only resume countdown, 
   guest.emit({ t: 'quickJoin', code: inviteCode, name: 'G', pack: 'chaos' });
   guest.emit({ t: 'ready', value: true });
   host.emit({ t: 'start' });
+  assert.ok(host.last('loadingStart'));
+  host.emit({ t: 'loadReady' });
+  assert.equal(host.last('start'), null); // waits until BOTH clients finish loading
+  guest.emit({ t: 'loadReady' });
   assert.ok(host.last('start'));
 
   // Host pauses (uses 1/1 pause)
@@ -236,6 +240,8 @@ test('room manager: in-match chat broadcasts sender name, chosen pack, and trimm
   guest.emit({ t: 'quickJoin', code: inviteCode, name: 'Binh', pack: 'inferno' });
   guest.emit({ t: 'ready', value: true });
   host.emit({ t: 'start' });
+  host.emit({ t: 'loadReady' });
+  guest.emit({ t: 'loadReady' });
 
   // Blank message ignored
   host.emit({ t: 'chat', text: '    ' });
@@ -256,6 +262,75 @@ test('room manager: in-match chat broadcasts sender name, chosen pack, and trimm
 
   host.close();
   guest.close();
+});
+
+test('room manager: matchmaking pairs 2 players into locked 15s prep room (fixed 2 pauses, hidden password, ready-only) and auto-loads on timeout or both ready', async () => {
+  const mgr = createRoomManager({ log() {}, matchPrepMs: 140, loadTimeoutMs: 500 });
+  const p1 = createMockConn();
+  const p2 = createMockConn();
+  const browser = createMockConn();
+  mgr.handleConnection(p1);
+  mgr.handleConnection(p2);
+  mgr.handleConnection(browser);
+
+  // First player enters queue
+  p1.emit({ t: 'queueJoin', name: 'P1', pack: 'order' });
+  assert.equal(p1.last('queueStatus').searching, true);
+
+  // Second player triggers pairing
+  p2.emit({ t: 'queueJoin', name: 'P2', pack: 'order' });
+  const s1 = p1.last('roomState');
+  const s2 = p2.last('roomState');
+  assert.equal(s1.room.isMatchmade, true);
+  assert.equal(s1.room.pauseLimit, 2);
+  assert.equal(s1.room.hasPassword, true);
+  assert.equal(s1.room.password, undefined); // password hidden from BOTH players
+  assert.equal(s2.room.password, undefined);
+  assert.ok(s1.room.prepMs > 0);
+  assert.notEqual(s1.room.players[0].pack, s1.room.players[1].pack);
+  // Matchmade rooms stay out of public list
+  assert.equal(browser.last('rooms').rooms.length, 0);
+
+  // Host edits & kick are ignored in matchmade rooms
+  p1.emit({ t: 'updateRoom', roomName: 'Hacked', pauseLimit: 0 });
+  assert.notEqual(p1.last('roomState').room.name, 'Hacked');
+  assert.equal(p1.last('roomState').room.pauseLimit, 2);
+  p1.emit({ t: 'kick' });
+  assert.equal(p2.last('kicked'), null);
+
+  // Both ready immediately transitions to synchronized loading phase
+  p1.emit({ t: 'ready', value: true });
+  assert.equal(p1.last('loadingStart'), null);
+  p2.emit({ t: 'ready', value: true });
+  assert.ok(p1.last('loadingStart'));
+  assert.ok(p2.last('loadingStart'));
+
+  p1.emit({ t: 'loadProgress', pct: 60 });
+  assert.deepEqual(p2.last('loadState').pcts, [60, 0]);
+  p1.emit({ t: 'loadReady' });
+  assert.equal(p1.last('start'), null);
+  p2.emit({ t: 'loadReady' });
+  assert.ok(p1.last('start'));
+  assert.ok(p2.last('start'));
+
+  p1.close();
+  p2.close();
+
+  // Verify prep timer auto-starts loading when countdown expires without ready
+  const p3 = createMockConn();
+  const p4 = createMockConn();
+  mgr.handleConnection(p3);
+  mgr.handleConnection(p4);
+  p3.emit({ t: 'queueJoin', name: 'P3', pack: 'sylvan' });
+  p4.emit({ t: 'queueJoin', name: 'P4', pack: 'inferno' });
+  assert.equal(p3.last('loadingStart'), null);
+  await delay(220);
+  assert.ok(p3.last('loadingStart'));
+  assert.ok(p4.last('loadingStart'));
+
+  p3.close();
+  p4.close();
+  browser.close();
 });
 
 test('style.css keeps battle-hud pass-through so top-bar Pause/Restart buttons stay fully clickable and styles dark scrollbars', () => {
@@ -326,6 +401,10 @@ test('bindScreens handles two consecutive online rounds (room -> battle -> retur
         createRoom: () => Promise.resolve(),
         joinRoom: () => Promise.resolve(),
         quickJoin: () => Promise.resolve(),
+        joinQueue: () => Promise.resolve(),
+        leaveQueue: () => {},
+        sendLoadProgress: () => {},
+        sendLoadReady: () => onlineCalls.push('loadReady'),
         sendChat: () => {},
       },
       useOnline() {},
@@ -333,20 +412,32 @@ test('bindScreens handles two consecutive online rounds (room -> battle -> retur
     const ctrl = bindScreens({ sim, renderer, audio, online });
     const sampleRoom = {
       displayCode: 'AAAAAA', inviteCode: 'BBBBBB', name: 'R1', hasPassword: false,
+      isMatchmade: false, prepMs: 0,
       mapId: '03_frost', pauseLimit: 3, phase: 'lobby',
       players: [{ name: 'Host', pack: 'order', ready: true }, { name: 'Guest', pack: 'chaos', ready: true }],
     };
 
     ctrl.setScreen('online');
-    // Round 1: open create modal, receive roomState, start battle
-    elements.get('openCreateRoomBtn').onclick();
-    ctrl.onOnlineMessage({ t: 'roomState', mySide: 1, room: sampleRoom });
+    // Matchmade room locks name, password & disables eye button
+    ctrl.onOnlineMessage({
+      t: 'roomState', mySide: 0,
+      room: { ...sampleRoom, isMatchmade: true, hasPassword: true, pauseLimit: 2, prepMs: 15000 },
+    });
     assert.equal(ctrl.activeScreen, 'room');
+    assert.equal(elements.get('roomNameInput').disabled, true);
+    assert.equal(elements.get('roomPassInput').disabled, true);
+    assert.equal(elements.get('roomPassEyeBtn').disabled, true);
+
+    // Loading phase enters screenLoading and sends loadReady
+    ctrl.onOnlineMessage({ t: 'loadingStart', side: 0, packs: ['order', 'chaos'], names: ['Host', 'Guest'], mapId: '03_frost' });
+    assert.equal(ctrl.activeScreen, 'loading');
+    assert.ok(onlineCalls.includes('loadReady'));
+
+    // Round 1: battle -> return to room -> Round 2 roomState -> Round 2 start
     ctrl.onOnlineMessage({ t: 'start', side: 1, packs: ['order', 'chaos'], names: ['Host', 'Guest'], mapId: '03_frost' });
     assert.equal(ctrl.activeScreen, 'battle');
     assert.equal(elements.get('battleChat').classList.contains('hidden'), false);
 
-    // Return to room -> Round 2 roomState -> Round 2 start
     ctrl.onOnlineMessage({ t: 'returnedToRoom' });
     assert.equal(ctrl.activeScreen, 'room');
     ctrl.onOnlineMessage({ t: 'roomState', mySide: 1, room: sampleRoom });
@@ -379,6 +470,7 @@ test('two online clients create room, quickJoin via inviteCode, ready, start, an
         invite.resolve(m.room.inviteCode);
         if (m.room.players[1]?.ready) guestReady.resolve();
       }
+      if (m.t === 'loadingStart') host.sendLoadReady();
       if (m.t === 'start') started.resolve();
     },
   });
@@ -387,6 +479,7 @@ test('two online clients create room, quickJoin via inviteCode, ready, start, an
       if (m.t === 'roomState' && m.mySide === 1 && !m.room.players[1]?.ready) {
         guest.setReady(true);
       }
+      if (m.t === 'loadingStart') guest.sendLoadReady();
     },
   });
 

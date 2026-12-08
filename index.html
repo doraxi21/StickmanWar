@@ -244,6 +244,9 @@
     </div>
 
     <button class="px-panel home-corner-btn" id="onlineHomeBtn">HOME</button>
+    <button class="start-arrow-btn" id="matchmakeBtn">
+      <span>GHÉP TRẬN</span>
+    </button>
   </section>
 
   <!-- ==================== SCREEN 5: ONLINE WAITING ROOM ==================== -->
@@ -252,11 +255,11 @@
 
     <div class="room-stage-wrap">
       <div class="px-panel room-topbar">
-        <div class="room-meta-edit" id="roomHostEditWrap">
+          <div class="room-meta-edit" id="roomHostEditWrap">
           <input type="text" id="roomNameInput" class="online-input room-name-field" maxlength="28" placeholder="Tên phòng" autocomplete="off">
           <div class="pass-field-wrap compact-pass">
             <input type="password" id="roomPassInput" class="online-input" maxlength="24" placeholder="Không mật khẩu" autocomplete="off">
-            <button type="button" class="eye-btn" data-toggle-eye="roomPassInput" title="Ẩn/hiện mật khẩu">👁</button>
+            <button type="button" class="eye-btn" id="roomPassEyeBtn" data-toggle-eye="roomPassInput" title="Ẩn/hiện mật khẩu">👁</button>
           </div>
           <button class="room-mini-btn" id="roomSaveMetaBtn">LƯU</button>
         </div>
@@ -278,7 +281,7 @@
         <div class="px-panel room-side-col">
           <div class="room-slot-head">
             <span class="room-player-name blue-val" id="roomHostName">Chủ phòng</span>
-            <span class="room-role-tag host">CHỦ PHÒNG</span>
+            <span class="room-role-tag host" id="roomHostRoleTag">CHỦ PHÒNG</span>
           </div>
           <img class="room-pack-art" id="roomHostPackImg" src="./assets/ui/pack_card_order.png" alt="Host Pack" draggable="false">
           <div class="room-pack-picks" id="roomHostPacks"></div>
@@ -286,6 +289,7 @@
 
         <!-- CENTER: LARGE MAP + PAUSE LIMIT -->
         <div class="px-panel room-center-col">
+          <div class="room-prep-timer hidden" id="roomPrepTimer">BẮT ĐẦU SAU: 15s</div>
           <div class="room-map-shell">
             <button class="tri-btn left small-tri" id="roomPrevMapBtn" aria-label="Bản đồ trước">◀</button>
             <div class="room-map-card">
@@ -337,6 +341,37 @@
       <span id="roomActionLabel">START</span>
     </button>
   </section>
+
+  <!-- ==================== SCREEN 6: ONLINE SYNCED LOADING ==================== -->
+  <section id="screenLoading" class="menu-overlay hidden">
+    <div class="loading-stage-wrap">
+      <div class="loading-head">
+        <div class="loading-map-title" id="loadingMapTitle">THUNG LŨNG BĂNG GIÁ</div>
+        <div class="loading-vs" id="loadingVsLine"></div>
+      </div>
+
+      <div class="loading-bar-zone">
+        <canvas id="loadingRunnerCanvas" class="loading-runner-canvas" width="560" height="96"></canvas>
+        <div class="loading-bar-track">
+          <div class="loading-bar-fill" id="loadingBarFill" style="width: 0%"></div>
+        </div>
+        <div class="loading-pct" id="loadingPctText">0%</div>
+        <div class="loading-sub" id="loadingStatusText">Đang tải tài nguyên & kiểm tra kết nối...</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODAL: MATCHMAKING QUEUE ==================== -->
+  <div id="modalMatchmaking" class="modal-backdrop hidden">
+    <div class="px-panel modal-box online-modal-box matchmake-box">
+      <div class="modal-head">
+        <span>GHÉP TRẬN 1v1</span>
+      </div>
+      <div class="matchmake-timer" id="matchmakeTimer">00:00</div>
+      <div class="matchmake-hint">Đang tìm đối thủ...</div>
+      <button class="menu-btn" id="cancelMatchmakeBtn">HỦY TÌM TRẬN</button>
+    </div>
+  </div>
 
   <!-- ==================== MODAL: CREATE ROOM ==================== -->
   <div id="modalCreateRoom" class="modal-backdrop hidden">

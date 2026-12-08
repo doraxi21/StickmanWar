@@ -50,12 +50,16 @@ export function createRoomManager({
   log = console.log,
   pauseCooldownMs = 20_000,
   resumeCountdownMs = 3_000,
+  matchPrepMs = 15_000,
+  loadTimeoutMs = 12_000,
 } = {}) {
   const rooms = new Map();       // displayCode -> room
   const inviteIndex = new Map(); // inviteCode  -> room
   const usedCodes = new Set();   // union of all active displayCodes & inviteCodes
   const clients = new Set();     // all connected clients ({ conn, room, side })
+  const matchQueue = [];         // FIFO matchmaking queue [{ cl, name, pack }]
   const packIds = getPlayablePackIds();
+  const mapIds = Object.keys(MAPS);
 
   function generateUniqueCode() {
     let code;
@@ -78,7 +82,7 @@ export function createRoomManager({
   function getPublicRoomList() {
     const list = [];
     for (const r of rooms.values()) {
-      if (r.phase !== 'lobby') continue;
+      if (r.phase !== 'lobby' || r.isMatchmade) continue;
       list.push({
         displayCode: r.displayCode,
         name: r.name,
@@ -90,6 +94,11 @@ export function createRoomManager({
     return list;
   }
 
+  function removeFromQueue(cl) {
+    const idx = matchQueue.findIndex(item => item.cl === cl);
+    if (idx >= 0) matchQueue.splice(idx, 1);
+  }
+
   function broadcastRoomList() {
     const payload = JSON.stringify({ t: 'rooms', rooms: getPublicRoomList() });
     for (const cl of clients) {
@@ -98,6 +107,7 @@ export function createRoomManager({
   }
 
   function sendRoomState(room) {
+    const prepMs = room.prepEndsAt > 0 ? Math.max(0, Math.round(room.prepEndsAt - performance.now())) : 0;
     for (let side = 0; side < 2; side++) {
       const cl = room.players[side];
       if (!cl) continue;
@@ -109,13 +119,16 @@ export function createRoomManager({
           inviteCode: room.inviteCode,
           name: room.name,
           hasPassword: room.password.length > 0,
-          ...(side === 0 ? { password: room.password } : {}),
+          // Normal host can inspect/edit password; matchmade password is hidden from BOTH players
+          ...(!room.isMatchmade && side === 0 ? { password: room.password } : {}),
+          isMatchmade: !!room.isMatchmade,
+          prepMs,
           mapId: room.mapId,
           pauseLimit: room.pauseLimit,
           phase: room.phase,
           players: [
-            room.players[0] ? { name: room.names[0], pack: room.packs[0], ready: true } : null,
-            room.players[1] ? { name: room.names[1], pack: room.packs[1], ready: room.guestReady } : null,
+            room.players[0] ? { name: room.names[0], pack: room.packs[0], ready: room.isMatchmade ? room.ready[0] : true } : null,
+            room.players[1] ? { name: room.names[1], pack: room.packs[1], ready: room.ready[1] } : null,
           ],
         },
       });
@@ -158,13 +171,69 @@ export function createRoomManager({
     room.sim.state.paused = false;
   }
 
-  function stopBattleLoop(room) {
+  function clearRoomTimers(room) {
     if (room.timer) clearInterval(room.timer);
     room.timer = null;
+    if (room.prepTimer) clearInterval(room.prepTimer);
+    room.prepTimer = null;
+    if (room.loadTimer) clearTimeout(room.loadTimer);
+    room.loadTimer = null;
+  }
+
+  function armMatchmadePrepTimer(room) {
+    if (room.prepTimer) clearInterval(room.prepTimer);
+    room.prepEndsAt = performance.now() + matchPrepMs;
+    room.prepTimer = setInterval(() => {
+      if (room.phase !== 'lobby') {
+        clearInterval(room.prepTimer);
+        room.prepTimer = null;
+        return;
+      }
+      if (performance.now() >= room.prepEndsAt) {
+        clearInterval(room.prepTimer);
+        room.prepTimer = null;
+        room.prepEndsAt = 0;
+        beginLoading(room);
+      }
+    }, Math.min(250, Math.max(25, Math.floor(matchPrepMs / 6))));
+    if (room.prepTimer.unref) room.prepTimer.unref();
+  }
+
+  function beginLoading(room) {
+    if (room.phase === 'loading' || room.phase === 'battle') return;
+    if (!room.players[0] || !room.players[1]) return;
+    clearRoomTimers(room);
+    room.prepEndsAt = 0;
+    room.phase = 'loading';
+    room.loadPcts = [0, 0];
+    room.loadDone = [false, false];
+    for (let side = 0; side < 2; side++) {
+      const cl = room.players[side];
+      if (!cl) continue;
+      send(cl.conn, {
+        t: 'loadingStart',
+        side,
+        packs: [...room.packs],
+        names: [...room.names],
+        mapId: room.mapId,
+        displayCode: room.displayCode,
+        pauseLimit: room.pauseLimit,
+        isMatchmade: !!room.isMatchmade,
+      });
+    }
+    broadcastRoomList();
+    room.loadTimer = setTimeout(() => {
+      room.loadTimer = null;
+      if (room.phase === 'loading' && room.players[0] && room.players[1]) {
+        startMatch(room);
+      }
+    }, loadTimeoutMs);
+    if (room.loadTimer.unref) room.loadTimer.unref();
+    log(`[room ${room.displayCode}] loading started (${room.packs.join(' vs ')}, ${room.mapId})`);
   }
 
   function startMatch(room) {
-    stopBattleLoop(room);
+    clearRoomTimers(room);
     room.phase = 'battle';
     resetBattleState(room);
     for (let side = 0; side < 2; side++) {
@@ -215,15 +284,19 @@ export function createRoomManager({
   }
 
   function returnRoomToLobby(room) {
-    stopBattleLoop(room);
+    clearRoomTimers(room);
     room.sim = null;
     room.phase = 'lobby';
-    room.guestReady = false;
+    room.ready = [false, false];
     room.pauseUsed = [0, 0];
     room.pausedBy = null;
     room.resumeUntil = 0;
     room.nextPauseAllowedAt = 0;
     room.pendingVote = null;
+    if (room.isMatchmade) {
+      room.mapId = mapIds[Math.floor(Math.random() * mapIds.length)];
+      armMatchmadePrepTimer(room);
+    }
     broadcastRoom(room, { t: 'returnedToRoom' });
     sendRoomState(room);
     broadcastRoomList();
@@ -231,7 +304,7 @@ export function createRoomManager({
   }
 
   function closeRoom(room, reason) {
-    stopBattleLoop(room);
+    clearRoomTimers(room);
     room.sim = null;
     rooms.delete(room.displayCode);
     inviteIndex.delete(room.inviteCode);
@@ -288,7 +361,7 @@ export function createRoomManager({
       room.players[1] = null;
       room.packs[1] = null;
       room.names[1] = null;
-      room.guestReady = false;
+      room.ready[1] = false;
       guest.room = null;
       guest.side = -1;
       if (notifyMsg) send(guest.conn, { t: msgType, msg: notifyMsg });
@@ -303,11 +376,11 @@ export function createRoomManager({
       cl.side = -1;
       r.players[mySide] = null;
 
-      if (r.phase === 'lobby' && mySide === 1) {
-        // Guest leaves waiting room -> Host stays in waiting room!
+      if (r.phase === 'lobby' && !r.isMatchmade && mySide === 1) {
+        // Guest leaves normal waiting room -> Host stays in waiting room!
         r.packs[1] = null;
         r.names[1] = null;
-        r.guestReady = false;
+        r.ready[1] = false;
         sendRoomState(r);
         broadcastRoomList();
         return;
@@ -318,7 +391,9 @@ export function createRoomManager({
         other.room = null;
         other.side = -1;
         if (r.phase === 'lobby') {
-          send(other.conn, { t: 'roomClosed', msg: 'Chủ phòng đã hủy phòng.' });
+          send(other.conn, { t: 'roomClosed', msg: r.isMatchmade ? 'Đối thủ đã rời phòng ghép trận.' : 'Chủ phòng đã hủy phòng.' });
+        } else if (r.phase === 'loading') {
+          send(other.conn, { t: 'opponentLeft', msg: 'Đối thủ đã thoát khi đang tải trận.' });
         } else {
           send(other.conn, { t: 'opponentLeft', msg: 'Đối thủ đã thoát trận.' });
         }
@@ -334,7 +409,7 @@ export function createRoomManager({
       target.players[1] = cl;
       target.names[1] = cleanText(nick, 16, 'Khách');
       target.packs[1] = pack;
-      target.guestReady = false;
+      target.ready[1] = false;
       cl.room = target;
       cl.side = 1;
       sendRoomState(target);
@@ -352,8 +427,63 @@ export function createRoomManager({
 
       if (m.t === 'list') {
         send(conn, { t: 'rooms', rooms: getPublicRoomList() });
+      } else if (m.t === 'queueJoin') {
+        leave();
+        removeFromQueue(cl);
+        const nick = cleanText(m.name, 16, 'ChiếnBinh');
+        const pack = packIds.includes(m.pack) ? m.pack : packIds[0];
+        matchQueue.push({ cl, name: nick, pack });
+        if (matchQueue.length < 2) {
+          send(conn, { t: 'queueStatus', searching: true });
+        } else {
+          const p0 = matchQueue.shift();
+          const p1 = matchQueue.shift();
+          const displayCode = generateUniqueCode();
+          const inviteCode = generateUniqueCode();
+          const p1Pack = p1.pack === p0.pack ? packIds.find(id => id !== p0.pack) : p1.pack;
+          const r = {
+            displayCode,
+            inviteCode,
+            name: `Ghép Trận #${displayCode}`,
+            password: generateUniqueCode() + generateUniqueCode(),
+            isMatchmade: true,
+            mapId: mapIds[Math.floor(Math.random() * mapIds.length)],
+            pauseLimit: 2,
+            phase: 'lobby',
+            players: [p0.cl, p1.cl],
+            names: [p0.name, p1.name],
+            packs: [p0.pack, p1Pack],
+            ready: [false, false],
+            prepEndsAt: 0,
+            prepTimer: null,
+            loadTimer: null,
+            loadPcts: [0, 0],
+            loadDone: [false, false],
+            sim: null,
+            timer: null,
+            events: [],
+            pauseUsed: [0, 0],
+            pausedBy: null,
+            resumeUntil: 0,
+            nextPauseAllowedAt: 0,
+            pendingVote: null,
+          };
+          rooms.set(displayCode, r);
+          inviteIndex.set(inviteCode, r);
+          p0.cl.room = r; p0.cl.side = 0;
+          p1.cl.room = r; p1.cl.side = 1;
+          send(p0.cl.conn, { t: 'queueStatus', searching: false });
+          send(p1.cl.conn, { t: 'queueStatus', searching: false });
+          armMatchmadePrepTimer(r);
+          sendRoomState(r);
+          log(`[matchmake ${displayCode}] paired "${p0.name}" vs "${p1.name}" (${r.mapId})`);
+        }
+      } else if (m.t === 'queueLeave') {
+        removeFromQueue(cl);
+        send(conn, { t: 'queueStatus', searching: false });
       } else if (m.t === 'create') {
         leave();
+        removeFromQueue(cl);
         const hostName = cleanText(m.name, 16, 'Chủ phòng');
         const roomName = cleanText(m.roomName, 28, `Phòng của ${hostName}`);
         const password = cleanPassword(m.password);
@@ -367,13 +497,19 @@ export function createRoomManager({
           inviteCode,
           name: roomName,
           password,
+          isMatchmade: false,
           mapId,
           pauseLimit,
           phase: 'lobby',
           players: [cl, null],
           names: [hostName, null],
           packs: [pack, null],
-          guestReady: false,
+          ready: [true, false],
+          prepEndsAt: 0,
+          prepTimer: null,
+          loadTimer: null,
+          loadPcts: [0, 0],
+          loadDone: [false, false],
           sim: null,
           timer: null,
           events: [],
@@ -391,9 +527,10 @@ export function createRoomManager({
         broadcastRoomList();
         log(`[room ${displayCode}] created by "${hostName}" (locked=${password.length > 0})`);
       } else if (m.t === 'join') {
+        removeFromQueue(cl);
         const displayCode = String(m.displayCode || '').trim().toUpperCase();
         const target = rooms.get(displayCode);
-        if (!target || target.phase !== 'lobby') {
+        if (!target || target.phase !== 'lobby' || target.isMatchmade) {
           send(conn, { t: 'error', msg: 'Phòng không tồn tại hoặc đã bắt đầu.' });
           return;
         }
@@ -407,9 +544,10 @@ export function createRoomManager({
         }
         joinTarget(target, m.name, m.pack);
       } else if (m.t === 'quickJoin') {
+        removeFromQueue(cl);
         const code = String(m.code || '').trim().toUpperCase();
         const target = inviteIndex.get(code);
-        if (!target || target.phase !== 'lobby') {
+        if (!target || target.phase !== 'lobby' || target.isMatchmade) {
           send(conn, { t: 'error', msg: `Không tìm thấy phòng với mã vào nhanh "${code || '(trống)'}".` });
           return;
         }
@@ -420,7 +558,7 @@ export function createRoomManager({
         joinTarget(target, m.name, m.pack);
       } else if (m.t === 'updateRoom') {
         const r = cl.room;
-        if (!r || cl.side !== 0 || r.phase !== 'lobby') return;
+        if (!r || r.isMatchmade || cl.side !== 0 || r.phase !== 'lobby') return;
         let rulesChanged = false;
         if (m.roomName !== undefined) r.name = cleanText(m.roomName, 28, r.name);
         if (m.password !== undefined) r.password = cleanPassword(m.password);
@@ -435,7 +573,7 @@ export function createRoomManager({
             rulesChanged = true;
           }
         }
-        if (rulesChanged && r.players[1]) r.guestReady = false;
+        if (rulesChanged && r.players[1]) r.ready[1] = false;
         sendRoomState(r);
         broadcastRoomList();
       } else if (m.t === 'pickPack') {
@@ -451,22 +589,45 @@ export function createRoomManager({
         sendRoomState(r);
       } else if (m.t === 'ready') {
         const r = cl.room;
-        if (!r || cl.side !== 1 || r.phase !== 'lobby') return;
-        r.guestReady = typeof m.value === 'boolean' ? m.value : !r.guestReady;
+        if (!r || r.phase !== 'lobby') return;
+        if (r.isMatchmade) {
+          r.ready[cl.side] = typeof m.value === 'boolean' ? m.value : !r.ready[cl.side];
+          if (r.ready[0] && r.ready[1]) {
+            beginLoading(r);
+          } else {
+            sendRoomState(r);
+          }
+          return;
+        }
+        if (cl.side !== 1) return;
+        r.ready[1] = typeof m.value === 'boolean' ? m.value : !r.ready[1];
         sendRoomState(r);
       } else if (m.t === 'kick') {
         const r = cl.room;
-        if (!r || cl.side !== 0 || r.phase !== 'lobby' || !r.players[1]) return;
+        if (!r || r.isMatchmade || cl.side !== 0 || r.phase !== 'lobby' || !r.players[1]) return;
         detachGuest(r, 'Chủ phòng đã mời bạn ra khỏi phòng.', 'kicked');
         sendRoomState(r);
         broadcastRoomList();
       } else if (m.t === 'start') {
         const r = cl.room;
-        if (!r || cl.side !== 0 || r.phase !== 'lobby') return;
+        if (!r || r.isMatchmade || cl.side !== 0 || r.phase !== 'lobby') return;
         if (!r.players[1]) { send(conn, { t: 'notice', msg: 'Chưa có người chơi thứ 2 vào phòng!', color: '#e99981' }); return; }
-        if (!r.guestReady) { send(conn, { t: 'notice', msg: 'Người chơi thứ 2 chưa Sẵn sàng!', color: '#e99981' }); return; }
+        if (!r.ready[1]) { send(conn, { t: 'notice', msg: 'Người chơi thứ 2 chưa Sẵn sàng!', color: '#e99981' }); return; }
         if (r.packs[0] === r.packs[1]) { send(conn, { t: 'notice', msg: 'Hai bên không được chọn trùng Pack!', color: '#e99981' }); return; }
-        startMatch(r);
+        beginLoading(r);
+      } else if (m.t === 'loadProgress') {
+        const r = cl.room;
+        if (!r || r.phase !== 'loading' || cl.side < 0) return;
+        const pct = Math.max(0, Math.min(100, Math.round(Number(m.pct) || 0)));
+        r.loadPcts[cl.side] = Math.max(r.loadPcts[cl.side], pct);
+        broadcastRoom(r, { t: 'loadState', pcts: [...r.loadPcts], done: [...r.loadDone] });
+      } else if (m.t === 'loadReady') {
+        const r = cl.room;
+        if (!r || r.phase !== 'loading' || cl.side < 0) return;
+        r.loadPcts[cl.side] = 100;
+        r.loadDone[cl.side] = true;
+        broadcastRoom(r, { t: 'loadState', pcts: [...r.loadPcts], done: [...r.loadDone] });
+        if (r.loadDone[0] && r.loadDone[1]) startMatch(r);
       } else if (m.t === 'cmd') {
         const r = cl.room;
         if (!r || r.phase !== 'battle' || !r.sim || !m.c || typeof m.c !== 'object') return;
@@ -542,15 +703,17 @@ export function createRoomManager({
           text,
         });
       } else if (m.t === 'leave') {
+        removeFromQueue(cl);
         leave();
       }
     });
 
     conn.onClose(() => {
       clients.delete(cl);
+      removeFromQueue(cl);
       leave();
     });
   }
 
-  return { handleConnection, rooms, inviteIndex };
+  return { handleConnection, rooms, inviteIndex, matchQueue };
 }
