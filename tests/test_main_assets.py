@@ -22,6 +22,10 @@ class MainProjectAssetsTest(unittest.TestCase):
         gitignore = (ROOT / ".gitignore").read_text(encoding="utf-8")
         self.assertIn("assets/", gitignore)
         self.assertIn("old/legacy_assets/", gitignore)
+        self.assertTrue((ROOT / "docs" / "SETUP.md").exists())
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn("docs/SETUP.md", readme)
+        self.assertNotIn("Hi-Bit", readme)
 
     def test_runtime_assets_units_maps_props_and_vfx(self):
         # 1. All 5 Campaign Maps HD 6400x720 layers + dual Offline/Online map JSON
