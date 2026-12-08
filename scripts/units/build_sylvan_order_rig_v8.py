@@ -263,12 +263,77 @@ def _load_parts() -> dict[str, dict[str, Image.Image]]:
         "blast": _extract_emerald_vfx(_crop_frac(mg_cast[5], 0.45, 0.05, 1.00, 0.95)),
     }
 
-    # 6. GIANT — Extract ALL sculpted mossy stone-guardian parts directly from stomp_die[0] (already facing RIGHT!)
+    # 6. GIANT — Extract cleanly polygon-sculpted 2K mossy stone-guardian parts from master.png (NO flat cuts!)
+    g_m = _load_keyed_master(SCR_SYL / "giant" / "master.png")
     g_sd = _extract_grid_intact(SCR_SYL / "giant" / "stomp_die_sheet_raw.png", 4, 2)
-    g_f0 = g_sd[0]
-    g_upper = _keep_largest_component(_crop_frac(g_f0, 0.00, 0.00, 1.00, 0.67))
-    g_thigh = _keep_largest_component(_crop_frac(g_f0, 0.40, 0.60, 0.66, 0.83))
-    g_shin = _keep_largest_component(_crop_frac(g_f0, 0.56, 0.74, 0.78, 1.00))
+    gm_w, gm_h = g_m.size
+
+    def _pts(poly: list[tuple[float, float]]) -> list[tuple[int, int]]:
+        return [(int(x * gm_w), int(y * gm_h)) for x, y in poly]
+
+    def _mask_poly_with_anchors(
+        im: Image.Image,
+        poly: list[tuple[float, float]],
+        anchors: dict[str, tuple[float, float]],
+    ) -> tuple[Image.Image, dict[str, tuple[float, float]]]:
+        m = Image.new("L", (gm_w, gm_h), 0)
+        ImageDraw.Draw(m).polygon(_pts(poly), fill=255)
+        arr = np.array(im.convert("RGBA"))
+        arr[:, :, 3] = np.minimum(arr[:, :, 3], np.array(m))
+        full = Image.fromarray(arr, "RGBA")
+        bb = full.getbbox() or (0, 0, gm_w, gm_h)
+        cropped = _keep_largest_component(full.crop(bb))
+        bw_c, bh_c = max(1, bb[2] - bb[0]), max(1, bb[3] - bb[1])
+        out_anc = {
+            k: ((ax * gm_w - bb[0]) / bw_c, (ay * gm_h - bb[1]) / bh_c)
+            for k, (ax, ay) in anchors.items()
+        }
+        return cropped, out_anc
+
+    # 6a. Near (left) hanging mossy stone arm + intact fist (follows exact knuckle/shoulder seam, zero leg sliver!)
+    near_arm_poly = [
+        (0.14, 0.35), (0.28, 0.35), (0.35, 0.39), (0.39, 0.45),
+        (0.372, 0.56), (0.362, 0.69), (0.398, 0.76), (0.402, 0.83),
+        (0.362, 0.885), (0.14, 0.885),
+    ]
+    g_near_arm, g_arm_anc = _mask_poly_with_anchors(g_m, near_arm_poly, {"sh": (0.315, 0.445)})
+
+    # 6b. Upper torso + antlers + boulder club + right club arm + natural V-shaped pelvis (zero flat waist/arm cuts!)
+    upper_mask = Image.new("L", (gm_w, gm_h), 255)
+    ud = ImageDraw.Draw(upper_mask)
+    # Remove hanging near arm below the rounded shoulder dome (covered seamlessly by g_near_arm)
+    ud.polygon(_pts([(0.00, 0.46), (0.355, 0.46), (0.375, 0.58), (0.41, 0.90), (0.00, 0.90)]), fill=0)
+    # Remove legs along the natural V-tapered mossy stone pelvis edge
+    ud.polygon(_pts([
+        (0.00, 0.65), (0.39, 0.65), (0.45, 0.70), (0.51, 0.745), (0.55, 0.745),
+        (0.61, 0.69), (0.67, 0.655), (1.00, 0.655), (1.00, 1.00), (0.00, 1.00),
+    ]), fill=0)
+    arr_u = np.array(g_m.convert("RGBA"))
+    arr_u[:, :, 3] = np.minimum(arr_u[:, :, 3], np.array(upper_mask))
+    upper_full = Image.fromarray(arr_u, "RGBA")
+    ubb = upper_full.getbbox() or (0, 0, gm_w, gm_h)
+    g_upper = _keep_largest_component(upper_full.crop(ubb))
+    uw_c, uh_c = max(1, ubb[2] - ubb[0]), max(1, ubb[3] - ubb[1])
+    g_upper_pelvis = ((0.525 * gm_w - ubb[0]) / uw_c, (0.695 * gm_h - ubb[1]) / uh_c)
+    g_upper_sh_offset = ((0.315 - 0.525) * gm_w, (0.445 - 0.695) * gm_h)
+
+    # 6c. Unoccluded front-right THIGH (tucked under pelvis at hip, trimmed cleanly before knee spike)
+    thigh_poly = [
+        (0.495, 0.665), (0.645, 0.640), (0.695, 0.750), (0.655, 0.815), (0.560, 0.820), (0.485, 0.745),
+    ]
+    g_thigh, g_thigh_anc = _mask_poly_with_anchors(
+        g_m, thigh_poly, {"hip": (0.560, 0.695), "knee": (0.625, 0.795)}
+    )
+    g_thigh_native_deg = math.degrees(math.atan2((0.795 - 0.695) * gm_h, (0.625 - 0.560) * gm_w))
+
+    # 6d. Unoccluded front-right SHIN + mossy stone knee guard + flat rock boot
+    shin_poly = [
+        (0.555, 0.760), (0.695, 0.750), (0.745, 0.880), (0.770, 1.000), (0.495, 1.000), (0.495, 0.835),
+    ]
+    g_shin, g_shin_anc = _mask_poly_with_anchors(
+        g_m, shin_poly, {"knee": (0.625, 0.795), "ankle": (0.605, 0.965)}
+    )
+    g_shin_native_deg = math.degrees(math.atan2((0.965 - 0.795) * gm_h, (0.605 - 0.625) * gm_w))
 
     def _darken_far(im: Image.Image) -> Image.Image:
         arr = np.array(im.convert("RGBA"))
@@ -285,10 +350,18 @@ def _load_parts() -> dict[str, dict[str, Image.Image]]:
 
     parts["giant"] = {
         "upper": g_upper,
+        "upper_pelvis": g_upper_pelvis,
+        "upper_sh_offset": g_upper_sh_offset,
+        "near_arm": g_near_arm,
+        "arm_sh_anc": g_arm_anc["sh"],
         "thigh_near": g_thigh,
         "shin_near": g_shin,
         "thigh_far": _darken_far(g_thigh),
         "shin_far": _darken_far(g_shin),
+        "thigh_hip_anc": g_thigh_anc["hip"],
+        "shin_knee_anc": g_shin_anc["knee"],
+        "thigh_native_deg": g_thigh_native_deg,
+        "shin_native_deg": g_shin_native_deg,
         "stomp_ring": _extract_emerald_vfx(_crop_frac(g_sd[2], 0.00, 0.55, 1.00, 1.00)),
     }
 
@@ -812,10 +885,18 @@ def build_mage(pt: dict[str, Image.Image]) -> None:
 # 6. GIANT (Order Giant 2-Bone IK + Sculpted Moss-Stone Armored Legs & Torso + Dreamina Smash/Die!)
 # ===========================================================================
 
-def build_giant(pt: dict[str, Image.Image]) -> None:
-    THIGH, SHIN = 98.0, 96.0
+def build_giant(pt: dict[str, object]) -> None:
+    # Calibrated so idle/walk/stomp match smash & Order Giant exact height (~144px) and ground line (y=214)!
+    part_sc = 0.246
+    THIGH, SHIN = 46.0, 60.0
     sc = 142.0 / 382.0
-    part_sc = 0.56
+    pelvis_anc = pt["upper_pelvis"]
+    sh_dx, sh_dy = pt["upper_sh_offset"]
+    arm_sh_anc = pt["arm_sh_anc"]
+    th_anc = pt["thigh_hip_anc"]
+    sh_anc = pt["shin_knee_anc"]
+    th_nat = float(pt["thigh_native_deg"])
+    sh_nat = float(pt["shin_native_deg"])
 
     def draw_armored_leg(
         canvas: Image.Image,
@@ -825,6 +906,7 @@ def build_giant(pt: dict[str, Image.Image]) -> None:
         shin_im: Image.Image,
         *,
         hip_dx: float = 0.0,
+        is_far: bool = False,
         clamp: bool = True,
     ) -> None:
         hpt = (hip[0] + hip_dx, hip[1])
@@ -834,33 +916,44 @@ def build_giant(pt: dict[str, Image.Image]) -> None:
         if clamp and ankle[1] > GGY - 14.0:
             ankle = (ankle[0], GGY - 14.0)
             knee, ankle = solve_ik_2bone(hpt, ankle, THIGH, SHIN, bend_dir=-1.0)
-        s_ang = math.degrees(math.atan2(ankle[1] - knee[1], ankle[0] - knee[0]))
-        _paste_part(canvas, shin_im, (0.46, 0.14), knee, rot_deg=s_ang - 92.0, scale=part_sc * 0.98)
-        t_ang = math.degrees(math.atan2(knee[1] - hpt[1], knee[0] - hpt[0]))
-        _paste_part(canvas, thigh_im, (0.50, 0.16), hpt, rot_deg=t_ang - 90.0, scale=part_sc * 1.06)
+        # Solid dark-stone joint bridge behind hip/knee so extreme angles NEVER show transparent gaps!
+        d_j = ImageDraw.Draw(canvas)
+        jcol = (20, 28, 22, 255) if is_far else (28, 38, 30, 255)
+        draw_capsule(d_j, hpt, knee, 18.0, 16.0, jcol)
+        draw_capsule(d_j, knee, ankle, 16.0, 14.0, jcol)
 
-    def render(hip, torso_deg, nl, fl, stomp_wave=0.0, clamp=True):
+        t_ang = math.degrees(math.atan2(knee[1] - hpt[1], knee[0] - hpt[0]))
+        s_ang = math.degrees(math.atan2(ankle[1] - knee[1], ankle[0] - knee[0]))
+        _paste_part(canvas, thigh_im, th_anc, hpt, rot_deg=t_ang - th_nat, scale=part_sc * 1.04)
+        _paste_part(canvas, shin_im, sh_anc, knee, rot_deg=s_ang - sh_nat, scale=part_sc * 1.02)
+
+    def render(hip, torso_deg, nl, fl, arm_swing_deg=0.0, stomp_wave=0.0, clamp=True):
         img = Image.new("RGBA", (GW, GH), (0, 0, 0, 0))
-        draw_armored_leg(img, hip, fl, pt["thigh_far"], pt["shin_far"], hip_dx=14.0, clamp=clamp)
-        draw_armored_leg(img, hip, nl, pt["thigh_near"], pt["shin_near"], hip_dx=-10.0, clamp=clamp)
-        _paste_part(
-            img,
-            pt["upper"],
-            (0.54, 0.88),
-            (hip[0] + 6.0, hip[1] + 10.0),
-            rot_deg=(torso_deg - 14.0) * 0.65,
-            scale=part_sc,
-        )
+        rot_upper = (torso_deg - 14.0) * 0.55
+        # Far (right/front) leg behind pelvis, near (left/back) leg slightly closer
+        draw_armored_leg(img, hip, fl, pt["thigh_far"], pt["shin_far"], hip_dx=14.0, is_far=True, clamp=clamp)
+        draw_armored_leg(img, hip, nl, pt["thigh_near"], pt["shin_near"], hip_dx=-13.0, is_far=False, clamp=clamp)
+        # Sculpted upper torso + antlers + boulder club + V-pelvis seamlessly overlapping hips!
+        _paste_part(img, pt["upper"], pelvis_anc, (hip[0] + 2.0, hip[1] - 3.0), rot_deg=rot_upper, scale=part_sc)
+        # Compute exact rotated shoulder position for the articulated hanging mossy stone arm + intact fist!
+        rad = math.radians(rot_upper)
+        cs, sn = math.cos(rad), math.sin(rad)
+        rx = (sh_dx * cs - sh_dy * sn) * part_sc
+        ry = (sh_dx * sn + sh_dy * cs) * part_sc
+        sh_world = (hip[0] + 2.0 + rx, hip[1] - 3.0 + ry)
+        _paste_part(img, pt["near_arm"], arm_sh_anc, sh_world, rot_deg=rot_upper + arm_swing_deg, scale=part_sc)
+
         if stomp_wave > 0.05:
-            _paste_part(img, pt["stomp_ring"], (0.50, 0.78), (GCX + 18, GGY), rot_deg=0.0, scale=0.52 * stomp_wave)
+            _paste_part(img, pt["stomp_ring"], (0.50, 0.78), (GCX + 18, GGY), rot_deg=0.0, scale=0.46 * stomp_wave)
         return img
 
     idle = [
         render(
-            (GCX - 8, GGY - 184 + math.sin(2 * math.pi * i / 6) * 3.5),
-            14 + math.sin(2 * math.pi * i / 6) * 2.0,
-            (-16, 16, 0),
-            (18, 22, 0),
+            (GCX + 6, GGY - 116 + math.sin(2 * math.pi * i / 6) * 2.5),
+            14 + math.sin(2 * math.pi * i / 6) * 1.8,
+            (-16, 12, 0),
+            (18, 16, 0),
+            arm_swing_deg=math.sin(2 * math.pi * i / 6) * 3.5,
         )
         for i in range(6)
     ]
@@ -869,26 +962,27 @@ def build_giant(pt: dict[str, Image.Image]) -> None:
         tau = 2 * math.pi * i / 10
         walk.append(
             render(
-                (GCX - 8 + 4 * math.sin(2 * tau), GGY - 184 - 11 * math.cos(2 * tau)),
-                17 + 3.0 * math.cos(2 * tau),
-                scissor_leg_angles(tau, 25, 34),
-                scissor_leg_angles(tau + math.pi, 25, 34),
+                (GCX + 6 + 3 * math.sin(2 * tau), GGY - 116 - 7 * math.cos(2 * tau)),
+                16.5 + 2.5 * math.cos(2 * tau),
+                scissor_leg_angles(tau, 25, 32),
+                scissor_leg_angles(tau + math.pi, 25, 32),
+                arm_swing_deg=-15.0 * math.cos(tau),
             )
         )
 
     stomp_keys = [
-        (-8, 0, 14, (18, 22, 0), (-18, 12, 4), 0.0, True),
-        (-12, -4, 8, (42, 66, 8), (-18, 12, 4), 0.0, False),
-        (-14, -8, 4, (66, 86, 14), (-16, 12, 4), 0.0, False),
-        (-14, -10, 2, (72, 90, 16), (-16, 12, 4), 0.0, False),
-        (-4, 2, 16, (44, 42, 6), (-20, 16, 4), 0.0, False),
-        (6, 12, 24, (32, 34, 0), (-24, 20, 6), 0.85, True),
-        (8, 14, 26, (34, 38, 0), (-26, 22, 6), 1.15, True),
-        (2, 8, 20, (26, 30, 0), (-22, 18, 5), 0.55, True),
-        (-4, 4, 16, (22, 26, 0), (-20, 14, 4), 0.0, True),
-        (-8, 0, 14, (18, 22, 0), (-18, 12, 4), 0.0, True),
+        (6, 0, 14, (16, 16, 0), (-16, 10, 4), 0.0, 0.0, True),
+        (2, -3, 9, (38, 56, 8), (-16, 10, 4), -18.0, 0.0, False),
+        (0, -6, 5, (58, 76, 14), (-14, 10, 4), -30.0, 0.0, False),
+        (0, -8, 3, (64, 82, 16), (-14, 10, 4), -34.0, 0.0, False),
+        (8, 2, 16, (40, 36, 6), (-18, 14, 4), -10.0, 0.0, False),
+        (16, 8, 23, (28, 28, 0), (-22, 16, 6), 14.0, 0.85, True),
+        (18, 10, 25, (30, 32, 0), (-24, 18, 6), 18.0, 1.15, True),
+        (12, 5, 19, (24, 24, 0), (-20, 14, 5), 10.0, 0.55, True),
+        (8, 2, 16, (20, 20, 0), (-18, 12, 4), 4.0, 0.0, True),
+        (6, 0, 14, (16, 16, 0), (-16, 10, 4), 0.0, 0.0, True),
     ]
-    stomp = [render((GCX + hx, GGY - 184 + hy), tor, nl, fl, stomp_wave=sw, clamp=cl) for hx, hy, tor, nl, fl, sw, cl in stomp_keys]
+    stomp = [render((GCX + hx, GGY - 116 + hy), tor, nl, fl, arm_swing_deg=asw, stomp_wave=sw, clamp=cl) for hx, hy, tor, nl, fl, asw, sw, cl in stomp_keys]
 
     def fin(frs, gp=False):
         return [_downscale_sylvan(im, scale=sc, hi_anchor=(GCX, GGY), canvas_size=(288, 240), canvas_anchor=(114, 214), ground_pin=gp) for im in frs]

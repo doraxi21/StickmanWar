@@ -142,6 +142,28 @@ class MainProjectAssetsTest(unittest.TestCase):
         self.assertEqual(len(job_state["masters"]), 12)
         self.assertEqual(len(job_state["sheets"]), 36)
 
+        # 3c. Regression guard: Sylvan Giant idle/walk/stomp match smash height and have connected silhouettes (no sheared waist)
+        sg_dir = ASSETS / "units" / "sylvan" / "giant"
+        with Image.open(sg_dir / "smash" / "smash_sheet_1x.png") as sm_im:
+            sm_bb = sm_im.crop((0, 0, 288, 240)).getbbox()
+            self.assertIsNotNone(sm_bb)
+            sm_h = sm_bb[3] - sm_bb[1]
+        for act in ("idle", "walk", "stomp"):
+            with Image.open(sg_dir / act / f"{act}_sheet_1x.png") as aim:
+                n_fr = aim.width // 288
+                for fi in range(n_fr):
+                    fr = aim.crop((fi * 288, 0, (fi + 1) * 288, 240))
+                    bb = fr.getbbox()
+                    self.assertIsNotNone(bb, f"Empty sylvan/giant/{act} f{fi}")
+                    self.assertLessEqual(abs((bb[3] - bb[1]) - sm_h), 12, f"sylvan/giant/{act} f{fi} height mismatch vs smash")
+                    # Ensure body stays continuous across the hip/waist band (no transparent horizontal cut splitting upper & lower body)
+                    alpha = fr.getchannel("A")
+                    mid_y0 = bb[1] + int((bb[3] - bb[1]) * 0.45)
+                    mid_y1 = bb[1] + int((bb[3] - bb[1]) * 0.78)
+                    for row_y in range(mid_y0, mid_y1):
+                        row_px = sum(1 for x in range(bb[0], bb[2]) if alpha.getpixel((x, row_y)) > 64)
+                        self.assertGreaterEqual(row_px, 12, f"sylvan/giant/{act} f{fi} waist gap at y={row_y}")
+
         # 4. VFX sheets
         for vfx_rel in (
             "vfx/mushroom_explosion/sheet.png",
