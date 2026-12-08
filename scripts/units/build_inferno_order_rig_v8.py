@@ -41,6 +41,7 @@ from rig_math import (  # noqa: E402
     draw_stick_leg,
     pt_from_angle,
     scissor_leg_angles,
+    solve_ik_2bone,
 )
 from dreamina_pack_pipeline import _wipe_ai_badge, key_magenta_despill  # noqa: E402
 from pack_sylvan_sword_clean import _despill_1x, _extract_grid_intact, _scale_to_body_h  # noqa: E402
@@ -267,20 +268,38 @@ def _load_parts() -> dict[str, dict[str, Image.Image]]:
         "fireball": _extract_fire_vfx(_crop_frac(mg_cast[5], 0.48, 0.05, 1.00, 0.90)),
     }
 
-    # 6. GIANT
-    g_im = _load_keyed_master(SCR_INF / "giant" / "master_right.png")
+    # 6. GIANT — Extract ALL sculpted obsidian-magma armor parts directly from `inferno_giant_smash_10f.png` f0
+    # so idle / walk / stomp share 100% identical bulky armored legs, torso, visor helm & shoulder hammer as smash!
+    sm_all = _extract_grid_intact(SCR_PILOT / "inferno_giant_smash_10f.png", 5, 2)
+    sm_f0 = sm_all[0]
     g_stomp_2 = _extract_grid_intact(SCR_INF / "giant" / "stomp_die_sheet_raw.png", 4, 2)[2]
-    g_torso = _keep_largest_component(_crop_frac(g_im, 0.23, 0.00, 0.72, 0.56))
-    sm_f2 = _extract_grid_intact(SCR_PILOT / "inferno_giant_smash_10f.png", 5, 2)[2]
-    g_ham_crop = _crop_frac(sm_f2, 0.00, 0.00, 0.60, 0.38)
-    gha = np.array(g_ham_crop)
-    ghh, ghw = gha.shape[:2]
-    gha[int(ghh * 0.72):, int(ghw * 0.62):, 3] = 0
-    g_ham = _keep_largest_component(Image.fromarray(gha, "RGBA"))
+
+    # Upper body + horned visor + armored arms + shoulder-mounted magma warhammer (already facing 100% RIGHT!)
+    g_upper = _keep_largest_component(_crop_frac(sm_f0, 0.00, 0.00, 1.00, 0.62))
+    # Sculpted obsidian armored thigh (near leg in f0)
+    g_thigh = _keep_largest_component(_crop_frac(sm_f0, 0.36, 0.55, 0.58, 0.78))
+    # Sculpted obsidian armored shin + knee guard + sabaton boot (front leg in f0, 100% isolated!)
+    g_shin = _keep_largest_component(_crop_frac(sm_f0, 0.56, 0.68, 0.87, 1.00))
+
+    def _darken_far(im: Image.Image) -> Image.Image:
+        arr = np.array(im.convert("RGBA"))
+        fg = arr[:, :, 3] > 60
+        r = arr[:, :, 0].astype(np.float32)
+        g = arr[:, :, 1].astype(np.float32)
+        b = arr[:, :, 2].astype(np.float32)
+        is_fire = fg & (r > 165) & (r - b > 45)
+        dim = fg & (~is_fire)
+        arr[dim, 0] = np.clip(r[dim] * 0.72, 0, 255).astype(np.uint8)
+        arr[dim, 1] = np.clip(g[dim] * 0.72, 0, 255).astype(np.uint8)
+        arr[dim, 2] = np.clip(b[dim] * 0.75, 0, 255).astype(np.uint8)
+        return Image.fromarray(arr, "RGBA")
 
     parts["giant"] = {
-        "torso_head": g_torso,
-        "hammer": g_ham,
+        "upper": g_upper,
+        "thigh_near": g_thigh,
+        "shin_near": g_shin,
+        "thigh_far": _darken_far(g_thigh),
+        "shin_far": _darken_far(g_shin),
         "stomp_ring": _extract_fire_vfx(_crop_frac(g_stomp_2, 0.00, 0.62, 1.00, 1.00)),
     }
 
@@ -910,93 +929,104 @@ def build_mage(pt: dict[str, Image.Image]) -> None:
 
 
 # ===========================================================================
-# 6. GIANT (Order Giant IK + Dreamina Obsidian Torso/Helm/Hammer + Native 10f Dreamina Smash!)
+# 6. GIANT (Order Giant 2-Bone IK + Sculpted Dreamina Armored Legs, Torso & Native 10f Smash!)
 # ===========================================================================
 
 def build_giant(pt: dict[str, Image.Image]) -> None:
-    THIGH, SHIN, TORSO, UA, FA = 104.0, 96.0, 128.0, 64.0, 60.0
-    p = PAL
-    sc = 142.0 / 382.0  # Exact Giant height match (142px in 288x240)
+    THIGH, SHIN = 98.0, 96.0
+    sc = 142.0 / 382.0  # Exact 142px Giant height in 288x240
+    part_sc = 0.84
 
-    def render(hip, torso_deg, nl, fl, na, fa, club_deg, stomp_wave=0.0, clamp=True):
+    def draw_armored_leg(
+        canvas: Image.Image,
+        hip: tuple[float, float],
+        leg: tuple[float, float, float],
+        thigh_im: Image.Image,
+        shin_im: Image.Image,
+        *,
+        hip_dx: float = 0.0,
+        clamp: bool = True,
+    ) -> None:
+        hpt = (hip[0] + hip_dx, hip[1])
+        thigh_deg, knee_bend, _foot_deg = leg
+        knee = pt_from_angle(hpt, THIGH, thigh_deg)
+        ankle = pt_from_angle(knee, SHIN, thigh_deg - knee_bend)
+        if clamp and ankle[1] > GGY - 14.0:
+            ankle = (ankle[0], GGY - 14.0)
+            knee, ankle = solve_ik_2bone(hpt, ankle, THIGH, SHIN, bend_dir=-1.0)
+        # Draw sculpted obsidian shin + boot along knee -> ankle
+        s_ang = math.degrees(math.atan2(ankle[1] - knee[1], ankle[0] - knee[0]))
+        _paste_part(canvas, shin_im, (0.44, 0.14), knee, rot_deg=s_ang - 95.0, scale=part_sc * 0.96)
+        # Draw sculpted obsidian thigh overlapping hip -> knee cleanly
+        t_ang = math.degrees(math.atan2(knee[1] - hpt[1], knee[0] - hpt[0]))
+        _paste_part(canvas, thigh_im, (0.52, 0.16), hpt, rot_deg=t_ang - 90.0, scale=part_sc * 1.08)
+
+    def render(hip, torso_deg, nl, fl, stomp_wave=0.0, clamp=True):
         img = Image.new("RGBA", (GW, GH), (0, 0, 0, 0))
-        d = ImageDraw.Draw(img)
-        tr = math.radians(torso_deg)
-        sh = (hip[0] + math.sin(tr) * TORSO, hip[1] - math.cos(tr) * TORSO)
-
-        # Far obsidian armored leg & arm with glowing magma seam
-        draw_stick_leg(d, hip, fl[0], fl[1], fl[2], THIGH, SHIN, GGY, (22, 18, 28, 255), p["fire_d"], r_thigh=28.0, r_shin=23.0, r_foot=18.0, foot_len=44.0, clamp_ground=clamp)
-        fel = pt_from_angle(sh, UA, fa[0])
-        fha = pt_from_angle(fel, FA, fa[0] + fa[1])
-        draw_capsule(d, sh, fel, 22.0, 18.5, (22, 18, 28, 255))
-        draw_capsule(d, fel, fha, 18.5, 16.5, (22, 18, 28, 255))
-
-        # Core torso support + Real Dreamina 2K Jagged Obsidian Spiked Armor Torso & Horned Visor Helm!
-        draw_curved_torso(d, hip, sh, torso_deg, p["obs_d"], p["fire_m"], r_base=28.0, r_chest_add=15.0)
-        chest_xy = ((hip[0] + sh[0]) * 0.5 + math.sin(tr) * 18.0, (hip[1] + sh[1]) * 0.5 - math.cos(tr) * 18.0)
-        _paste_part(img, pt["torso_head"], (0.50, 0.62), chest_xy, rot_deg=torso_deg * 0.72, scale=0.35)
-
-        # Near obsidian armored leg with bright glowing magma cracks!
-        draw_stick_leg(d, hip, nl[0], nl[1], nl[2], THIGH, SHIN, GGY, p["obs_d"], p["fire_m"], r_thigh=29.0, r_shin=24.0, r_foot=19.0, foot_len=44.0, clamp_ground=clamp)
-
-        # Near arm + Real Dreamina 4K Colossal Magma Warhammer resting cleanly BEHIND left shoulder!
-        nel = pt_from_angle(sh, UA, na[0])
-        nha = pt_from_angle(nel, FA, na[0] + na[1])
-        # Draw long obsidian haft extending cleanly from hand up-left past shoulder to hammer head
-        draw_capsule(d, _wlp(nha, club_deg, -46, 0), _wlp(nha, club_deg, 196, 0), 10.0, 9.5, p["obs_d"])
-        draw_capsule(d, _wlp(nha, club_deg, -42, -3), _wlp(nha, club_deg, 190, -3), 5.0, 4.5, p["obs_m"])
-        # Mount hammer head right at end of haft (186px along club_deg) so horned visor stays 100% clear!
-        ham_xy = _wlp(nha, club_deg, 186, 0)
-        _paste_part(img, pt["hammer"], (0.30, 0.48), ham_xy, rot_deg=club_deg + 171.0, scale=0.86)
-        draw_capsule(d, sh, nel, 23.0, 19.5, p["obs_d"])
-        draw_capsule(d, nel, nha, 19.5, 17.0, p["obs_d"])
-        draw_capsule(d, sh, nel, 6.0, 4.5, p["fire_m"])
-
-        # Real Dreamina 4K blazing magma ground ring on stomp impact!
+        # 1. Far armored leg (shifted slightly right/forward in depth like f0)
+        draw_armored_leg(img, hip, fl, pt["thigh_far"], pt["shin_far"], hip_dx=14.0, clamp=clamp)
+        # 2. Near armored leg (shifted slightly left/back)
+        draw_armored_leg(img, hip, nl, pt["thigh_near"], pt["shin_near"], hip_dx=-10.0, clamp=clamp)
+        # 3. Full sculpted Dreamina upper body + horned lava-visor helm + shoulder magma warhammer!
+        _paste_part(
+            img,
+            pt["upper"],
+            (0.60, 0.89),
+            (hip[0] + 6.0, hip[1] + 8.0),
+            rot_deg=(torso_deg - 14.0) * 0.65,
+            scale=part_sc,
+        )
+        # 4. Real Dreamina 4K blazing magma ground ring on stomp impact!
         if stomp_wave > 0.05:
             _paste_part(img, pt["stomp_ring"], (0.50, 0.78), (GCX + 18, GGY), rot_deg=0.0, scale=0.52 * stomp_wave)
         return img
 
-    idle = [render((GCX - 8, GGY - 186 + math.sin(2 * math.pi * i / 6) * 4), 14 + math.sin(2 * math.pi * i / 6) * 2, (18, 22, 0), (-20, 10, 4), (10, 56), (-12, 26), -138 + math.sin(2 * math.pi * i / 6) * 3) for i in range(6)]
+    idle = [
+        render(
+            (GCX - 8, GGY - 184 + math.sin(2 * math.pi * i / 6) * 3.5),
+            14 + math.sin(2 * math.pi * i / 6) * 2.0,
+            (-16, 16, 0),
+            (18, 22, 0),
+        )
+        for i in range(6)
+    ]
     walk = []
     for i in range(10):
         tau = 2 * math.pi * i / 10
-        c = math.cos(tau)
-        walk.append(render((GCX - 8 + 5 * math.sin(2 * tau), GGY - 186 - 12 * math.cos(2 * tau)), 18 + 3 * math.cos(2 * tau), scissor_leg_angles(tau, 26, 34), scissor_leg_angles(tau + math.pi, 26, 34), (8 - 10 * c, 62), (-6 + 26 * c, 30), -140 - 8 * c))
+        walk.append(
+            render(
+                (GCX - 8 + 4 * math.sin(2 * tau), GGY - 184 - 11 * math.cos(2 * tau)),
+                17 + 3.0 * math.cos(2 * tau),
+                scissor_leg_angles(tau, 25, 34),
+                scissor_leg_angles(tau + math.pi, 25, 34),
+            )
+        )
 
     stomp_keys = [
-        (-8, 0, 14, (18, 22, 0), (-20, 10, 4), (10, 56), (-12, 26), -138, 0.0, True),
-        (-12, -4, 8, (42, 68, 8), (-18, 12, 4), (18, 52), (-22, 34), -134, 0.0, False),
-        (-14, -8, 4, (68, 88, 14), (-16, 12, 4), (24, 48), (-28, 38), -130, 0.0, False),
-        (-14, -10, 2, (74, 92, 16), (-16, 12, 4), (26, 46), (-30, 40), -128, 0.0, False),
-        (-4, 2, 16, (44, 42, 6), (-20, 16, 4), (16, 54), (-18, 30), -136, 0.0, False),
-        (6, 14, 24, (32, 34, 0), (-26, 22, 6), (6, 58), (-6, 26), -142, 0.85, True),
-        (8, 16, 26, (34, 38, 0), (-28, 24, 6), (4, 58), (-4, 26), -144, 1.15, True),
-        (2, 8, 20, (26, 30, 0), (-24, 18, 5), (8, 56), (-8, 26), -140, 0.55, True),
-        (-4, 4, 16, (22, 26, 0), (-22, 14, 4), (10, 56), (-10, 26), -138, 0.0, True),
-        (-8, 0, 14, (18, 22, 0), (-20, 10, 4), (10, 56), (-12, 26), -138, 0.0, True),
+        (-8, 0, 14, (18, 22, 0), (-18, 12, 4), 0.0, True),
+        (-12, -4, 8, (42, 66, 8), (-18, 12, 4), 0.0, False),
+        (-14, -8, 4, (66, 86, 14), (-16, 12, 4), 0.0, False),
+        (-14, -10, 2, (72, 90, 16), (-16, 12, 4), 0.0, False),
+        (-4, 2, 16, (44, 42, 6), (-20, 16, 4), 0.0, False),
+        (6, 12, 24, (32, 34, 0), (-24, 20, 6), 0.85, True),
+        (8, 14, 26, (34, 38, 0), (-26, 22, 6), 1.15, True),
+        (2, 8, 20, (26, 30, 0), (-22, 18, 5), 0.55, True),
+        (-4, 4, 16, (22, 26, 0), (-20, 14, 4), 0.0, True),
+        (-8, 0, 14, (18, 22, 0), (-18, 12, 4), 0.0, True),
     ]
-    stomp = [render((GCX + hx, GGY - 186 + hy), tor, nl, fl, na, fa, cd, stomp_wave=sw, clamp=cl) for hx, hy, tor, nl, fl, na, fa, cd, sw, cl in stomp_keys]
+    stomp = [render((GCX + hx, GGY - 184 + hy), tor, nl, fl, stomp_wave=sw, clamp=cl) for hx, hy, tor, nl, fl, sw, cl in stomp_keys]
 
-    die_keys = [
-        (0, 0, 10, (18, 22, 0), (-18, 12, 4), (14, 52), (-10, 28), -136),
-        (-4, 10, -8, (24, 20, 0), (-10, 12, 4), (32, 38), (12, 28), -122),
-        (-8, 26, -24, (32, 20, -4), (8, 14, 0), (48, 26), (30, 22), -104),
-        (-10, 48, -40, (42, 20, -8), (22, 16, -4), (60, 18), (46, 16), -84),
-        (-10, 72, -56, (54, 18, -12), (38, 16, -8), (68, 14), (58, 12), -62),
-        (-10, 96, -68, (64, 16, -16), (52, 16, -12), (74, 10), (68, 10), -40),
-        (-8, 118, -78, (74, 14, -20), (64, 14, -16), (80, 8), (76, 8), -18),
-        (-6, 132, -84, (82, 10, -22), (74, 10, -18), (84, 6), (82, 6), -4),
-        (-6, 138, -87, (86, 8, -22), (80, 8, -18), (86, 4), (84, 4), 4),
-        (-6, 138, -87, (86, 8, -22), (80, 8, -18), (86, 4), (84, 4), 6),
-    ]
-    die = [render((GCX + hx, GGY - 186 + hy), tor, nl, fl, na, fa, cd, clamp=True) for hx, hy, tor, nl, fl, na, fa, cd in die_keys]
+    # Grounded 10-frame Dreamina armored collapse for Giant Die (matches smash armor 100%, faces right, strictly pinned to AY=214!)
+    import pack_inferno_full_clean as inf_clean
+    sd_r = _extract_grid_intact(SCR_INF / "giant" / "stomp_die_sheet_raw.png", 4, 2)
+    sc_sd = 142.0 / max(1, inf_clean._measure_h(sd_r[0], "inferno_body"))
+    ord_die = inf_clean._load_order("giant", "die", 10, (288, 240))
+    die_1x = inf_clean._build_grounded_die(sd_r[4:8], sc_sd, ord_die, (288, 240), (114, 214), "inferno_body", 10)
 
     def fin(frs, gp=False):
         return [_downscale_frame(im, scale=sc, hi_anchor=(GCX, GGY), canvas_size=(288, 240), canvas_anchor=(114, 214), ground_pin=gp) for im in frs]
 
     # Native 10-frame Order-pose Dreamina 4K Giant Smash (10 unique frames, zero duplicates, user-approved!)
-    import pack_inferno_full_clean as inf_clean
     smash_r = _extract_grid_intact(SCR_PILOT / "inferno_giant_smash_10f.png", 5, 2)
     sc_sm = 142.0 / max(1, float(np.median([inf_clean._measure_h(smash_r[0], "inferno_body"), inf_clean._measure_h(smash_r[9], "inferno_body")])))
     ord_smash = inf_clean._load_order("giant", "smash", 10, (288, 240))
@@ -1010,7 +1040,7 @@ def build_giant(pt: dict[str, Image.Image]) -> None:
         ("walk", 10, True, fin(walk)),
         ("smash", 14, False, smash_1x),
         ("stomp", 14, False, fin(stomp)),
-        ("die", 11, False, fin(die, gp=True)),
+        ("die", 11, False, die_1x),
     ])
 
 
