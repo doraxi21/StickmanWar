@@ -370,6 +370,7 @@ test('bindScreens handles two consecutive online rounds (room -> battle -> retur
     append(...nodes) { this.children.push(...nodes); },
     appendChild(n) { this.children.push(n); return n; },
     removeChild(n) { const i = this.children.indexOf(n); if (i >= 0) this.children.splice(i, 1); },
+    querySelector() { return null; },
     querySelectorAll() { return []; },
     closest() { return null; },
     focus() {},
@@ -382,6 +383,7 @@ test('bindScreens handles two consecutive online rounds (room -> battle -> retur
       if (!elements.has(id)) elements.set(id, makeEl(id));
       return elements.get(id);
     },
+    querySelector() { return null; },
     querySelectorAll() { return []; },
     createElement(tag) { return makeEl(tag); },
   };
@@ -503,5 +505,45 @@ test('two online clients create room, quickJoin via inviteCode, ready, start, an
   } finally {
     host.leave();
     guest.leave();
+  }
+});
+
+test('two real WebSocket clients pair instantly via matchmaking queue, ready, load, and enter battle', { timeout: 10000 }, async t => {
+  const server = spawn(process.execPath, ['server.mjs', '--lan'], {
+    env: { ...process.env, STICKFRONT_PORT: '0' }, stdio: ['ignore', 'pipe', 'inherit'],
+  });
+  t.after(() => server.kill());
+  const [banner] = await once(server.stdout, 'data');
+  globalThis.location = new URL(String(banner).match(/http:\/\/127\.0\.0\.1:\d+/)[0]);
+  t.after(() => { delete globalThis.location; });
+
+  const started0 = Promise.withResolvers();
+  const started1 = Promise.withResolvers();
+
+  const c0 = createOnlineClient({
+    onMessage(m) {
+      if (m.t === 'roomState' && m.room.isMatchmade && !m.room.players[m.mySide]?.ready) c0.setReady(true);
+      if (m.t === 'loadingStart') c0.sendLoadReady();
+      if (m.t === 'start') started0.resolve(m);
+    },
+  });
+  const c1 = createOnlineClient({
+    onMessage(m) {
+      if (m.t === 'roomState' && m.room.isMatchmade && !m.room.players[m.mySide]?.ready) c1.setReady(true);
+      if (m.t === 'loadingStart') c1.sendLoadReady();
+      if (m.t === 'start') started1.resolve(m);
+    },
+  });
+
+  try {
+    await c0.joinQueue({ name: 'PlayerA', pack: 'order' });
+    await c1.joinQueue({ name: 'PlayerB', pack: 'order' });
+    const [s0, s1] = await Promise.all([started0.promise, started1.promise]);
+    assert.equal(s0.displayCode, s1.displayCode);
+    assert.notEqual(s0.packs[0], s0.packs[1]);
+    assert.equal(s0.pauseLimit, 2);
+  } finally {
+    c0.leave();
+    c1.leave();
   }
 });

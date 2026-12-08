@@ -70,6 +70,10 @@ export function createRoomManager({
     return code;
   }
 
+  function randomSecret(len = 12) {
+    return Array.from({ length: len }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join('');
+  }
+
   function send(conn, msg) {
     if (conn && !conn.closed) conn.send(typeof msg === 'string' ? msg : JSON.stringify(msg));
   }
@@ -430,11 +434,15 @@ export function createRoomManager({
       } else if (m.t === 'queueJoin') {
         leave();
         removeFromQueue(cl);
+        for (let i = matchQueue.length - 1; i >= 0; i--) {
+          if (matchQueue[i].cl.conn.closed) matchQueue.splice(i, 1);
+        }
         const nick = cleanText(m.name, 16, 'ChiếnBinh');
         const pack = packIds.includes(m.pack) ? m.pack : packIds[0];
         matchQueue.push({ cl, name: nick, pack });
         if (matchQueue.length < 2) {
           send(conn, { t: 'queueStatus', searching: true });
+          log(`[queue] "${nick}" joined (waiting=${matchQueue.length})`);
         } else {
           const p0 = matchQueue.shift();
           const p1 = matchQueue.shift();
@@ -445,7 +453,7 @@ export function createRoomManager({
             displayCode,
             inviteCode,
             name: `Ghép Trận #${displayCode}`,
-            password: generateUniqueCode() + generateUniqueCode(),
+            password: randomSecret(12),
             isMatchmade: true,
             mapId: mapIds[Math.floor(Math.random() * mapIds.length)],
             pauseLimit: 2,

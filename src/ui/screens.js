@@ -44,6 +44,7 @@ export function bindScreens({ sim, renderer, audio, audioEngine = null, menuBack
   let prepTick = null;
   let queueStartedAt = 0;
   let queueTick = null;
+  let queueAckTimer = null;
   let loadState = null; // { rafId, targetPct, visualPct, lastSentPct, readySent, peerPct, frame, animAcc, lastTs, sprite, mySide }
 
   const battleHud = document.getElementById('battleHud');
@@ -72,6 +73,7 @@ export function bindScreens({ sim, renderer, audio, audioEngine = null, menuBack
   const joinRoomPassErr = document.getElementById('joinRoomPassErr');
   const modalMatchmaking = document.getElementById('modalMatchmaking');
   const matchmakeTimer = document.getElementById('matchmakeTimer');
+  const matchmakeHint = modalMatchmaking ? modalMatchmaking.querySelector('.matchmake-hint') : null;
   const cancelMatchmakeBtn = document.getElementById('cancelMatchmakeBtn');
   const matchmakeBtn = document.getElementById('matchmakeBtn');
 
@@ -187,6 +189,8 @@ export function bindScreens({ sim, renderer, audio, audioEngine = null, menuBack
   function stopQueueTimer() {
     if (queueTick) clearInterval(queueTick);
     queueTick = null;
+    if (queueAckTimer) clearTimeout(queueAckTimer);
+    queueAckTimer = null;
   }
 
   function startQueueTimer() {
@@ -753,9 +757,13 @@ export function bindScreens({ sim, renderer, audio, audioEngine = null, menuBack
       setScreen('online');
       if (onlineStatus) onlineStatus.textContent = m.msg || 'Bạn đã rời khỏi phòng.';
     } else if (m.t === 'queueStatus') {
+      if (queueAckTimer) { clearTimeout(queueAckTimer); queueAckTimer = null; }
       if (m.searching) {
-        openOnlineModal(modalMatchmaking);
-        startQueueTimer();
+        if (matchmakeHint) matchmakeHint.textContent = 'Đang tìm đối thủ...';
+        if (activeOnlineModal !== modalMatchmaking) {
+          openOnlineModal(modalMatchmaking);
+          startQueueTimer();
+        }
       } else if (activeOnlineModal === modalMatchmaking) {
         closeOnlineModals();
       }
@@ -999,8 +1007,14 @@ export function bindScreens({ sim, renderer, audio, audioEngine = null, menuBack
   if (matchmakeBtn && online) {
     matchmakeBtn.onclick = () => {
       audio.playUiBlip(700, 0.08);
+      if (matchmakeHint) matchmakeHint.textContent = 'Đang kết nối hàng đợi...';
       openOnlineModal(modalMatchmaking);
       startQueueTimer();
+      queueAckTimer = setTimeout(() => {
+        if (activeOnlineModal === modalMatchmaking && matchmakeHint) {
+          matchmakeHint.textContent = 'Server chưa phản hồi ghép trận — hãy tắt (Ctrl+C) và chạy lại npm run start:lan!';
+        }
+      }, 3000);
       online.client.joinQueue({ name: getNickname(), pack: playerPack }).catch(err => {
         closeOnlineModals();
         if (onlineStatus) onlineStatus.textContent = `Lỗi kết nối: ${err.message}`;
