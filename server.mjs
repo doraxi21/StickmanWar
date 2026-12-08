@@ -29,6 +29,11 @@ const server = createServer(async (req, res) => {
     return;
   }
   const rawPath = decodeURIComponent((req.url || '/').split('?')[0]);
+  if (rawPath === '/health') {
+    res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' });
+    res.end(req.method === 'HEAD' ? undefined : 'ok');
+    return;
+  }
   const rel = rawPath === '/' ? '/index.html' : rawPath;
   if (!ALLOWED_PREFIXES.some(p => rel === p || rel.startsWith(p))) {
     res.writeHead(404);
@@ -44,9 +49,11 @@ const server = createServer(async (req, res) => {
   try {
     const body = await readFile(fullPath);
     const ct = MIME[extname(fullPath).toLowerCase()] || 'application/octet-stream';
+    const isCloud = Boolean(process.env.PORT);
+    const cacheable = isCloud && (rel.startsWith('/assets/') || rel.startsWith('/ui/fonts/'));
     res.writeHead(200, {
       'Content-Type': ct,
-      'Cache-Control': 'no-store',
+      'Cache-Control': cacheable ? 'public, max-age=86400' : 'no-store',
       'X-Content-Type-Options': 'nosniff',
     });
     res.end(req.method === 'HEAD' ? undefined : body);
@@ -68,11 +75,12 @@ server.on('error', error => {
 });
 
 const lan = process.argv.includes('--lan');
-const host = lan ? '0.0.0.0' : '127.0.0.1';
+const isCloud = Boolean(process.env.PORT);
+const host = (lan || isCloud) ? '0.0.0.0' : '127.0.0.1';
 const port = Number(process.env.PORT ?? process.env.STICKFRONT_PORT ?? 4173);
 server.listen(port, host, () => {
   const p = server.address().port;
-  console.log(`StickmanWar HD Hi-Bit: http://127.0.0.1:${p}`);
+  console.log(`StickmanWar HD Hi-Bit: http://${host === '0.0.0.0' ? '127.0.0.1' : host}:${p}`);
   if (lan) {
     const ips = Object.values(networkInterfaces()).flat()
       .filter(n => n && n.family === 'IPv4' && !n.internal)

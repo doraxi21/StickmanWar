@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: stickman-war
+    runtime: node
+    region: singapore
+    plan: free
+    buildCommand: npm run build:render
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: ASSETS_ARCHIVE_URL
+        sync: false

@@ -5,6 +5,9 @@ __pycache__/
 
 # Generated runtime assets & review outputs (NEVER commit PNG/GIF/JPG binaries!)
 assets/
+assets.tar.gz
+assets.zip
+.assets_download.*
 dist/
 drafts/**/out/
 

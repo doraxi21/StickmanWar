@@ -549,3 +549,20 @@ test('two real WebSocket clients pair instantly via matchmaking queue, ready, lo
     c1.leave();
   }
 });
+
+test('server exposes /health 200 OK and serves cacheable assets in cloud PORT mode', { timeout: 10000 }, async t => {
+  const server = spawn(process.execPath, ['server.mjs'], {
+    env: { ...process.env, PORT: '0' }, stdio: ['ignore', 'pipe', 'inherit'],
+  });
+  t.after(() => server.kill());
+  const [banner] = await once(server.stdout, 'data');
+  const baseUrl = String(banner).match(/http:\/\/127\.0\.0\.1:\d+/)[0];
+
+  const healthRes = await fetch(`${baseUrl}/health`);
+  assert.equal(healthRes.status, 200);
+  assert.equal(await healthRes.text(), 'ok');
+
+  const assetRes = await fetch(`${baseUrl}/assets/ui/logo_stickmanwar.png`, { method: 'HEAD' });
+  assert.equal(assetRes.status, 200);
+  assert.match(assetRes.headers.get('cache-control') || '', /max-age=86400/);
+});
