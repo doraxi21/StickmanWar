@@ -111,12 +111,9 @@ class MainProjectAssetsTest(unittest.TestCase):
             for unit in ("miner", "sword", "archer", "sparta", "mage", "giant"):
                 udir = ASSETS / "units" / pack / unit
                 manifest = json.loads((udir / "manifest.json").read_text(encoding="utf-8"))
-                if pack == "sylvan":
+                if pack in ("sylvan", "inferno"):
                     self.assertEqual(manifest.get("version"), "v7_dreamina_order_pose", f"{pack}/{unit}")
                     self.assertEqual(manifest.get("art_source"), "dreamina_seedream_5.5_order_pose", f"{pack}/{unit}")
-                elif pack == "inferno":
-                    self.assertEqual(manifest.get("version"), "v6_order_rig_hibit", f"{pack}/{unit}")
-                    self.assertEqual(manifest.get("art_source"), "order_skeleton_hibit_from_dreamina_masters", f"{pack}/{unit}")
                 for a in manifest["actions"]:
                     sheet_path = udir / a["sheet"]
                     self.assertTrue(sheet_path.exists(), f"{pack}/{unit}/{a['sheet']}")
