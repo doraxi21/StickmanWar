@@ -3,7 +3,7 @@
   "group": "concepts_expansion",
   "created_at": "2026-12-07",
   "note": "Committed provenance for the 6 HD Hi-Bit concept boards (2 Home UI/Backgrounds, 4 Campaign Maps, 2 Expansion Packs) and the procedural HD 6400x720 map generator.",
-  "procedural_generator": "scripts/build_forge_assets.py (maps/UI/statues) + scripts/units/pack_sylvan_full_clean.py (all 6 Sylvan units intact Dreamina 4K + Order body-lock) + scripts/units/pack_inferno_full_clean.py (all 6 Inferno units intact Dreamina 4K + Order body-lock + 10f Giant Smash)",
+  "procedural_generator": "scripts/build_forge_assets.py (maps/UI/statues) + scripts/units/pack_sylvan_full_clean.py (all 6 Sylvan units intact Dreamina 4K + Order body-lock) + scripts/units/build_inferno_order_rig_v8.py (all 6 Inferno units Order 2-bone IK skeleton + Dreamina 2K/4K parts & VFX + native 10f Giant Smash)",
   "outputs_runtime_gitignored": [
     "assets/ui/{home_bg_midnight,home_bg_golden_dawn,logo_stickmanwar,pack_card_order,pack_card_chaos,pack_card_sylvan,pack_card_inferno}.png",
     "assets/props/statues/{statue_sylvan,statue_inferno}.png",

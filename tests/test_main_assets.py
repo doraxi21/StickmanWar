@@ -111,9 +111,17 @@ class MainProjectAssetsTest(unittest.TestCase):
             for unit in ("miner", "sword", "archer", "sparta", "mage", "giant"):
                 udir = ASSETS / "units" / pack / unit
                 manifest = json.loads((udir / "manifest.json").read_text(encoding="utf-8"))
-                if pack in ("sylvan", "inferno"):
+                if pack == "sylvan":
                     self.assertEqual(manifest.get("version"), "v7_dreamina_order_pose", f"{pack}/{unit}")
                     self.assertEqual(manifest.get("art_source"), "dreamina_seedream_5.5_order_pose", f"{pack}/{unit}")
+                elif pack == "inferno":
+                    self.assertEqual(manifest.get("version"), "v8_order_ik_dreamina_hybrid", f"{pack}/{unit}")
+                    self.assertEqual(manifest.get("art_source"), "order_ik_skeleton_with_dreamina_4k_parts", f"{pack}/{unit}")
+                    # Verify every Inferno action matches Order's exact frame count (no blank tail frames)
+                    ord_manifest = json.loads((ASSETS / "units" / "order" / unit / "manifest.json").read_text(encoding="utf-8"))
+                    ord_counts = {oa["action"]: oa["frames"] for oa in ord_manifest["actions"]}
+                    inf_counts = {ia["action"]: ia["frames"] for ia in manifest["actions"]}
+                    self.assertEqual(inf_counts, ord_counts, f"inferno/{unit} frame counts must match order/{unit}")
                 for a in manifest["actions"]:
                     sheet_path = udir / a["sheet"]
                     self.assertTrue(sheet_path.exists(), f"{pack}/{unit}/{a['sheet']}")
