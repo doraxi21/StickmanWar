@@ -1,9 +1,0 @@
-Create exactly ONE wide landscape image (16:9 aspect).
-
-Style: premium 16-bit pixel art (SNES era) for a side-view stickman strategy game, crisp visible chunky pixels, limited palette, strong silhouettes, 3-tone cel shading, no smooth gradients, no blur. No characters, no stickmen, no units, no weapons, no health bars, no UI, no text, no letters, no numbers, no logo, no watermark, no border, no frame.
-
-Subject: "Pale Marsh" battlefield background concept. A bright shallow marsh with white salt-crusted mud and pale reeds. Clear depth layers: far low hills fading into pale mist with faint light dead tree trunks; a middle layer of pale teal shallow water, raised white peat islands and small bright bubbles; a foreground band of flat cream-white dry mud forming the playable battlefront. Group three to five raised pale islands in the centre so groups naturally form, while keeping one clear walkable corridor through the middle. Reeds grow only along the banks. Water and bubbles are painted patterns on the ground band, not a transparent cut-out of the lower half. Do not draw castles or buildings.
-
-Palette and mood: chalk white, pale cream, light aqua-teal water, straw-yellow reeds, light grey-brown mud, pale grey-white sky. Overcast but bright daylight, high overall luminance. No murky green or dark sulfur yellow, no snow or ice blue, no purple-grey rock, no desert ochre, no deep moss green.
-
-Composition: panoramic 16:9, horizon in upper third, clear readable layers, a broad bright ground strip across the middle-lower image, no dark foreground mass, no large close-up object blocking the ground. The playable ground must stay bright so a black stickman silhouette reads clearly against it.

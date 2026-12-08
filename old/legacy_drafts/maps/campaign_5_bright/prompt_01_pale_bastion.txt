@@ -1,9 +1,0 @@
-Create exactly ONE wide landscape image (16:9 aspect).
-
-Style: premium 16-bit pixel art (SNES era) for a side-view stickman strategy game, crisp visible chunky pixels, limited palette, strong silhouettes, 3-tone cel shading, no smooth gradients, no blur. No characters, no stickmen, no units, no weapons, no health bars, no UI, no text, no letters, no numbers, no logo, no watermark, no border, no frame.
-
-Subject: "Pale Bastion" battlefield background concept. A pale limestone fortress under siege: high bright stone walls stand at the left and right ends, with one large breach in the middle forming the only passage. Clear depth layers: far pale blue-grey sky and faint light stone hills; a middle layer of stacked ivory limestone blocks, broken parapets, long cracks and small falling chalk fragments; a foreground band of flat pale stone courtyard forming a highly visible playable ground strip. Keep the central breach open and readable left to right. Place rubble only near the outer edges so it does not block the walking lane. Do not draw any character, gate mechanism, castle flags or structures that close the pass.
-
-Palette and mood: bright ivory and chalk-white limestone, pale cool grey, warm light grey shadows, faint ochre dust inside cracks, pale blue-grey sky. Clear daylight, high overall luminance. No snow, no ice blue, no purple-grey rock, no desert ochre, no deep green.
-
-Composition: panoramic 16:9, horizon in upper third, clear readable layers, a broad bright ground strip across the middle-lower image, no dark foreground mass, no large close-up object blocking the passage. The playable ground must stay bright so a black stickman silhouette reads clearly against it.

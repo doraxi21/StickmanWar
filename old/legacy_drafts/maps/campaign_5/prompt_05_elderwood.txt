@@ -1,9 +1,0 @@
-Create exactly ONE wide landscape image (16:9 aspect).
-
-Style: premium 16-bit pixel art (SNES era) for a side-view stickman strategy game, crisp visible chunky pixels, limited palette, strong silhouettes, 3-tone cel shading, no smooth gradients, no blur. No characters, no stickmen, no units, no health bars, no UI, no text, no letters, no numbers, no logo, no watermark, no border, no frame.
-
-Subject: "Elderwood" battlefield background concept. An ancient forest clearing with enormous tree trunks, surface roots and a dense canopy pierced by shafts of amber light. Clear depth layers: far overlapping canopy masses fading into green mist; a middle layer of huge trunks, roots reaching in from the sides, mushrooms and ferns; a foreground band of flat decayed forest earth forming a wide open battlefront. Keep the central lane wide and unobstructed so a slow heavy unit can swing freely. Place the great trunks and root buttresses only at the left and right ends and along the upper edge, never in the middle of the walking lane. No structures or castles.
-
-Palette and mood: deep moss green, bark brown, amber light shafts, cool green canopy shadows. Humid forest daylight with soft haze between the trunks. No murky swamp green or sulfur yellow, no purple-grey stone, no desert sand or ochre, no snow or ice blue.
-
-Composition: panoramic 16:9, horizon in upper third, clear readable layers, a broad open central ground strip, both ends of the battlefield visible, no large close-up objects blocking the lane.

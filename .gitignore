@@ -25,3 +25,14 @@ old/legacy_drafts/**/finish/
 old/legacy_drafts/**/takes/
 old/legacy_drafts/**/out/
 old/legacy_drafts/**/__pycache__/
+# Local-only AI skills, legacy archive, and internal notes (keep on disk, omit from GitHub)
+.agents/
+.beanfx/
+Skills.md
+skills-lock.json
+tests/Validate-Skills.ps1
+tests/skills-installation.json
+old/
+HANDOFF.md
+PROGRESS.md
+AGENTS.md

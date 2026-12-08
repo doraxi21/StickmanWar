@@ -1,9 +1,0 @@
-﻿Create exactly ONE wide landscape image (16:9 aspect).
-
-Style: premium 16-bit pixel art (SNES era) for a side-view stickman strategy game, crisp visible chunky pixels, limited palette, strong silhouettes, 3-tone cel shading, no smooth gradients, no blur. No characters, no stickmen, no units, no health bars, no UI, no text, no letters, no numbers, no logo, no watermark, no border, no frame.
-
-Subject: "Ember Desert" battlefield background concept. A wide horizontal side-view battlefield with clear depth layers: far distant dusty sand dunes and low desert hills on the horizon, a middle layer of rocky ridges with a few dead cactus shapes and weathered boulders, and a foreground band of flat sandy ground with cracked earth patches and scattered stones. The ground forms a broad open battlefield strip across the middle-lower image suitable for two bases at left and right edges (do not draw castles). Leave generous open space in the centre for gameplay.
-
-Palette and mood: warm desert palette only - pale dusty orange sky fading to warm yellow, sand beige, ochre, terracotta, muted grey-brown rock, soft warm haze. Bright clear daylight.
-
-Composition: panoramic 16:9, horizon in upper third, clear readable layers, no dramatic close-up objects blocking the playable ground.

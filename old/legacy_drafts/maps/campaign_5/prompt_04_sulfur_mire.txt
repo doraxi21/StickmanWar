@@ -1,9 +1,0 @@
-Create exactly ONE wide landscape image (16:9 aspect).
-
-Style: premium 16-bit pixel art (SNES era) for a side-view stickman strategy game, crisp visible chunky pixels, limited palette, strong silhouettes, 3-tone cel shading, no smooth gradients, no blur. No characters, no stickmen, no units, no health bars, no UI, no text, no letters, no numbers, no logo, no watermark, no border, no frame.
-
-Subject: "Sulfur Mire" battlefield background concept. A shallow marsh battlefield with raised peat islands and sulfur mist drifting low. Clear depth layers: far low mist-covered hills with faint dead tree trunks; a middle layer of shallow water, raised peat islands and small bubbling pools; a foreground band of flat dry mud forming the playable battlefront. Group three to five raised peat islands in the centre so troops naturally bunch together when crossing, while keeping one clear walkable corridor through the middle. Dry reeds grow along the banks. The water and bubbles are painted patterns on the ground band, not a transparent cut-out of the lower half. Do not draw castles.
-
-Palette and mood: murky moss green, deep teal water, sulfur yellow deposits, dry grey-brown mud, grey-brown reeds, pale sickly haze. Overcast swamp daylight. No purple-grey limestone, no desert sand or ochre, no snow or ice blue, no deep ancient-forest green.
-
-Composition: panoramic 16:9, horizon in upper third, clear readable layers, a broad playable mud strip across the middle-lower image, central walkable corridor visible, no large close-up objects blocking the ground.

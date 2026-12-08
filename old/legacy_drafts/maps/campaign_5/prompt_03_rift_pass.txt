@@ -1,9 +1,0 @@
-Create exactly ONE wide landscape image (16:9 aspect).
-
-Style: premium 16-bit pixel art (SNES era) for a side-view stickman strategy game, crisp visible chunky pixels, limited palette, strong silhouettes, 3-tone cel shading, no smooth gradients, no blur. No characters, no stickmen, no units, no health bars, no UI, no text, no letters, no numbers, no logo, no watermark, no border, no frame.
-
-Subject: "Rift Pass" battlefield background concept. A narrow wind-cut canyon crossing the battlefield: tall layered rock walls rise at the left and right ends, and the only route through is a single central narrow pass. Clear depth layers: far jagged mountain ridges under thin wind haze; a middle layer of stacked rock shelves, sloped rock ledges and talus slopes; a foreground band of flat gravel and small stones forming the playable ground strip. Keep the central pass open and readable from left to right. Place a few rock columns only close to the outer edges to suggest a tight squeeze without blocking the main path. Do not draw castles or gates.
-
-Palette and mood: purple-grey stone, pale limestone highlights, ashen blue-grey sky, with rust-coloured accents inside rock cracks. Dry windy daylight, thin drifting dust. No desert sand or ochre, no snow or ice blue, no moss green or sulfur yellow.
-
-Composition: panoramic 16:9, horizon in upper third, clear readable layers, an obvious central corridor of playable ground, no large close-up objects blocking the pass.
