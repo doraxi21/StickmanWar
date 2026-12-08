@@ -11,8 +11,9 @@ export const SPECS = {
   sword:  { name: 'Kiếm sĩ',    cost: 125,  hp: 100,  speed: 78, range: 28,                      dmg: 14, pop: 1, power: 10, ranged: false, moveAct: 'run' },
   archer: { name: 'Cung thủ',   cost: 300,  hp: 75,   speed: 56, range: GIANT_H * 3,             dmg: 12, pop: 1, power: 16, ranged: true,  moveAct: 'run' },
   sparta: { name: 'Giáo khiên', cost: 500,  hp: 420,  speed: 55, range: 36,                      dmg: 20, pop: 2, power: 30, ranged: false, moveAct: 'run' },
-  mage:   { name: 'Pháp sư',    cost: 1200, hp: 150,  speed: 48, range: Math.round(GIANT_H * 2.5), dmg: 45, pop: 4, power: 50, ranged: true,  moveAct: 'fly' },
-  giant:  { name: 'Khổng lồ',   cost: 1500, hp: 1050, speed: 34, range: 52,                      dmg: 42, pop: 4, power: 75, ranged: false, moveAct: 'walk' },
+  mage:   { name: 'Pháp sư',      cost: 1200, hp: 150,  speed: 48, range: Math.round(GIANT_H * 2.5), dmg: 52, pop: 3, power: 50, ranged: true,  moveAct: 'fly' },
+  giant:  { name: 'Khổng lồ',     cost: 1500, hp: 1050, speed: 34, range: 52,                      dmg: 42, pop: 4, power: 75, ranged: false, moveAct: 'walk' },
+  demon:  { name: 'Quỷ Hỗn Mang', cost: 0,    hp: 115,  speed: 74, range: 28,                      dmg: 16, pop: 0, power: 12, ranged: false, moveAct: 'run', bounty: 25 },
 };
 
 export const UNIT_CLIPS = {
@@ -79,6 +80,15 @@ export const UNIT_CLIPS = {
       smash: { frames: 10, fps: 14, loop: false },
       stomp: { frames: 10, fps: 14, loop: false },
       die:   { frames: 10, fps: 11, loop: false },
+    },
+  },
+  demon: {
+    cell: [192, 160], anchor: [84, 142], scale: 0.70, headY: -50,
+    actions: {
+      idle:   { frames: 8,  fps: 10, loop: true },
+      run:    { frames: 10, fps: 15, loop: true },
+      attack: { frames: 10, fps: 18, loop: false },
+      die:    { frames: 8,  fps: 12, loop: false },
     },
   },
 };

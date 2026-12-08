@@ -33,8 +33,14 @@ export function bindHud({ sim, renderer }) {
     for (const k of SPELL_KEYS) {
       const cntEl = document.getElementById(`sp-${k}`);
       if (cntEl) cntEl.textContent = h.spells[k];
+      const cdVal = h.spellCds ? (h.spellCds[k] || 0) : 0;
+      const cdEl = document.getElementById(`cd-${k}`);
+      if (cdEl) cdEl.textContent = cdVal > 0 ? `${cdVal.toFixed(1)}s` : '';
       const slot = document.querySelector(`[data-spell="${k}"]`);
-      if (slot) slot.classList.toggle('armed', h.armedSpell === k);
+      if (slot) {
+        slot.classList.toggle('armed', h.armedSpell === k && cdVal <= 0);
+        slot.classList.toggle('on-cd', cdVal > 0);
+      }
     }
   }
 

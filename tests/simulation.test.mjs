@@ -11,8 +11,9 @@ import {
   BOT_FREE_WAVES,
 } from '../src/engine/bot_ai.js';
 import { SPECS, GIANT_H, SWORD_BODY } from '../src/config/units.js';
+import { SPELLS, SUPPLY_CRATE_GOLD } from '../src/config/spells.js';
 import { PACKS, getPlayablePackIds, createPackSelection } from '../src/config/packs.js';
-import { MAPS, getMapConfig } from '../src/config/maps.js';
+import { MAPS, ZONES, getMapConfig } from '../src/config/maps.js';
 import {
   STAGES,
   getStartingGold,
@@ -95,7 +96,7 @@ test('Statue Shield spell absorbs incoming Statue damage before HP drops', () =>
   assert.equal(sim.state.statueShieldHp[0], 250);
 });
 
-test('miners cost 0 units while combat units use 1/1/2/4/4 conversion', () => {
+test('miners cost 0 units while combat units use 1/1/2/3/4 conversion', () => {
   const sim = createSimulation({ stage: 3 });
   assert.equal(sim.getPopUsed(0), 0);
   sim.spawn('miner', 0, 24, 268, true);
@@ -105,7 +106,7 @@ test('miners cost 0 units while combat units use 1/1/2/4/4 conversion', () => {
   sim.spawn('sparta', 0, 420, 280, true);
   sim.spawn('mage', 0, 430, 280, true);
   sim.spawn('giant', 0, 440, 280, true);
-  assert.equal(sim.getPopUsed(0), 12);
+  assert.equal(sim.getPopUsed(0), 11);
 });
 
 test('archer=3x Giant, mage=2.5x Giant range & missed arrows delete within 1.0s', () => {
@@ -137,6 +138,11 @@ test('directional spells are free on own half and capped at highest ally + 1 Gia
   assert.equal(sim.castSpellAt('lightning', 2200, 280, 0, false), false);
   assert.equal(sim.state.spells.lightning, 2);
   assert.equal(sim.castSpellAt('lightning', 1820, 280, 0, false), true);
+  // Immediately blocked by 2.5s per-slot cast cooldown
+  assert.equal(sim.castSpellAt('lightning', 600, 280, 0, false), false);
+  assert.equal(sim.state.spells.lightning, 1);
+  // After cooldown elapses, second cast succeeds
+  for (let i = 0; i < 80; i++) sim.step(1 / 30);
   assert.equal(sim.castSpellAt('lightning', 600, 280, 0, false), true);
   assert.equal(sim.state.spells.lightning, 0);
 });
@@ -357,7 +363,7 @@ test('Bot HP-tier free reinforcement waves spawn exact counts per tier, bypass 2
     assert.deepEqual(counts, tc.expected, `Phase ${tc.phase} free wave mismatch`);
 
     if (tc.phase === 4) {
-      assert.equal(sim.getPopUsed(1), 32, 'Phase 4 free wave (32 units) must bypass 24-unit cap');
+      assert.equal(sim.getPopUsed(1), 29, 'Phase 4 free wave (29 units with 3-pop Mage) must bypass 24-unit cap');
       // Normal purchase must still be blocked while >= 24 units!
       assert.equal(sim.spawn('sword', 1, 3180, 280, false), false);
       // Cooldown must be 60s and must NOT re-trigger before 60s elapse
@@ -427,5 +433,140 @@ test('simulation emits audio event hooks and audio engine operates cleanly in he
   eng.setMode('battle');
   assert.equal(eng.mode, 'battle');
   eng.playSfx('spawn');
+  eng.playSfx('event_warn');
+  eng.playSfx('event_chaos');
+  eng.playSfx('event_wind');
+  eng.playSfx('event_meteor');
   eng.destroy();
+});
+
+test('miner awards +25 gold per pickaxe strike with golden popup and supply crate awards 700 gold', () => {
+  const sim = createSimulation({ stage: 1, mode: 'online' });
+  sim.state.units.length = 0;
+  sim.state.gold = 0;
+  const mine0 = sim.state.mines[0];
+  sim.spawn('miner', 0, mine0.x - 44, mine0.y + 4, true);
+
+  // Step ~0.8s (1 full mine swing -> frame 5 triggers +25 gold + popup)
+  let sawPopup = false;
+  for (let i = 0; i < 25; i++) {
+    sim.step(1 / 30);
+    if (sim.state.popups.some(p => p.text === '+25◆')) sawPopup = true;
+  }
+  assert.equal(sawPopup, true, 'Expected miner strike to spawn +25◆ popup');
+  // Passive gold over 25/30s is 10, plus 1 strike of 25 -> ~35
+  assert.ok(sim.state.gold >= 34 && sim.state.gold <= 37, `Expected ~35 gold after 1 strike, got ${sim.state.gold.toFixed(2)}`);
+
+  // Supply crate delivers exact 700 gold
+  assert.equal(SUPPLY_CRATE_GOLD, 700);
+  sim.state.units.length = 0;
+  sim.state.gold = 100;
+  sim.spawn('sword', 0, ZONES.STATUE_L + 10, 270, true);
+  const carrier = sim.state.units[0];
+  sim.state.crate = { x: carrier.x, y: carrier.y, dropY: carrier.y, rewardType: 'gold', carrierId: carrier.id };
+  sim.step(1 / 30);
+  assert.equal(sim.state.crate, null);
+  assert.ok(sim.state.gold >= 800 && sim.state.gold < 805, `Expected +700 crate gold, got ${sim.state.gold.toFixed(2)}`);
+});
+
+test('mage buff (1200 gold, 3 pop, 1.5s cd, 52 dmg fast fireball) and spell cooldowns/balance', () => {
+  assert.equal(SPECS.mage.cost, 1200);
+  assert.equal(SPECS.mage.pop, 3);
+  assert.equal(SPECS.mage.dmg, 52);
+
+  assert.equal(SPELLS.shield.cooldown, 2.0);
+  assert.equal(SPELLS.statueShield.cooldown, 2.0);
+  assert.equal(SPELLS.slow.cooldown, 1.0);
+  assert.equal(SPELLS.slow.duration, 5.5);
+  assert.equal(SPELLS.slow.tickDmg, 5);
+  assert.equal(SPELLS.slow.slowMul, 0.4);
+  assert.equal(SPELLS.lightning.cooldown, 2.5);
+  assert.equal(SPELLS.lightning.dmg, 90);
+  assert.equal(SPELLS.explosion.cooldown, 3.6);
+  assert.equal(SPELLS.explosion.dmg, 110);
+
+  const sim = createSimulation({ stage: 3, mode: 'online' });
+  sim.state.units.length = 0;
+  sim.state.gold = 5000;
+  sim.spawn('giant', 1, 1000, 280, true);
+  const giant = sim.state.units[0];
+
+  // Stockpile & cast lightning (90 dmg, 2.5s CD), verify other spell slots remain castable & buying still allowed on CD
+  sim.buySpell('lightning', 0);
+  sim.buySpell('explosion', 0);
+  assert.equal(sim.castSpellAt('lightning', 1000, 280, 0, false), true);
+  assert.equal(giant.hp, 1050 - 90);
+  assert.ok(sim.state.spellCds[0].lightning > 2.4);
+  assert.equal(sim.buySpell('lightning', 0), true, 'Buying stockpile while on cooldown must still work');
+  assert.equal(sim.castSpellAt('lightning', 1000, 280, 0, false), false, 'Recasting same slot during cooldown must fail');
+  assert.equal(sim.castSpellAt('explosion', 1000, 280, 0, false), true, 'Other spell slots have independent cooldowns');
+  assert.equal(giant.hp, 1050 - 90 - 110);
+  assert.ok(sim.state.spellCds[0].explosion > 3.5);
+
+  // Ice slow deals 5 dmg per 0.5s and slows movement by 60% (0.4x)
+  sim.buySpell('slow', 0);
+  const hpBeforeIce = giant.hp;
+  assert.equal(sim.castSpellAt('slow', 1000, 280, 0, false), true);
+  assert.equal(sim.state.iceZones[0].life, 5.5);
+  for (let i = 0; i < 16; i++) sim.step(1 / 30); // >0.5s
+  assert.equal(giant.hp, hpBeforeIce - 5);
+  assert.ok(giant.slowTimer > 0);
+});
+
+test('battlefield events: Chaos Demon horde scales 10->20 with +25 bounty, Wind boosts mine/move/atk, Meteors hit DEF_L..DEF_R', () => {
+  // 1. Chaos Event: wave 1 = 10 demons (5v5), wave 6+ caps at 20 (10v10), bounty = +25 gold
+  const sim = createSimulation({ stage: 3, mode: 'online' });
+  sim.state.units.length = 0;
+  sim.state.gold = 0;
+  sim.triggerRandomEvent('chaos', { immediate: true });
+  const wave1 = sim.state.units.filter(u => u.type === 'demon' && u.side === 2);
+  assert.equal(wave1.length, 10);
+  assert.equal(wave1.filter(d => d.targetSide === 0).length, 5);
+  assert.equal(wave1.filter(d => d.targetSide === 1).length, 5);
+  assert.equal(sim.getPopUsed(0), 0);
+  assert.equal(sim.getPopUsed(1), 0);
+
+  // Killing a Chaos Demon grants +25 gold bounty to the killer side
+  sim.damageUnit(wave1[0], 500, wave1[0].x - 20, false, 0);
+  sim.step(1 / 30);
+  assert.ok(sim.state.gold >= 25 && sim.state.gold < 26, `Expected +25 bounty for killing demon, got ${sim.state.gold}`);
+
+  // Scale up past wave 6 -> capped at 20 demons (10 per side)
+  sim.state.chaosWaveCount = 8;
+  sim.state.units.length = 0;
+  sim.triggerRandomEvent('chaos', { immediate: true });
+  const cappedWave = sim.state.units.filter(u => u.type === 'demon' && u.side === 2);
+  assert.equal(cappedWave.length, 20);
+  assert.equal(cappedWave.filter(d => d.targetSide === 0).length, 10);
+  assert.equal(cappedWave.filter(d => d.targetSide === 1).length, 10);
+
+  // 2. Surging Wind Event: boosts combat speed (+30%) & miner strike frequency (+40%)
+  const sNormal = createSimulation({ stage: 1, mode: 'online' });
+  const sWind = createSimulation({ stage: 1, mode: 'online' });
+  sNormal.state.units.length = 0;
+  sWind.state.units.length = 0;
+  sNormal.setOrder('attack');
+  sWind.setOrder('attack');
+  sNormal.spawn('sword', 0, 800, 280, true);
+  sWind.spawn('sword', 0, 800, 280, true);
+  sWind.triggerRandomEvent('wind', { immediate: true });
+  for (let i = 0; i < 30; i++) { sNormal.step(1 / 30); sWind.step(1 / 30); }
+  const distNorm = sNormal.state.units[0].x - 800;
+  const distWind = sWind.state.units[0].x - 800;
+  assert.ok(distWind > distNorm * 1.22, `Expected Wind +30% speed boost: wind=${distWind.toFixed(1)} vs norm=${distNorm.toFixed(1)}`);
+
+  // 3. Meteor Shower Event: spawns strictly within [DEF_L, DEF_R] and deals 70 AoE damage on impact
+  const sMet = createSimulation({ stage: 1, mode: 'online' });
+  sMet.state.units.length = 0;
+  sMet.triggerRandomEvent('meteor', { immediate: true });
+  for (let i = 0; i < 12; i++) sMet.spawnMeteorStrike();
+  assert.equal(sMet.state.meteors.length, 12);
+  for (const m of sMet.state.meteors) {
+    assert.ok(m.x >= ZONES.DEF_L && m.x <= ZONES.DEF_R, `Meteor x=${m.x} outside [DEF_L, DEF_R]`);
+  }
+  sMet.state.meteors.length = 0;
+  sMet.spawn('giant', 0, 1400, 280, true);
+  sMet.spawnMeteorStrike(1400, 280);
+  for (let i = 0; i < 50; i++) sMet.step(1 / 30); // > 1.1s warn + 0.28s fall
+  assert.equal(sMet.state.units[0].hp, 1050 - 70);
 });

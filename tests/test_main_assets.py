@@ -142,6 +142,18 @@ class MainProjectAssetsTest(unittest.TestCase):
         self.assertEqual(len(job_state["masters"]), 12)
         self.assertEqual(len(job_state["sheets"]), 36)
 
+        # 3b2. Neutral Chaos Event Demon artwork & provenance
+        demon_dir = ASSETS / "units" / "event_demon"
+        demon_manifest = json.loads((demon_dir / "manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(demon_manifest.get("unit"), "demon")
+        self.assertTrue((ROOT / "drafts" / "image_recipes" / "event_demon" / "provenance.json").exists())
+        for da in demon_manifest["actions"]:
+            dsheet = demon_dir / da["sheet"]
+            self.assertTrue(dsheet.exists(), f"event_demon/{da['sheet']}")
+            with Image.open(dsheet) as dim:
+                self.assertEqual(dim.size, (da["frameSize"][0] * da["frames"], da["frameSize"][1]))
+                self.assertIsNotNone(dim.getbbox())
+
         # 3c. Regression guard: Sylvan Giant idle/walk/stomp match smash height and have connected silhouettes (no sheared waist)
         sg_dir = ASSETS / "units" / "sylvan" / "giant"
         with Image.open(sg_dir / "smash" / "smash_sheet_1x.png") as sm_im:

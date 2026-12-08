@@ -19,19 +19,21 @@ export function mirrorState(s) {
   for (const u of s.units) {
     u.x = mx(u.x);
     u.facing = -u.facing;
-    u.side = 1 - u.side;
+    if (u.side === 0 || u.side === 1) u.side = 1 - u.side;
+    if (u.targetSide === 0 || u.targetSide === 1) u.targetSide = 1 - u.targetSide;
     if (typeof u.leapTargetX === 'number') u.leapTargetX = mx(u.leapTargetX);
     if (u.microOrder && typeof u.microOrder.x === 'number') u.microOrder.x = mx(u.microOrder.x);
     if (u.mine >= 0) u.mine = (u.mine + half) % s.mines.length;
   }
-  for (const c of s.corpses) { c.x = mx(c.x); c.facing = -c.facing; c.side = 1 - c.side; }
+  for (const c of s.corpses) { c.x = mx(c.x); c.facing = -c.facing; if (c.side === 0 || c.side === 1) c.side = 1 - c.side; }
   for (const a of s.arrows) {
     a.x = mx(a.x); a.prevX = mx(a.prevX); a.vx = -a.vx;
-    a.angle = Math.PI - a.angle; a.side = 1 - a.side;
+    a.angle = Math.PI - a.angle; if (a.side === 0 || a.side === 1) a.side = 1 - a.side;
   }
-  for (const p of s.spears) { p.x = mx(p.x); p.dir = -p.dir; p.side = 1 - p.side; }
-  for (const f of s.fireballs) { f.x = mx(f.x); f.tx = mx(f.tx); f.vx = -f.vx; f.side = 1 - f.side; }
-  for (const z of s.iceZones) { z.x = mx(z.x); z.side = 1 - z.side; }
+  for (const p of s.spears) { p.x = mx(p.x); p.dir = -p.dir; if (p.side === 0 || p.side === 1) p.side = 1 - p.side; }
+  for (const f of s.fireballs) { f.x = mx(f.x); f.tx = mx(f.tx); f.vx = -f.vx; if (f.side === 0 || f.side === 1) f.side = 1 - f.side; }
+  for (const z of s.iceZones) { z.x = mx(z.x); if (z.side === 0 || z.side === 1) z.side = 1 - z.side; }
+  for (const m of s.meteors || []) { m.x = mx(m.x); }
   for (const list of [s.mageExplosions, s.mushrooms, s.lightnings, s.chestBursts]) {
     for (const o of list) o.x = mx(o.x);
   }
@@ -47,7 +49,7 @@ export function mirrorState(s) {
   swapKeys(s, 'spells', 'botSpells');
   swapKeys(s, 'order', 'enemyOrder');
   swapKeys(s, 'toast', 'toast2');
-  for (const k of ['hp', 'maxHp', 'statueShieldHp', 'statueShieldTimer']) {
+  for (const k of ['hp', 'maxHp', 'statueShieldHp', 'statueShieldTimer', 'spellCds']) {
     if (s[k]) s[k] = [s[k][1], s[k][0]];
   }
   if (s.winner === 0 || s.winner === 1) s.winner = 1 - s.winner;
@@ -357,6 +359,8 @@ export function createOnlineClient({ onHudUpdate = null, onEvent = null, onMessa
       if (!sp) return;
       if (s.armedSpell === key) { s.armedSpell = null; local.notifyHud(); return; }
       if (s.spells[key] <= 0) { setToast(`Chưa có ${sp.name} — bấm dấu [+] góc phải trên để mua!`, '#e99981', 2.2); return; }
+      const cdLeft = s.spellCds && s.spellCds[0] ? (s.spellCds[0][key] || 0) : 0;
+      if (cdLeft > 0) { setToast(`${sp.name} đang hồi chiêu (${cdLeft.toFixed(1)}s)!`, '#e99981', 1.6); return; }
       if (sp.instant) { cmd({ type: 'cast', key, x: toServerX(ZONES.STATUE_L), y: 268 }); return; }
       s.armedSpell = key;
       s.microOrderMode = null;

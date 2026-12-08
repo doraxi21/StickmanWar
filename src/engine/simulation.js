@@ -1,12 +1,22 @@
 // Pure headless Stickfront Battle Simulation (zero DOM dependency — runs identically in browser & Node tests!)
 
 import { SPECS, UNIT_CLIPS, MAX_MINERS, MAX_POP, GIANT_H, SWORD_BODY, ARROW_GRAVITY } from '../config/units.js';
-import { SPELLS, SPELL_KEYS, MAX_STATUE_SHIELD } from '../config/spells.js';
+import { SPELLS, SPELL_KEYS, MAX_STATUE_SHIELD, SUPPLY_CRATE_GOLD } from '../config/spells.js';
 import { VIEW_W, VIEW_H, WORLD_W, CENTER_X, GROUND_TOP, GROUND_BOT, ZONES, getMapConfig } from '../config/maps.js';
 import { STAGES, getUnitCost, getStatueMaxHp, getStartingGold, getPassiveGoldRate, getMinerGoldRate } from '../config/stages.js';
 import { stepBotAI } from './bot_ai.js';
 
 const { SAFE_L, STATUE_L, DEF_L, ATK_L, ATK_R, DEF_R, STATUE_R, SAFE_R } = ZONES;
+const EVENT_TYPES = ['chaos', 'wind', 'meteor'];
+const WIND_MINE_MUL = 1.4;
+const WIND_MOVE_MUL = 1.3;
+const WIND_ATK_MUL = 1.15;
+const METEOR_RADIUS = 75;
+const METEOR_DMG = 70;
+
+function makeZeroSpellBag() {
+  return { shield: 0, statueShield: 0, slow: 0, lightning: 0, explosion: 0 };
+}
 
 export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_frost', onHudUpdate = null, onEvent = null } = {}) {
   let state = null;
@@ -49,12 +59,15 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
       botPower: getPower(1),
       botPhase: state.botPhase,
       spells: { ...state.spells },
+      spellCds: { ...state.spellCds[0] },
       armedSpell: state.armedSpell,
       microMode: state.microMode,
       microOrderMode: state.microOrderMode,
       selectedCount: state.selectedIds.size,
       crateTimer: state.crate ? 0 : Math.ceil(state.crateTimer),
       crateActive: !!state.crate,
+      activeEvent: state.activeEvent ? { type: state.activeEvent.type, title: state.activeEvent.title, color: state.activeEvent.color, timer: state.activeEvent.timer, maxTimer: state.activeEvent.maxTimer } : null,
+      eventWarning: state.eventWarning ? { type: state.eventWarning.type, title: state.eventWarning.title, color: state.eventWarning.color, timer: state.eventWarning.timer } : null,
       winner: state.winner,
     });
   }
@@ -120,9 +133,18 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
       toast: { text: stg.title, color: '#81c8cb', life: 2.2 },
       toast2: { text: currentMode === 'online' ? 'ONLINE 1v1' : stg.title, color: '#81c8cb', life: 2.2 },
 
-      spells: { shield: 0, statueShield: 0, slow: 0, lightning: 0, explosion: 0 },
-      botSpells: { shield: 0, statueShield: 0, slow: 0, lightning: 0, explosion: 0 },
+      spells: makeZeroSpellBag(),
+      botSpells: makeZeroSpellBag(),
+      spellCds: [makeZeroSpellBag(), makeZeroSpellBag()],
       armedSpell: null,
+
+      eventTimer: 52.0,
+      eventCount: 0,
+      chaosWaveCount: 0,
+      lastEventType: null,
+      eventWarning: null,
+      activeEvent: null,
+      meteors: [],
 
       microMode: false,
       microOrderMode: null,
@@ -189,7 +211,7 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
     return state.units.filter(u => u.side === side && u.type === 'miner' && u.hp > 0).length;
   }
 
-  function spawn(type, side, cx, cy, free = false, { bypassPopCap = false } = {}) {
+  function spawn(type, side, cx, cy, free = false, { bypassPopCap = false, targetSide = null } = {}) {
     const spec = SPECS[type];
     if (!spec || state.winner !== null) return false;
     if (type === 'miner' && countMiners(side) >= MAX_MINERS) {
@@ -200,7 +222,7 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
       if (isHuman(side) && !free) setToast(`Không đủ giới hạn unit (${getPopUsed(side)}/${MAX_POP} unit, cần +${spec.pop})!`, '#e99981', 2.0, side);
       return false;
     }
-    const cost = getUnitCost(type, side, state.stage, SPECS, state.mode);
+    const cost = free ? 0 : getUnitCost(type, side, state.stage, SPECS, state.mode);
     if (!free) {
       if (side === 0) {
         if (state.gold < cost) return false;
@@ -217,6 +239,7 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
     const mineIdx = type === 'miner'
       ? state.mines.findIndex((m, idx) => m.side === side && !state.units.some(u => u.hp > 0 && u.mine === idx))
       : -1;
+    const initFacing = side === 2 ? (targetSide === 0 ? -1 : 1) : (side === 0 ? 1 : -1);
 
     state.units.push({
       id, side, type, x, y,
@@ -224,7 +247,9 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
       shieldHp: 0, shieldTimer: 0,
       slowTimer: 0, stunTimer: 0,
       lastCombatTime: -99,
-      facing: side === 0 ? 1 : -1,
+      lastHitBySide: null,
+      targetSide: side === 2 ? (targetSide === 0 ? 0 : 1) : null,
+      facing: initFacing,
       action: 'idle',
       frame: 0,
       animAcc: 0,
@@ -403,6 +428,11 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
       setToast(`Chưa có ${sp.name} — bấm dấu [+] góc phải trên để mua!`, '#e99981', 2.2);
       return;
     }
+    const cdLeft = state.spellCds[0][key] || 0;
+    if (cdLeft > 0) {
+      setToast(`${sp.name} đang hồi chiêu (${cdLeft.toFixed(1)}s)!`, '#e99981', 1.6);
+      return;
+    }
     if (sp.instant) {
       castSpellAt(key, STATUE_L, 268, 0, false);
       return;
@@ -415,6 +445,10 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
   function castSpellAt(key, wx, wy, side = 0, freeCast = false) {
     const sp = SPELLS[key];
     if (!sp) return false;
+    if (!freeCast && state.spellCds[side] && state.spellCds[side][key] > 0) {
+      if (isHuman(side)) setToast(`${sp.name} đang hồi chiêu (${state.spellCds[side][key].toFixed(1)}s)!`, '#e99981', 1.6, side);
+      return false;
+    }
     if (!sp.instant) {
       const bounds = getSpellXBounds(side);
       const outOfRange = side === 0 ? wx > bounds.maxX + 8 : wx < bounds.minX - 8;
@@ -428,6 +462,7 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
       const stock = side === 0 ? state.spells : state.botSpells;
       if (stock[key] <= 0) return false;
       stock[key]--;
+      if (state.spellCds[side]) state.spellCds[side][key] = sp.cooldown || 0;
     }
     const tx = Math.max(40, Math.min(WORLD_W - 40, wx));
     const ty = Math.max(GROUND_TOP + 8, Math.min(GROUND_BOT - 6, wy || 286));
@@ -466,13 +501,13 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
         : [`${foeName()} kích hoạt KHIÊN TƯỢNG bảo vệ!`, '#f87171', 2.4]);
       emitEvent('spell_shield', { side });
     } else if (key === 'slow') {
-      state.iceZones.push({ side, x: tx, y: ty, radius: sp.radius, life: 5.0, frame: 0, acc: 0, dotAcc: 0 });
+      state.iceZones.push({ side, x: tx, y: ty, radius: sp.radius, life: sp.duration || 5.5, frame: 0, acc: 0, dotAcc: 0 });
       spawnSparkBurst(tx, ty - 16, 0, 10, ['#ffffff', '#9ad4ff', '#4b8fe8']);
       addPopup(
         tx, ty - 10,
-        side === 0 ? 'BĂNG GAI -50%' : 'ĐỊCH BĂNG GAI',
+        side === 0 ? 'BĂNG GAI -60%' : 'ĐỊCH BĂNG GAI',
         '#78d2ff',
-        side === 1 ? 'BĂNG GAI -50%' : 'ĐỊCH BĂNG GAI'
+        side === 1 ? 'BĂNG GAI -60%' : 'ĐỊCH BĂNG GAI'
       );
       emitEvent('spell_ice', { side });
     } else if (key === 'lightning') {
@@ -481,21 +516,21 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
       spawnSparkBurst(tx, ty - 16, 0, 12, ['#ffffff', '#fff380', '#70d8ff']);
       for (const u of state.units) {
         if (u.side !== side && u.hp > 0 && Math.hypot(u.x - tx, (u.y - ty) * 1.3) <= sp.radius) {
-          damageUnit(u, 95, tx, true);
+          damageUnit(u, sp.dmg || 90, tx, true, side);
           u.stunTimer = Math.max(u.stunTimer, 0.85);
         }
       }
-      damageStatueIfNear(1 - side, tx, sp.radius + 14, 70);
+      damageStatueIfNear(1 - side, tx, sp.radius + 14, sp.statueDmg || 65, side);
       emitEvent('spell_lightning', { side });
     } else if (key === 'explosion') {
       state.mushrooms.push({ x: tx, y: ty, frame: 0, acc: 0 });
       state.shake = Math.min(9, state.shake + 6.5);
       for (const u of state.units) {
         if (u.side !== side && u.hp > 0 && Math.hypot(u.x - tx, (u.y - ty) * 1.35) <= sp.radius) {
-          damageUnit(u, 130, tx, true);
+          damageUnit(u, sp.dmg || 110, tx, true, side);
         }
       }
-      damageStatueIfNear(1 - side, tx, sp.radius + 14, 95);
+      damageStatueIfNear(1 - side, tx, sp.radius + 14, sp.statueDmg || 80, side);
       emitEvent('spell_nuke', { side });
     }
 
@@ -540,7 +575,7 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
     }
   }
 
-  function damageStatueIfNear(targetSide, x, reach, dmg) {
+  function damageStatueIfNear(targetSide, x, reach, dmg, attackerSide = 1 - targetSide) {
     const sx = targetSide === 0 ? STATUE_L : STATUE_R;
     if (Math.abs(sx - x) > reach || state.winner !== null) return false;
     if (targetSide === 1) state.botLastStatueHitTime = state.time;
@@ -557,10 +592,10 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
     const before = state.hp[targetSide];
     state.hp[targetSide] = Math.max(0, before - dmg);
     const dealt = before - state.hp[targetSide];
-    const attackerSide = 1 - targetSide;
+    const rewardSide = (attackerSide === 0 || attackerSide === 1) ? attackerSide : -1;
     const smallReward = Math.round(dealt * 0.35);
-    if (attackerSide === 0) state.gold += smallReward;
-    else state.enemyGold += smallReward;
+    if (rewardSide === 0) state.gold += smallReward;
+    else if (rewardSide === 1) state.enemyGold += smallReward;
     addPopup(sx, 260, `-${dealt}`, '#ff5d4d');
     emitEvent('statue_hit', { targetSide, dealt });
 
@@ -568,24 +603,30 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
     const ms = state.hpMilestones[targetSide];
     while (ms.length && ratio <= ms[0]) {
       const crossed = ms.shift();
-      if (attackerSide === 0) state.gold += 250;
-      else state.enemyGold += 250;
-      toastEach(v => [`${attackerSide === v ? 'BẠN' : foeName()} phá mốc ${Math.round(crossed * 100)}% tượng! (+250◆)`, attackerSide === v ? '#81c8cb' : '#e99981', 2.8]);
+      if (rewardSide === 0) state.gold += 250;
+      else if (rewardSide === 1) state.enemyGold += 250;
+      if (rewardSide === 0 || rewardSide === 1) {
+        toastEach(v => [`${rewardSide === v ? 'BẠN' : foeName()} phá mốc ${Math.round(crossed * 100)}% tượng! (+250◆)`, rewardSide === v ? '#81c8cb' : '#e99981', 2.8]);
+      } else {
+        setToast(`QUỶ HỖN MANG phá mốc ${Math.round(crossed * 100)}% tượng!`, '#e855d0', 2.8);
+      }
     }
     if (state.hp[targetSide] <= 0) {
-      state.winner = attackerSide;
-      toastEach(v => attackerSide === v
+      const winnerSide = 1 - targetSide;
+      state.winner = winnerSide;
+      toastEach(v => winnerSide === v
         ? [`CHIẾN THẮNG! Tượng ${foeName() === 'BOT' ? 'Bot' : 'đối thủ'} đã sụp đổ!`, '#9fd28a', 99]
         : ['THẤT BẠI! Tượng của bạn đã sụp đổ!', '#e99981', 99]);
-      emitEvent(attackerSide === 0 ? 'victory' : 'defeat', { winner: attackerSide });
+      emitEvent(winnerSide === 0 ? 'victory' : 'defeat', { winner: winnerSide });
       notifyHud();
     }
     return true;
   }
 
-  function damageUnit(target, dmg, attackerX, isSpell = false) {
+  function damageUnit(target, dmg, attackerX, isSpell = false, attackerSide = null) {
     if (target.hp <= 0) return;
     target.lastCombatTime = state.time;
+    if (attackerSide === 0 || attackerSide === 1) target.lastHitBySide = attackerSide;
     if (target.type === 'miner') target.hurtRetreatTimer = 6.5;
 
     if (target.shieldHp > 0) {
@@ -681,7 +722,7 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
   function castMageFireball(tx, ty, side, startX) {
     const dir = tx >= startX ? 1 : -1;
     const clampedTx = startX + dir * Math.min(SPECS.mage.range, Math.abs(tx - startX));
-    state.fireballs.push({ side, x: startX, y: ty - 28, tx: clampedTx, ty, vx: dir * 320, frame: 0, acc: 0, dmg: 45 });
+    state.fireballs.push({ side, x: startX, y: ty - 28, tx: clampedTx, ty, vx: dir * 440, frame: 0, acc: 0, dmg: SPECS.mage.dmg });
     emitEvent('fireball', { side });
   }
 
@@ -691,9 +732,9 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
     emitEvent('explosion', { side });
     if (dmg > 0) {
       for (const u of state.units) {
-        if (u.side !== side && u.hp > 0 && Math.hypot(u.x - x, (u.y - y) * 1.35) <= radius) damageUnit(u, dmg, x, true);
+        if (u.side !== side && u.hp > 0 && Math.hypot(u.x - x, (u.y - y) * 1.35) <= radius) damageUnit(u, dmg, x, true, side);
       }
-      damageStatueIfNear(1 - side, x, radius + 14, Math.round(dmg * 0.7));
+      if (side === 0 || side === 1) damageStatueIfNear(1 - side, x, radius + 14, Math.round(dmg * 0.7), side);
     }
   }
 
@@ -703,7 +744,98 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
     const y = GROUND_TOP + 42 + Math.round(Math.random() * 56);
     state.crate = { x, y, dropY: 28, rewardType, carrierId: null };
     emitEvent('crate_drop', { rewardType });
-    setToast(`THÍNH TIẾP TẾ RƠI Ở KHU GIAO TRANH! (${rewardType === 'gold' ? '+1000 VÀNG' : '+2 PHÉP HỖ TRỢ'})`, '#ffe173', 4.0);
+    setToast(`THÍNH TIẾP TẾ RƠI Ở KHU GIAO TRANH! (${rewardType === 'gold' ? `+${SUPPLY_CRATE_GOLD} VÀNG` : '+2 PHÉP HỖ TRỢ'})`, '#ffe173', 4.0);
+  }
+
+  function startEventWarning(forcedType = null) {
+    const pool = EVENT_TYPES.filter(t => t !== state.lastEventType);
+    const type = forcedType && EVENT_TYPES.includes(forcedType)
+      ? forcedType
+      : pool[Math.floor(Math.random() * pool.length)];
+    state.lastEventType = type;
+    state.eventCount++;
+    const meta = {
+      chaos:  { title: 'CẢNH BÁO: KHE NỨT HỖN MANG SẮP MỞ!', color: '#e855d0' },
+      wind:   { title: 'CẢNH BÁO: GIÓ CUỘN TRÀO SẮP ĐẾN!', color: '#6ef2ff' },
+      meteor: { title: 'CẢNH BÁO: MƯA THIÊN THẠCH SẮP RƠI!', color: '#ff6b4a' },
+    }[type];
+    state.eventWarning = { type, title: meta.title, color: meta.color, timer: 3.0 };
+    setToast(meta.title, meta.color, 3.0);
+    emitEvent('event_warn', { type });
+    notifyHud();
+  }
+
+  function activateBattleEvent(type) {
+    if (type === 'chaos') {
+      state.chaosWaveCount++;
+      const perSide = Math.min(10, 5 + (state.chaosWaveCount - 1));
+      const total = perSide * 2;
+      for (let i = 0; i < perSide; i++) {
+        const yL = GROUND_TOP + 20 + ((i * 23) % (GROUND_BOT - GROUND_TOP - 32));
+        const yR = GROUND_TOP + 26 + ((i * 29) % (GROUND_BOT - GROUND_TOP - 32));
+        const xL = CENTER_X - 24 - (i % 5) * 18 - Math.floor(i / 5) * 14;
+        const xR = CENTER_X + 24 + (i % 5) * 18 + Math.floor(i / 5) * 14;
+        spawn('demon', 2, xL, yL, true, { bypassPopCap: true, targetSide: 0 });
+        spawn('demon', 2, xR, yR, true, { bypassPopCap: true, targetSide: 1 });
+      }
+      spawnSparkBurst(CENTER_X, 286, 0, 18, ['#ffd6f6', '#e855d0', '#8b5cf6']);
+      state.shake = Math.min(8, state.shake + 4.5);
+      state.activeEvent = {
+        type: 'chaos',
+        title: `QUỶ HỖN MANG TRỖI DẬY (${perSide}v${perSide} · +25◆/CON)`,
+        color: '#e855d0',
+        timer: 10.0,
+        maxTimer: 10.0,
+      };
+      setToast(`SỰ KIỆN CHAOS! ${total} Quỷ Hỗn Mang tràn ra tấn công đều cả 2 phe (+25◆/con)!`, '#e855d0', 4.2);
+      emitEvent('event_chaos', { total, perSide });
+    } else if (type === 'wind') {
+      state.activeEvent = {
+        type: 'wind',
+        title: 'GIÓ CUỘN TRÀO (+40% ĐÀO · +30% CHẠY · +15% ĐÁNH)',
+        color: '#6ef2ff',
+        timer: 14.0,
+        maxTimer: 14.0,
+      };
+      setToast('GIÓ CUỘN TRÀO! Thợ đào +40% · Lính chạy +30% · Đánh +15% (14s)!', '#6ef2ff', 4.0);
+      emitEvent('event_wind', {});
+    } else if (type === 'meteor') {
+      state.activeEvent = {
+        type: 'meteor',
+        title: 'MƯA THIÊN THẠCH (VÙNG THỦ ↔ VÙNG THỦ)',
+        color: '#ff6b4a',
+        timer: 12.0,
+        maxTimer: 12.0,
+        spawnAcc: 0.15,
+      };
+      setToast('MƯA THIÊN THẠCH! Thiên thạch rơi ngẫu nhiên khắp chiến trường (né vòng đỏ)!', '#ff6b4a', 4.0);
+      emitEvent('event_meteor', {});
+    }
+    notifyHud();
+  }
+
+  function spawnMeteorStrike(forcedX = null, forcedY = null) {
+    const x = forcedX !== null ? Math.max(DEF_L, Math.min(DEF_R, forcedX)) : (DEF_L + Math.random() * (DEF_R - DEF_L));
+    const y = forcedY !== null ? Math.max(GROUND_TOP + 12, Math.min(GROUND_BOT - 8, forcedY)) : (GROUND_TOP + 16 + Math.random() * (GROUND_BOT - GROUND_TOP - 28));
+    state.meteors.push({
+      x, y,
+      warnTimer: 1.1,
+      maxWarn: 1.1,
+      fallT: 0,
+      radius: METEOR_RADIUS,
+      dmg: METEOR_DMG,
+    });
+  }
+
+  function triggerRandomEvent(forcedType = null, { immediate = false } = {}) {
+    state.eventWarning = null;
+    if (immediate && forcedType && EVENT_TYPES.includes(forcedType)) {
+      state.lastEventType = forcedType;
+      state.eventCount++;
+      activateBattleEvent(forcedType);
+      return;
+    }
+    startEventWarning(forcedType);
   }
 
   function getDiagonalStagingX(u, baseMinX, baseMaxX) {
@@ -731,11 +863,13 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
         setAction(u, act, true);
       }
     } else if (u.type === 'mage') {
-      u.cd = 2.4;
+      u.cd = 1.5;
       const act = u.specialCd <= 0 ? 'cast_aoe' : 'cast_single';
-      if (act === 'cast_aoe') u.specialCd = 6.5;
+      if (act === 'cast_aoe') u.specialCd = 5.0;
       u.actionLock = cfg.actions[act].frames / cfg.actions[act].fps;
       setAction(u, act, true);
+    } else if (u.type === 'demon') {
+      u.cd = 0.68; u.actionLock = 10 / 18; setAction(u, 'attack', true);
     } else if (u.type === 'giant') {
       u.cd = 1.65;
       const act = Math.random() < 0.65 ? 'smash' : 'stomp';
@@ -770,6 +904,8 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
     getDefenseFrontX,
     damageUnit,
     damageStatueIfNear,
+    triggerRandomEvent,
+    spawnMeteorStrike,
     notifyHud,
     step,
   };
@@ -785,6 +921,59 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
       if (state.statueShieldTimer[s] > 0) {
         state.statueShieldTimer[s] -= dt;
         if (state.statueShieldTimer[s] <= 0) state.statueShieldHp[s] = 0;
+      }
+      if (state.spellCds[s]) {
+        for (const k of SPELL_KEYS) {
+          if (state.spellCds[s][k] > 0) state.spellCds[s][k] = Math.max(0, state.spellCds[s][k] - dt);
+        }
+      }
+    }
+
+    // Random Mid-Match Battlefield Events (Chaos Demon Horde / Surging Wind / Meteor Shower)
+    if (state.eventWarning) {
+      state.eventWarning.timer -= dt;
+      if (state.eventWarning.timer <= 0) {
+        const nextType = state.eventWarning.type;
+        state.eventWarning = null;
+        activateBattleEvent(nextType);
+      }
+    } else if (state.activeEvent) {
+      state.activeEvent.timer -= dt;
+      if (state.activeEvent.type === 'meteor') {
+        state.activeEvent.spawnAcc -= dt;
+        if (state.activeEvent.spawnAcc <= 0) {
+          state.activeEvent.spawnAcc = 0.95 + Math.random() * 0.25;
+          spawnMeteorStrike();
+        }
+      }
+      if (state.activeEvent.timer <= 0) {
+        state.activeEvent = null;
+        state.eventTimer = 56.0 + Math.random() * 16.0;
+      }
+    } else {
+      state.eventTimer -= dt;
+      if (state.eventTimer <= 0) startEventWarning();
+    }
+
+    // Active Meteors (telegraph -> diagonal streak -> AoE blast across DEF_L..DEF_R)
+    for (let i = state.meteors.length - 1; i >= 0; i--) {
+      const m = state.meteors[i];
+      if (m.warnTimer > 0) {
+        m.warnTimer = Math.max(0, m.warnTimer - dt);
+      } else {
+        m.fallT += dt / 0.28;
+        if (m.fallT >= 1.0) {
+          state.mageExplosions.push({ x: m.x, y: m.y, frame: 0, acc: 0 });
+          state.shake = Math.min(9, state.shake + 5.5);
+          spawnSparkBurst(m.x, m.y - 10, 0, 14, ['#fff7d6', '#ff9b3d', '#ff3b30']);
+          emitEvent('explosion', { side: 2 });
+          for (const u of state.units) {
+            if (u.hp > 0 && Math.hypot(u.x - m.x, (u.y - m.y) * 1.3) <= m.radius) {
+              damageUnit(u, m.dmg, m.x, true, 2);
+            }
+          }
+          state.meteors.splice(i, 1);
+        }
       }
     }
     state.statueShieldAnimAcc += dt;
@@ -822,8 +1011,8 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
         if (Math.abs(carrier.x - homeStatue) <= 34) {
           const rw = state.crate.rewardType;
           if (rw === 'gold') {
-            if (carrier.side === 0) state.gold += 1000;
-            else state.enemyGold += 1000;
+            if (carrier.side === 0) state.gold += SUPPLY_CRATE_GOLD;
+            else state.enemyGold += SUPPLY_CRATE_GOLD;
           } else {
             const bag = carrier.side === 0 ? state.spells : state.botSpells;
             bag[SPELL_KEYS[Math.floor(Math.random() * SPELL_KEYS.length)]]++;
@@ -832,7 +1021,7 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
           state.chestBursts.push({ x: homeStatue, y: 274, frame: 0, acc: 0 });
           spawnSparkBurst(homeStatue, 250, 0, 14, ['#fffbe0', '#ffe173', '#81c8cb']);
           emitEvent('crate_collect', { side: carrier.side });
-          toastEach(v => [`${carrier.side === v ? 'BẠN' : foeName()} MANG THÍNH VỀ TƯỢNG! (${rw === 'gold' ? '+1000◆' : '+2 PHÉP'})`, carrier.side === v ? '#9fd28a' : '#e99981', 3.5]);
+          toastEach(v => [`${carrier.side === v ? 'BẠN' : foeName()} MANG THÍNH VỀ TƯỢNG! (${rw === 'gold' ? `+${SUPPLY_CRATE_GOLD}◆` : '+2 PHÉP'})`, carrier.side === v ? '#9fd28a' : '#e99981', 3.5]);
           state.crate = null;
           notifyHud();
         }
@@ -855,7 +1044,7 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
       for (const u of state.units) {
         if (u.side !== z.side && u.hp > 0 && Math.hypot(u.x - z.x, (u.y - z.y) * 1.2) <= z.radius) {
           u.slowTimer = Math.max(u.slowTimer, 0.45);
-          if (tickDmg) damageUnit(u, 4, z.x, true);
+          if (tickDmg) damageUnit(u, SPELLS.slow.tickDmg || 5, z.x, true, z.side);
         }
       }
       if (z.life <= 0) state.iceZones.splice(i, 1);
@@ -885,8 +1074,8 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
 
     const defFront = [getDefenseFrontX(0), getDefenseFrontX(1)];
     const enemiesInDef = [
-      state.units.filter(u => u.side === 1 && u.hp > 0 && u.x <= DEF_L + 15).length,
-      state.units.filter(u => u.side === 0 && u.hp > 0 && u.x >= DEF_R - 15).length,
+      state.units.filter(u => u.side !== 0 && u.hp > 0 && u.x <= DEF_L + 15).length,
+      state.units.filter(u => u.side !== 1 && u.hp > 0 && u.x >= DEF_R - 15).length,
     ];
     const alliesInDef = [
       state.units.filter(u => u.side === 0 && u.type !== 'miner' && u.hp > 0 && u.x <= DEF_L + 40).length,
@@ -901,6 +1090,7 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
       Math.min(SAFE_R - 20, ...state.units.filter(u => u.side === 1 && u.type !== 'miner' && !SPECS[u.type].ranged && u.hp > 0).map(u => u.x)),
     ];
 
+    const windActive = state.activeEvent && state.activeEvent.type === 'wind';
     for (const u of state.units) {
       if (u.hp <= 0) continue;
       const spec = SPECS[u.type];
@@ -915,17 +1105,22 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
       u.hurtRetreatTimer = Math.max(0, (u.hurtRetreatTimer || 0) - dt);
       if (u.side === 1 && !isHuman(1) && u.type !== 'miner' && u.x < CENTER_X) u.committedAcross = true;
 
-      const speedMul = u.slowTimer > 0 ? 0.5 : 1.0;
-      u.cd = Math.max(0, u.cd - dt * speedMul);
+      const slowMul = u.slowTimer > 0 ? (SPELLS.slow.slowMul || 0.4) : 1.0;
+      const moveMul = slowMul * (windActive && u.type !== 'miner' ? WIND_MOVE_MUL : 1.0);
+      const atkMul = slowMul * (windActive && u.type !== 'miner' ? WIND_ATK_MUL : 1.0);
+      const mineMul = slowMul * (windActive && u.type === 'miner' && u.action === 'mine' ? WIND_MINE_MUL : 1.0);
+      const animMul = u.type === 'miner' && u.action === 'mine' ? mineMul : (u.actionLock > 0 ? atkMul : moveMul);
+
+      u.cd = Math.max(0, u.cd - dt * atkMul);
       u.specialCd = Math.max(0, u.specialCd - dt);
       u.swordBlockCd = Math.max(0, u.swordBlockCd - dt);
-      u.actionLock = Math.max(0, u.actionLock - dt * speedMul);
+      u.actionLock = Math.max(0, u.actionLock - dt * atkMul);
 
       if (u.stunTimer > 0) { setAction(u, 'idle'); continue; }
 
       const meta = cfg.actions[u.action] || cfg.actions.idle;
       const prevFrame = u.frame;
-      u.animAcc += dt * speedMul;
+      u.animAcc += dt * animMul;
       while (u.animAcc >= 1 / meta.fps) {
         u.animAcc -= 1 / meta.fps;
         if (meta.loop) u.frame = (u.frame + 1) % meta.frames;
@@ -934,7 +1129,12 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
 
       if (u.type === 'miner' && u.action === 'mine' && prevFrame !== 5 && u.frame === 5) {
         const m = u.mine >= 0 ? state.mines[u.mine] : state.mines[u.side * 4];
+        const mineRate = getMinerGoldRate(u.side, state.stage, state.mode);
+        const strikeGold = Math.round(mineRate * (10 / 14));
+        if (u.side === 0) state.gold += strikeGold;
+        else state.enemyGold += strikeGold;
         spawnSparkBurst(m.x + (u.side === 0 ? -10 : 10), m.y - 12, u.facing, 7);
+        addPopup(m.x + (u.side === 0 ? -12 : 12), m.y + 16, `+${strikeGold}◆`, '#ffe173');
       }
 
       if (u.type === 'sparta' && u.spearState === 2 && u.actionLock <= 0) {
@@ -942,9 +1142,10 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
         if (inHomeDef) { u.spearState = 0; u.actionLock = 8 / 14; setAction(u, 'draw_spear', true); continue; }
       }
 
-      const globalOrd = u.side === 0 ? state.order : state.enemyOrder;
-      const enemyBaseX = u.side === 0 ? STATUE_R : STATUE_L;
-      const enemySafeLimit = u.side === 0 ? SAFE_R - 8 : SAFE_L + 8;
+      const globalOrd = u.side === 0 ? state.order : (u.side === 1 ? state.enemyOrder : 'attack');
+      const targetStatueSide = u.side === 2 ? (u.targetSide === 0 ? 0 : 1) : (1 - u.side);
+      const enemyBaseX = targetStatueSide === 0 ? STATUE_L : STATUE_R;
+      const enemySafeLimit = targetStatueSide === 1 ? SAFE_R - 8 : SAFE_L + 8;
 
       if (u.actionLock > 0) {
         const foes = state.units
@@ -956,7 +1157,7 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
           if (u.frame >= 2 && u.frame <= 7) u.x += (u.leapTargetX - u.x) * Math.min(1, dt * 7.5);
           if (u.frame >= 7 && !u.hitDealt) {
             u.hitDealt = true; state.shake = Math.max(state.shake, 2.2);
-            for (const f of foes) if (Math.hypot(f.x - u.x, f.y - u.y) <= 46) damageUnit(f, 28, u.x);
+            for (const f of foes) if (Math.hypot(f.x - u.x, f.y - u.y) <= 46) damageUnit(f, 28, u.x, false, u.side);
           }
         } else if (u.type === 'archer' && u.action === 'attack' && u.frame >= 6 && !u.hitDealt) {
           u.hitDealt = true; u.lastCombatTime = state.time;
@@ -973,7 +1174,7 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
           const rawTx = foe ? foe.x : enemyBaseX;
           const dirM = rawTx >= u.x ? 1 : -1;
           const tx = u.x + dirM * Math.min(SPECS.mage.range, Math.abs(rawTx - u.x));
-          spawnMageExplosion(tx, foe ? foe.y : u.y, u.side, 65, 72);
+          spawnMageExplosion(tx, foe ? foe.y : u.y, u.side, 75, 72);
         } else if (u.type === 'giant' && (u.action === 'smash' || u.action === 'stomp') && u.frame >= 5 && !u.hitDealt) {
           u.hitDealt = true; u.lastCombatTime = state.time; state.shake = Math.max(state.shake, 5.0);
           emitEvent('smash', { side: u.side });
@@ -981,20 +1182,20 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
           let hitAny = false;
           for (const f of foes) {
             if (Math.hypot(f.x - (u.x + u.facing * 24), f.y - u.y) <= radius) {
-              damageUnit(f, u.action === 'smash' ? spec.dmg : 30, u.x);
+              damageUnit(f, u.action === 'smash' ? spec.dmg : 30, u.x, false, u.side);
               hitAny = true;
             }
           }
-          if (!hitAny) damageStatueIfNear(1 - u.side, u.x, spec.range + 48, spec.dmg);
+          if (!hitAny) damageStatueIfNear(targetStatueSide, u.x, spec.range + 48, spec.dmg, u.side);
         } else if (u.type !== 'archer' && ['attack', 'jab', 'slash_down', 'slash_jab'].includes(u.action) && u.frame >= 3 && !u.hitDealt) {
           u.hitDealt = true; u.lastCombatTime = state.time;
           const dmgVal = u.type === 'sparta' && u.action !== 'jab' ? 18 : spec.dmg;
           if (foe && Math.hypot(foe.x - u.x, foe.y - u.y) <= spec.range + 20) {
-            damageUnit(foe, dmgVal, u.x);
+            damageUnit(foe, dmgVal, u.x, false, u.side);
             emitEvent('melee', { side: u.side });
             if (u.action === 'jab') foe.slowTimer = Math.max(foe.slowTimer, 1.8);
           } else {
-            damageStatueIfNear(1 - u.side, u.x, spec.range + 48, dmgVal);
+            damageStatueIfNear(targetStatueSide, u.x, spec.range + 48, dmgVal, u.side);
           }
         }
         continue;
@@ -1015,18 +1216,51 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
         const dx = gx - u.x, dy = gy - u.y, d = Math.hypot(dx, dy);
         if (d > 5) {
           u.facing = Math.sign(dx) || u.facing;
-          u.x += (dx / d) * Math.min(d, spec.speed * speedMul * dt);
-          u.y += (dy / d) * Math.min(d, spec.speed * 0.7 * speedMul * dt);
+          u.x += (dx / d) * Math.min(d, spec.speed * moveMul * dt);
+          u.y += (dy / d) * Math.min(d, spec.speed * 0.7 * moveMul * dt);
           setAction(u, 'walk');
         } else if (!mustRetreat) {
           u.facing = u.side === 0 ? 1 : -1;
           setAction(u, 'mine');
-          const mineRate = getMinerGoldRate(u.side, state.stage, state.mode);
-          if (u.side === 0) state.gold += mineRate * dt;
-          else state.enemyGold += mineRate * dt;
         } else {
           u.facing = u.side === 0 ? 1 : -1;
           setAction(u, 'idle');
+        }
+        continue;
+      }
+
+      // 1b. NEUTRAL CHAOS DEMON AI (side === 2 — marches cleanly toward assigned targetSide!)
+      if (u.side === 2) {
+        const targetDir = targetStatueSide === 0 ? -1 : 1;
+        const dFoes = state.units
+          .filter(v => v.side !== 2 && v.hp > 0 && v.x > SAFE_L + 4 && v.x < SAFE_R - 4)
+          .sort((a, b) => {
+            const da = Math.hypot(a.x - u.x, a.y - u.y) + (a.side === targetStatueSide ? 0 : 90);
+            const db = Math.hypot(b.x - u.x, b.y - u.y) + (b.side === targetStatueSide ? 0 : 90);
+            return da - db;
+          });
+        const dFoe = dFoes[0];
+        const dFoeDist = dFoe ? Math.hypot(dFoe.x - u.x, (dFoe.y - u.y) * 1.15) : Infinity;
+        const distToTargetStatue = Math.abs(enemyBaseX - u.x);
+        const canHitTargetStatue = distToTargetStatue <= spec.range + 42;
+        if ((dFoe && dFoeDist <= spec.range + 6) || canHitTargetStatue) {
+          u.facing = dFoe && dFoeDist <= spec.range + 6 ? (Math.sign(dFoe.x - u.x) || targetDir) : targetDir;
+          triggerAttack(u, spec, cfg, dFoe && dFoeDist <= spec.range + 6 ? dFoe : null, Math.min(dFoeDist, distToTargetStatue));
+        } else {
+          const engage = dFoe && Math.abs(dFoe.x - u.x) < 260;
+          const gx = engage ? (dFoe.x - (Math.sign(dFoe.x - u.x) || targetDir) * 16) : (enemyBaseX - targetDir * 24);
+          const gy = engage ? dFoe.y : (264 + (u.laneFrac - 0.5) * 44);
+          const dx = gx - u.x, dy = gy - u.y, d = Math.hypot(dx, dy);
+          if (d > 3) {
+            u.facing = Math.sign(dx) || targetDir;
+            u.x += (dx / d) * Math.min(d, spec.speed * moveMul * dt);
+            u.y = Math.max(GROUND_TOP + 14, Math.min(GROUND_BOT - 8, u.y + (dy / d) * Math.min(d, spec.speed * 0.85 * moveMul * dt)));
+            u.laneFrac = (u.y - GROUND_TOP) / (GROUND_BOT - GROUND_TOP);
+            setAction(u, 'run');
+          } else {
+            u.facing = targetDir;
+            setAction(u, 'idle');
+          }
         }
         continue;
       }
@@ -1036,7 +1270,7 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
         const homeStatue = u.side === 0 ? STATUE_L : STATUE_R;
         const dx = homeStatue - u.x;
         u.facing = Math.sign(dx) || (u.side === 0 ? -1 : 1);
-        u.x += u.facing * Math.min(Math.abs(dx), spec.speed * 1.08 * speedMul * dt);
+        u.x += u.facing * Math.min(Math.abs(dx), spec.speed * 1.08 * moveMul * dt);
         setAction(u, spec.moveAct);
         continue;
       }
@@ -1048,8 +1282,8 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
           continue;
         }
         u.facing = Math.sign(cdx) || u.facing;
-        u.x += (cdx / cd) * Math.min(cd, spec.speed * 1.12 * speedMul * dt);
-        u.y += (cdy / cd) * Math.min(cd, spec.speed * 0.7 * speedMul * dt);
+        u.x += (cdx / cd) * Math.min(cd, spec.speed * 1.12 * moveMul * dt);
+        u.y += (cdy / cd) * Math.min(cd, spec.speed * 0.7 * moveMul * dt);
         setAction(u, spec.moveAct);
         continue;
       }
@@ -1087,7 +1321,7 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
         }
         if (Math.abs(dx) > 6) {
           u.facing = Math.sign(dx);
-          u.x += u.facing * Math.min(Math.abs(dx), spec.speed * 1.15 * speedMul * dt);
+          u.x += u.facing * Math.min(Math.abs(dx), spec.speed * 1.15 * moveMul * dt);
           setAction(u, spec.moveAct);
         } else {
           u.facing = u.side === 0 ? 1 : -1;
@@ -1176,9 +1410,9 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
         const stopTol = engagingFoe ? 2.5 : 5.5;
         if (d > stopTol) {
           u.facing = Math.sign(dx) || (foe && engagingFoe ? Math.sign(foe.x - u.x) : u.facing) || (u.side === 0 ? 1 : -1);
-          u.x += (dx / d) * Math.min(d, spec.speed * speedMul * dt);
+          u.x += (dx / d) * Math.min(d, spec.speed * moveMul * dt);
           const ySpd = engagingFoe ? spec.speed * 0.92 : spec.speed * 0.62;
-          u.y = Math.max(GROUND_TOP + 14, Math.min(GROUND_BOT - 8, u.y + (dy / d) * Math.min(d, ySpd * speedMul * dt)));
+          u.y = Math.max(GROUND_TOP + 14, Math.min(GROUND_BOT - 8, u.y + (dy / d) * Math.min(d, ySpd * moveMul * dt)));
           u.laneFrac = (u.y - GROUND_TOP) / (GROUND_BOT - GROUND_TOP);
           setAction(u, spec.moveAct);
         } else {
@@ -1201,11 +1435,17 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
       }
     }
 
-    // Deaths & Corpses
+    // Deaths & Corpses (including +25◆ bounty for slaying Chaos Event Demons!)
     for (let i = state.units.length - 1; i >= 0; i--) {
       const u = state.units[i];
       if (u.hp <= 0) {
         if (u.side === 1 && u.type !== 'miner') state.recentBotDeaths.push(state.time);
+        if (u.type === 'demon' && (u.lastHitBySide === 0 || u.lastHitBySide === 1)) {
+          const bounty = SPECS.demon.bounty || 25;
+          if (u.lastHitBySide === 0) state.gold += bounty;
+          else state.enemyGold += bounty;
+          addPopup(u.x, u.y, `+${bounty}◆`, '#ffe173');
+        }
         state.selectedIds.delete(u.id);
         state.corpses.push({ type: u.type, side: u.side, x: u.x, y: u.y, facing: u.facing, frame: 0, acc: 0, ttl: 2.2 });
         state.units.splice(i, 1);
@@ -1241,9 +1481,9 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
       });
       if (hit) {
         const headHit = a.isArc && a.vy > 40 && a.y < hit.y - 34;
-        damageUnit(hit, headHit ? 26 : a.dmg, a.x);
+        damageUnit(hit, headHit ? 26 : a.dmg, a.x, false, a.side);
         state.arrows.splice(i, 1);
-      } else if (damageStatueIfNear(1 - a.side, a.x, 24, a.dmg)) {
+      } else if (damageStatueIfNear(1 - a.side, a.x, 24, a.dmg, a.side)) {
         state.arrows.splice(i, 1);
       } else if (a.y >= a.groundY) {
         a.y = a.groundY; a.stuck = true; a.stuckTimer = 1.0;
@@ -1258,8 +1498,8 @@ export function createSimulation({ stage = 3, mode = 'offline', mapId = '03_fros
       p.x += p.dir * p.speed * dt;
       p.life -= dt;
       const hit = state.units.find(u => u.side !== p.side && u.hp > 0 && Math.abs(u.x - p.x) < 16 && Math.abs(u.y - 26 - p.y) < 30);
-      if (hit) { damageUnit(hit, p.dmg, p.x); state.spears.splice(i, 1); }
-      else if (damageStatueIfNear(1 - p.side, p.x, 26, Math.round(p.dmg * 0.6))) state.spears.splice(i, 1);
+      if (hit) { damageUnit(hit, p.dmg, p.x, false, p.side); state.spears.splice(i, 1); }
+      else if (damageStatueIfNear(1 - p.side, p.x, 26, Math.round(p.dmg * 0.6), p.side)) state.spears.splice(i, 1);
       else if (p.life <= 0) state.spears.splice(i, 1);
     }
 

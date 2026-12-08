@@ -85,6 +85,33 @@ test('mirrorState flips side-1 popup altText and altColor cleanly', () => {
   assert.equal(s.toast.text, 'B');
 });
 
+test('mirrorState preserves neutral Chaos Demon side=2, flips targetSide, mirrors meteors, and swaps spellCds', () => {
+  const s = {
+    units: [{ id: 1, side: 2, type: 'demon', x: 1520, y: 280, facing: -1, targetSide: 0, mine: -1 }],
+    corpses: [{ type: 'demon', side: 2, x: 1500, y: 280, facing: -1 }],
+    arrows: [], spears: [], fireballs: [], iceZones: [],
+    meteors: [{ x: 1000, y: 270, warnTimer: 0.5, maxWarn: 1.1, fallT: 0, radius: 75, dmg: 70 }],
+    mageExplosions: [], mushrooms: [], lightnings: [], chestBursts: [], sparks: [], popups: [],
+    mines: [{ side: 0, x: 265, y: 268 }, { side: 1, x: 2935, y: 268 }],
+    gold: 500, enemyGold: 700,
+    spells: { shield: 1 }, botSpells: { shield: 2 },
+    spellCds: [{ shield: 1.5 }, { shield: 0.4 }],
+    order: 'defend', enemyOrder: 'attack',
+    toast: { text: 'a' }, toast2: { text: 'b' },
+    hp: [2500, 2000], maxHp: [2500, 2500],
+    statueShieldHp: [0, 0], statueShieldTimer: [0, 0],
+    winner: null,
+  };
+  mirrorState(s);
+  assert.equal(s.units[0].side, 2);
+  assert.equal(s.units[0].targetSide, 1);
+  assert.equal(s.units[0].x, 3200 - 1520);
+  assert.equal(s.corpses[0].side, 2);
+  assert.equal(s.meteors[0].x, 2200);
+  assert.equal(s.spellCds[0].shield, 0.4);
+  assert.equal(s.spellCds[1].shield, 1.5);
+});
+
 test('room manager: dual 6-char codes, password vs quickJoin bypass, live edits, exclusive packs, kick', () => {
   const mgr = createRoomManager({ log() {} });
   const host = createMockConn();

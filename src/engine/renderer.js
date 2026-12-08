@@ -66,7 +66,7 @@ export function createRenderer({ canvas, minimapCanvas, sim, packs = ['order', '
     chestOpen: loadImg('./assets/vfx/chest_open/sheet.png'),
   };
 
-  const sheets = { 0: {}, 1: {} };
+  const sheets = { 0: {}, 1: {}, 2: {} };
   function loadPackAssets(nextPacks) {
     const np0 = PACKS[nextPacks[0]] || PACKS.order;
     const np1 = PACKS[nextPacks[1]] || PACKS.chaos;
@@ -79,6 +79,13 @@ export function createRenderer({ canvas, minimapCanvas, sim, packs = ['order', '
     vfx.statueShieldPlayer = loadImg(np0.shieldVfx);
     vfx.statueShieldEnemy = loadImg(np1.shieldVfx);
     for (const [unit, cfg] of Object.entries(UNIT_CLIPS)) {
+      if (unit === 'demon') {
+        sheets[2].demon = {};
+        for (const act of Object.keys(cfg.actions)) {
+          sheets[2].demon[act] = loadImg(`./assets/units/event_demon/${act}/${act}_sheet_1x.png`);
+        }
+        continue;
+      }
       sheets[0][unit] = {};
       sheets[1][unit] = {};
       for (const act of Object.keys(cfg.actions)) {
@@ -132,7 +139,8 @@ export function createRenderer({ canvas, minimapCanvas, sim, packs = ['order', '
 
   function drawUnitSprite(type, side, act, frame, x, y, facing, alpha = 1) {
     const cfg = UNIT_CLIPS[type];
-    const bank = sheets[side][type];
+    const bank = sheets[side] && sheets[side][type];
+    if (!bank) return false;
     const im = bank[act] || bank.idle;
     if (!im || !im.complete || !im.naturalWidth) return false;
     const [cw, ch] = cfg.cell;
@@ -153,7 +161,7 @@ export function createRenderer({ canvas, minimapCanvas, sim, packs = ['order', '
     if (u.hp >= u.maxHp && u.shieldHp <= 0) return;
     const w = u.type === 'giant' ? 42 : 24;
     ctx.fillStyle = '#090d12'; ctx.fillRect(Math.round(x - w / 2), y, w, 4);
-    ctx.fillStyle = u.side === 0 ? '#43d957' : '#e8382c';
+    ctx.fillStyle = u.side === 0 ? '#43d957' : (u.side === 2 ? '#e855d0' : '#e8382c');
     ctx.fillRect(Math.round(x - w / 2 + 1), y + 1, Math.max(1, Math.round((w - 2) * (u.hp / u.maxHp))), 2);
     if (u.shieldHp > 0) {
       ctx.fillStyle = '#090d12'; ctx.fillRect(Math.round(x - w / 2), y - 4, w, 4);
@@ -300,6 +308,28 @@ export function createRenderer({ canvas, minimapCanvas, sim, packs = ['order', '
             const sc = 0.86;
             ctx.drawImage(vfx.iceSpikes, z.frame * 264, 0, 264, 112, Math.round(z.x - 132 * sc), Math.round(z.y - 96 * sc), Math.round(264 * sc), Math.round(112 * sc));
           }
+        },
+      });
+    }
+
+    for (const m of state.meteors || []) {
+      queue.push({
+        y: m.y - 2,
+        fn() {
+          const mx0 = Math.round(m.x), my0 = Math.round(m.y);
+          const prog = m.warnTimer > 0 ? (1 - m.warnTimer / Math.max(0.1, m.maxWarn)) : 1;
+          const rx = m.radius, ry = Math.round(m.radius * 0.34);
+          ctx.save();
+          ctx.fillStyle = 'rgba(255, 72, 48, 0.16)';
+          ctx.beginPath(); ctx.ellipse(mx0, my0, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(255, 130, 56, 0.28)';
+          ctx.beginPath(); ctx.ellipse(mx0, my0, Math.max(4, rx * prog), Math.max(2, ry * prog), 0, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = prog > 0.7 ? '#ffdf6b' : '#ff5238';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.ellipse(mx0, my0, rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = '#ffdf6b';
+          ctx.fillRect(mx0 - 4, my0 - 1, 8, 2); ctx.fillRect(mx0 - 1, my0 - 4, 2, 8);
+          ctx.restore();
         },
       });
     }
@@ -463,6 +493,34 @@ export function createRenderer({ canvas, minimapCanvas, sim, packs = ['order', '
       }
     }
 
+    // Falling Meteor Fireballs streaking diagonally from sky to ground impact!
+    for (const m of state.meteors || []) {
+      if (m.warnTimer > 0) continue;
+      const t = Math.min(1, m.fallT);
+      const curX = m.x - 140 * (1 - t);
+      const curY = m.y - 250 * (1 - t);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 92, 42, 0.88)';
+      ctx.lineWidth = 9;
+      ctx.beginPath();
+      ctx.moveTo(Math.round(curX - 42), Math.round(curY - 74));
+      ctx.lineTo(Math.round(curX), Math.round(curY));
+      ctx.stroke();
+      ctx.strokeStyle = '#ffdf6b';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(Math.round(curX - 24), Math.round(curY - 42));
+      ctx.lineTo(Math.round(curX), Math.round(curY));
+      ctx.stroke();
+      ctx.fillStyle = '#2d1216';
+      ctx.beginPath(); ctx.arc(Math.round(curX), Math.round(curY), 11, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ff6b2b';
+      ctx.beginPath(); ctx.arc(Math.round(curX) + 1, Math.round(curY) + 1, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff5b8';
+      ctx.beginPath(); ctx.arc(Math.round(curX) + 2, Math.round(curY) + 2, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
     if (state.armedSpell) {
       const bounds = sim.getSpellXBounds(0);
       ctx.save();
@@ -513,6 +571,41 @@ export function createRenderer({ canvas, minimapCanvas, sim, packs = ['order', '
     ctx.fillStyle = mapCfg.particleColor || 'rgba(232, 250, 255, 0.72)';
     for (const sf of state.snowflakes) ctx.fillRect(Math.round(sf.x), Math.round(sf.y), sf.sz, sf.sz);
 
+    // Surging Wind Event visual gusts sweeping across screen!
+    if (state.activeEvent && state.activeEvent.type === 'wind') {
+      ctx.save();
+      for (let i = 0; i < 18; i++) {
+        const speed = 420 + (i % 4) * 110;
+        const len = 36 + (i % 5) * 16;
+        const gx = ((state.time * speed + i * 97) % (VIEW_W + len)) - len;
+        const gy = 86 + ((i * 39) % (VIEW_H - 110));
+        ctx.fillStyle = i % 3 === 0 ? 'rgba(180, 252, 255, 0.42)' : 'rgba(110, 242, 255, 0.24)';
+        ctx.fillRect(Math.round(gx), Math.round(gy), len, i % 4 === 0 ? 2 : 1);
+      }
+      ctx.restore();
+    }
+
+    // Active Battlefield Event / Warning Banner (y = 46, cleanly above toast!)
+    const evBar = state.eventWarning || state.activeEvent;
+    if (evBar) {
+      ctx.save();
+      ctx.font = 'bold 10px monospace';
+      const secTxt = `${Math.ceil(Math.max(0, evBar.timer))}s`;
+      const label = state.eventWarning ? `⚠ ${evBar.title} (${secTxt})` : `✦ ${evBar.title} · ${secTxt}`;
+      const tw = Math.min(VIEW_W - 24, ctx.measureText(label).width + 20);
+      const bx = Math.round((VIEW_W - tw) / 2);
+      ctx.fillStyle = 'rgba(10, 14, 22, 0.88)'; ctx.fillRect(bx, 44, tw, 18);
+      if (state.activeEvent && state.activeEvent.maxTimer > 0) {
+        const frac = Math.max(0, Math.min(1, state.activeEvent.timer / state.activeEvent.maxTimer));
+        ctx.fillStyle = evBar.color;
+        ctx.fillRect(bx + 1, 60, Math.round((tw - 2) * frac), 2);
+      }
+      ctx.strokeStyle = evBar.color; ctx.lineWidth = 1; ctx.strokeRect(bx, 44, tw, 18);
+      ctx.fillStyle = evBar.color; ctx.textAlign = 'center';
+      ctx.fillText(label, VIEW_W / 2, 56);
+      ctx.restore();
+    }
+
     if (dragBox) {
       const rx = Math.min(dragBox.sx, dragBox.ex), ry = Math.min(dragBox.sy, dragBox.ey);
       const rw = Math.abs(dragBox.ex - dragBox.sx), rh = Math.abs(dragBox.ey - dragBox.sy);
@@ -549,9 +642,13 @@ export function createRenderer({ canvas, minimapCanvas, sim, packs = ['order', '
       mctx.fillStyle = '#81c8cb'; mctx.fillRect(Math.round((STATUE_L / WORLD_W) * mw) - 2, 5, 4, mh - 10);
       mctx.fillStyle = '#e99981'; mctx.fillRect(Math.round((STATUE_R / WORLD_W) * mw) - 2, 5, 4, mh - 10);
       if (state.crate) { mctx.fillStyle = '#ffe173'; mctx.fillRect(Math.round((state.crate.x / WORLD_W) * mw) - 2, 3, 5, 5); }
+      for (const m of state.meteors || []) {
+        mctx.fillStyle = '#ff6b4a';
+        mctx.fillRect(Math.round((m.x / WORLD_W) * mw) - 1, 4, 3, 3);
+      }
       for (const u of state.units) {
         if (u.x < 0 || u.x > WORLD_W) continue;
-        mctx.fillStyle = state.selectedIds.has(u.id) ? '#ffffff' : (u.side === 0 ? '#72e3ea' : '#ff6859');
+        mctx.fillStyle = state.selectedIds.has(u.id) ? '#ffffff' : (u.side === 0 ? '#72e3ea' : (u.side === 2 ? '#e855d0' : '#ff6859'));
         const h = u.type === 'giant' ? 10 : 6;
         mctx.fillRect(Math.round((u.x / WORLD_W) * mw) - 1, Math.round(mh * 0.58 - h), u.type === 'giant' ? 3 : 2, h);
       }

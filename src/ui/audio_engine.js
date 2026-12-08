@@ -151,6 +151,10 @@ export function createAudioEngine(audioSettings) {
       case 'spell_nuke':      noiseBurst(sfxGainNode, 0.42, 0.72, 480); tone(sfxGainNode, 'sawtooth', 140, 0.38, 0.65, 32); break;
       case 'crate_drop':      tone(sfxGainNode, 'square', 520, 0.14, 0.36, 780); break;
       case 'crate_collect':   tone(sfxGainNode, 'square', 523.25, 0.10, 0.40, 659.25); setTimeout(() => tone(sfxGainNode, 'square', 783.99, 0.18, 0.42), 85); break;
+      case 'event_warn':      tone(sfxGainNode, 'sawtooth', 440, 0.16, 0.42, 330); setTimeout(() => tone(sfxGainNode, 'sawtooth', 440, 0.16, 0.42, 330), 190); break;
+      case 'event_chaos':     noiseBurst(sfxGainNode, 0.34, 0.56, 720); tone(sfxGainNode, 'sawtooth', 165, 0.36, 0.52, 62); break;
+      case 'event_wind':      noiseBurst(sfxGainNode, 0.38, 0.42, 2400); tone(sfxGainNode, 'sine', 520, 0.32, 0.30, 880); break;
+      case 'event_meteor':    noiseBurst(sfxGainNode, 0.30, 0.52, 950); tone(sfxGainNode, 'triangle', 260, 0.28, 0.48, 70); break;
       case 'statue_hit':      noiseBurst(sfxGainNode, 0.10, 0.32, 900); tone(sfxGainNode, 'triangle', 160, 0.10, 0.42, 72); break;
       case 'victory':         tone(sfxGainNode, 'square', 523.25, 0.16, 0.42); setTimeout(() => tone(sfxGainNode, 'square', 659.25, 0.16, 0.42), 140); setTimeout(() => tone(sfxGainNode, 'square', 783.99, 0.32, 0.46), 280); break;
       case 'defeat':          tone(sfxGainNode, 'sawtooth', 311.13, 0.22, 0.38); setTimeout(() => tone(sfxGainNode, 'sawtooth', 261.63, 0.22, 0.38), 180); setTimeout(() => tone(sfxGainNode, 'sawtooth', 196.0, 0.40, 0.42), 360); break;

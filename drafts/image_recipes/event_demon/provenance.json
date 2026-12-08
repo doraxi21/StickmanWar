@@ -1,0 +1,17 @@
+{
+  "asset": "event_demon",
+  "purpose": "Original neutral Chaos Event Abyssal Demon Fiend sprite pack (idle, run, attack, die) — NOT a zombie, visually distinct from all 4 playable packs.",
+  "generator": "scripts/units/build_event_demon.py",
+  "method": "procedural_order_ik_abyssal_demon",
+  "cost_credits": 0,
+  "canvas": [192, 160],
+  "anchor": [84, 142],
+  "outputs": [
+    "assets/units/event_demon/manifest.json",
+    "assets/units/event_demon/idle/idle_sheet_1x.png",
+    "assets/units/event_demon/run/run_sheet_1x.png",
+    "assets/units/event_demon/attack/attack_sheet_1x.png",
+    "assets/units/event_demon/die/die_sheet_1x.png"
+  ],
+  "reproduce": ".venv\\Scripts\\python.exe scripts\\units\\build_event_demon.py"
+}
