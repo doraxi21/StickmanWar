@@ -128,6 +128,80 @@ function createInitialParticles() {
   return { midnightSparks, dawnEmbers, mistBands };
 }
 
+export const PAGE_SCENES = Object.freeze([
+  Object.freeze({ id: 'frost', label: 'Frost Moon Bastion', src: './assets/ui/page_bg_01_frost.png' }),
+  Object.freeze({ id: 'volcanic', label: 'Volcanic Magma Citadel', src: './assets/ui/page_bg_02_volcanic.png' }),
+  Object.freeze({ id: 'sylvan', label: 'Sylvan Emerald Sanctuary', src: './assets/ui/page_bg_03_sylvan.png' }),
+  Object.freeze({ id: 'dusk', label: 'Crimson Dusk Warfront', src: './assets/ui/page_bg_04_dusk.png' }),
+]);
+
+export const PAGE_CYCLE_SEC = 10.0;
+export const PAGE_FADE_SEC = 1.8;
+
+/**
+ * Pure deterministic calculation for the full-viewport outer page backdrop:
+ * holds each scene cleanly while crossfading smoothly every 10 seconds with a gentle
+ * breathing scale (1.01 -> 1.045) so outer framing landmarks stay pinned to the edges.
+ */
+export function computePageBackdropState(elapsedSeconds, scenes = PAGE_SCENES) {
+  const count = scenes.length;
+  const safeT = Number.isFinite(elapsedSeconds) && elapsedSeconds >= 0 ? elapsedSeconds : 0;
+  const totalCycle = count * PAGE_CYCLE_SEC;
+  const cyclePos = safeT % totalCycle;
+  const activeIndex = Math.floor(cyclePos / PAGE_CYCLE_SEC) % count;
+  const nextIndex = (activeIndex + 1) % count;
+  const localT = cyclePos - activeIndex * PAGE_CYCLE_SEC;
+
+  const holdDur = Math.max(0.001, PAGE_CYCLE_SEC - PAGE_FADE_SEC);
+  const fadeRaw = localT > holdDur ? (localT - holdDur) / PAGE_FADE_SEC : 0;
+  const fadeWeight = smoothstep(fadeRaw);
+  const visibleSpan = PAGE_CYCLE_SEC + PAGE_FADE_SEC;
+
+  const layers = scenes.map((scene, idx) => {
+    let opacity = 0;
+    let progress = 0;
+    if (idx === activeIndex) {
+      opacity = 1 - fadeWeight;
+      progress = clamp01((localT + PAGE_FADE_SEC) / visibleSpan);
+    } else if (idx === nextIndex && fadeWeight > 0) {
+      opacity = fadeWeight;
+      progress = clamp01((localT - holdDur) / visibleSpan);
+    }
+    const scale = 1.01 + 0.035 * progress;
+    return { id: scene.id, opacity, progress, scale };
+  });
+
+  return { activeIndex, nextIndex, fadeWeight, layers };
+}
+
+export function createPageBackdrop({ rootEl }) {
+  const slideEls = rootEl ? Array.from(rootEl.querySelectorAll('[data-page-scene]')) : [];
+  let elapsed = 0;
+
+  function apply(state) {
+    for (let i = 0; i < slideEls.length; i++) {
+      const el = slideEls[i];
+      const layer = state.layers[i];
+      if (!layer) continue;
+      el.style.opacity = layer.opacity.toFixed(4);
+      el.style.transform = `scale(${layer.scale.toFixed(4)})`;
+    }
+  }
+
+  function update(dt = 0) {
+    elapsed += Math.max(0, Math.min(dt, 0.1));
+    const state = computePageBackdropState(elapsed);
+    apply(state);
+    return state;
+  }
+
+  apply(computePageBackdropState(0));
+  return {
+    update,
+    get elapsed() { return elapsed; },
+  };
+}
+
 export function createMenuBackdrop({ rootEl, fxCanvas }) {
   const slideEls = rootEl ? Array.from(rootEl.querySelectorAll('[data-bg-scene]')) : [];
   const ctx = fxCanvas ? fxCanvas.getContext('2d') : null;

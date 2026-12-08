@@ -3,10 +3,15 @@ import assert from 'node:assert/strict';
 
 import {
   MENU_SCENES,
+  PAGE_SCENES,
+  PAGE_CYCLE_SEC,
+  PAGE_FADE_SEC,
   SCENE_CYCLE_SEC,
   SCENE_FADE_SEC,
   computeBackdropState,
+  computePageBackdropState,
   createMenuBackdrop,
+  createPageBackdrop,
 } from '../src/ui/menu_backdrop.js';
 
 test('computeBackdropState cycles cleanly between Midnight Citadel and Golden Dawn with constant total opacity', () => {
@@ -95,4 +100,28 @@ test('createMenuBackdrop toggles visibility and dimming across Home, Stages, Pac
   assert.equal(backdrop.isVisible, false);
   assert.equal(classes.has('hidden'), true);
   assert.equal(backdrop.update(0.5), null);
+});
+
+test('computePageBackdropState cycles smoothly across all 4 outer realms every 10 seconds with unit total opacity', () => {
+  assert.equal(PAGE_SCENES.length, 4);
+  assert.equal(PAGE_CYCLE_SEC, 10.0);
+  const total = PAGE_SCENES.length * PAGE_CYCLE_SEC;
+  for (let t = 0; t <= total * 1.5; t += 0.5) {
+    const st = computePageBackdropState(t);
+    const sum = st.layers.reduce((a, l) => a + l.opacity, 0);
+    assert.ok(Math.abs(sum - 1) < 1e-6, `page backdrop opacity sum at t=${t} was ${sum}`);
+    for (const layer of st.layers) {
+      assert.ok(layer.scale >= 1.01 && layer.scale <= 1.05);
+    }
+  }
+  const midFade = computePageBackdropState(PAGE_CYCLE_SEC - PAGE_FADE_SEC / 2);
+  assert.equal(midFade.activeIndex, 0);
+  assert.equal(midFade.nextIndex, 1);
+  assert.ok(Math.abs(midFade.fadeWeight - 0.5) < 1e-6);
+
+  const slides = PAGE_SCENES.map(() => ({ style: {} }));
+  const pb = createPageBackdrop({ rootEl: { querySelectorAll: () => slides } });
+  const st = pb.update(0.1);
+  assert.equal(st.activeIndex, 0);
+  assert.match(slides[0].style.transform, /^scale\(/);
 });

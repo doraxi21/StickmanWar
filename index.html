@@ -8,15 +8,13 @@
 <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-<!-- ==================== PAGE OUTER DUAL-FACTION FLANK BACKDROP (ORDER vs INFERNO) ==================== -->
-<div id="pageFlanks" class="page-flanks" aria-hidden="true">
-  <div class="page-flank-aura"></div>
-  <div class="page-flank page-flank-left">
-    <img class="page-flank-img" src="./assets/ui/page_flank_order.png" alt="" draggable="false">
-  </div>
-  <div class="page-flank page-flank-right">
-    <img class="page-flank-img" src="./assets/ui/page_flank_inferno.png" alt="" draggable="false">
-  </div>
+<!-- ==================== OUTER PAGE ROTATING BACKDROP (4 REALMS · 10s CROSSFADE) ==================== -->
+<div id="pageBackdrop" class="page-backdrop" aria-hidden="true">
+  <img class="page-bg-slide" data-page-scene="0" src="./assets/ui/page_bg_01_frost.png" alt="" draggable="false">
+  <img class="page-bg-slide" data-page-scene="1" src="./assets/ui/page_bg_02_volcanic.png" alt="" draggable="false">
+  <img class="page-bg-slide" data-page-scene="2" src="./assets/ui/page_bg_03_sylvan.png" alt="" draggable="false">
+  <img class="page-bg-slide" data-page-scene="3" src="./assets/ui/page_bg_04_dusk.png" alt="" draggable="false">
+  <div class="page-bg-vignette"></div>
 </div>
 
 <div class="stage-wrap">
