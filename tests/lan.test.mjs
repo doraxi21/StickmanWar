@@ -6,6 +6,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { createOnlineClient, mirrorState } from '../src/net/online_client.js';
 import { createRoomManager } from '../server/rooms.mjs';
 import { createPlayerProfile } from '../src/ui/player_profile.js';
+import { bindScreens } from '../src/ui/screens.js';
 
 function createMockConn() {
   let onMsg = () => {};
@@ -254,6 +255,102 @@ test('room manager: in-match chat broadcasts sender name, chosen pack, and trimm
 
   host.close();
   guest.close();
+});
+
+test('bindScreens handles two consecutive online rounds (room -> battle -> return -> room -> battle) without runtime errors', () => {
+  const prevDoc = globalThis.document;
+  const prevWin = globalThis.window;
+  const prevImg = globalThis.Image;
+  const elements = new Map();
+  const makeEl = (id = '') => ({
+    id,
+    value: '',
+    textContent: '',
+    innerHTML: '',
+    disabled: false,
+    type: 'text',
+    src: '',
+    style: {},
+    dataset: {},
+    children: [],
+    classList: {
+      set: new Set(),
+      add(c) { this.set.add(c); },
+      remove(c) { this.set.delete(c); },
+      toggle(c, force) {
+        if (force === undefined) this.set.has(c) ? this.set.delete(c) : this.set.add(c);
+        else if (force) this.set.add(c);
+        else this.set.delete(c);
+      },
+      contains(c) { return this.set.has(c); },
+    },
+    addEventListener() {},
+    append(...nodes) { this.children.push(...nodes); },
+    appendChild(n) { this.children.push(n); return n; },
+    removeChild(n) { const i = this.children.indexOf(n); if (i >= 0) this.children.splice(i, 1); },
+    querySelectorAll() { return []; },
+    closest() { return null; },
+    focus() {},
+    blur() {},
+    getContext() { return { clearRect() {}, drawImage() {} }; },
+  });
+  globalThis.document = {
+    activeElement: null,
+    getElementById(id) {
+      if (!elements.has(id)) elements.set(id, makeEl(id));
+      return elements.get(id);
+    },
+    querySelectorAll() { return []; },
+    createElement(tag) { return makeEl(tag); },
+  };
+  globalThis.window = { addEventListener() {} };
+  globalThis.Image = class { set src(_) {} };
+
+  try {
+    const sim = { state: { stage: 3, paused: true, mode: 'online' }, reset() {}, notifyHud() {}, togglePause() {} };
+    const renderer = { setBackdropMode() {}, setMap() {}, setPacks() {}, resetCamera() {} };
+    const audio = { get: () => ({ bgmVolume: 70, sfxVolume: 85, bgmMuted: false, sfxMuted: false }), set() {}, playUiBlip() {} };
+    const onlineCalls = [];
+    const online = {
+      client: {
+        listRooms: () => Promise.resolve(),
+        leaveRoom: () => onlineCalls.push('leaveRoom'),
+        disconnect: () => onlineCalls.push('disconnect'),
+        createRoom: () => Promise.resolve(),
+        joinRoom: () => Promise.resolve(),
+        quickJoin: () => Promise.resolve(),
+        sendChat: () => {},
+      },
+      useOnline() {},
+    };
+    const ctrl = bindScreens({ sim, renderer, audio, online });
+    const sampleRoom = {
+      displayCode: 'AAAAAA', inviteCode: 'BBBBBB', name: 'R1', hasPassword: false,
+      mapId: '03_frost', pauseLimit: 3, phase: 'lobby',
+      players: [{ name: 'Host', pack: 'order', ready: true }, { name: 'Guest', pack: 'chaos', ready: true }],
+    };
+
+    ctrl.setScreen('online');
+    // Round 1: open create modal, receive roomState, start battle
+    elements.get('openCreateRoomBtn').onclick();
+    ctrl.onOnlineMessage({ t: 'roomState', mySide: 1, room: sampleRoom });
+    assert.equal(ctrl.activeScreen, 'room');
+    ctrl.onOnlineMessage({ t: 'start', side: 1, packs: ['order', 'chaos'], names: ['Host', 'Guest'], mapId: '03_frost' });
+    assert.equal(ctrl.activeScreen, 'battle');
+    assert.equal(elements.get('battleChat').classList.contains('hidden'), false);
+
+    // Return to room -> Round 2 roomState -> Round 2 start
+    ctrl.onOnlineMessage({ t: 'returnedToRoom' });
+    assert.equal(ctrl.activeScreen, 'room');
+    ctrl.onOnlineMessage({ t: 'roomState', mySide: 1, room: sampleRoom });
+    assert.equal(ctrl.activeScreen, 'room');
+    ctrl.onOnlineMessage({ t: 'start', side: 1, packs: ['order', 'chaos'], names: ['Host', 'Guest'], mapId: '05_volcanic_citadel' });
+    assert.equal(ctrl.activeScreen, 'battle');
+  } finally {
+    if (prevDoc === undefined) delete globalThis.document; else globalThis.document = prevDoc;
+    if (prevWin === undefined) delete globalThis.window; else globalThis.window = prevWin;
+    if (prevImg === undefined) delete globalThis.Image; else globalThis.Image = prevImg;
+  }
 });
 
 test('two online clients create room, quickJoin via inviteCode, ready, start, and sync orders', { timeout: 10000 }, async t => {

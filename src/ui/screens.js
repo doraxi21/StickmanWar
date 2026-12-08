@@ -140,7 +140,6 @@ export function bindScreens({ sim, renderer, audio, audioEngine = null, menuBack
   }
 
   function openOnlineModal(el) {
-    if (battleChat) battleChat.classList.toggle('hidden', !(inBattle && inOnlineMatch));
     closeOnlineModals();
     if (!el) return;
     activeOnlineModal = el;
@@ -481,11 +480,13 @@ export function bindScreens({ sim, renderer, audio, audioEngine = null, menuBack
     if (!m) return;
     if (m.t === 'rooms') {
       renderRoomList(m.rooms);
+      if (onlineStatus && (onlineStatus.textContent.startsWith('Đang tải') || onlineStatus.textContent.startsWith('Mất kết nối'))) {
+        onlineStatus.textContent = '';
+      }
     } else if (m.t === 'roomState') {
       currentRoom = m.room;
       currentMySide = m.mySide;
-      if (battleChat) battleChat.classList.toggle('hidden', !(inBattle && inOnlineMatch));
-    closeOnlineModals();
+      closeOnlineModals();
       if (activeScreen !== 'room' && m.room.phase === 'lobby') setScreen('room');
       else renderWaitingRoom();
     } else if (m.t === 'error') {
@@ -638,12 +639,24 @@ export function bindScreens({ sim, renderer, audio, audioEngine = null, menuBack
   document.getElementById('btnPacks').onclick = () => { audio.playUiBlip(580); setScreen('packs'); };
 
   // Online Room List actions
+  const onlineRefreshBtn = document.getElementById('onlineRefreshBtn');
   const openCreateRoomBtn = document.getElementById('openCreateRoomBtn');
   const openQuickJoinBtn = document.getElementById('openQuickJoinBtn');
   const confirmCreateRoomBtn = document.getElementById('confirmCreateRoomBtn');
   const confirmQuickJoinBtn = document.getElementById('confirmQuickJoinBtn');
   const confirmRoomPassBtn = document.getElementById('confirmRoomPassBtn');
   const onlineHomeBtn = document.getElementById('onlineHomeBtn');
+
+  if (onlineRefreshBtn && online) {
+    onlineRefreshBtn.onclick = () => {
+      audio.playUiBlip(580);
+      if (onlineStatus) onlineStatus.textContent = 'Đang tải lại danh sách phòng...';
+      online.client.listRooms().catch(err => {
+        if (onlineStatus) onlineStatus.textContent = `Lỗi kết nối: ${err.message}`;
+        renderRoomList([]);
+      });
+    };
+  }
 
   if (openCreateRoomBtn) {
     openCreateRoomBtn.onclick = () => {
@@ -665,8 +678,7 @@ export function bindScreens({ sim, renderer, audio, audioEngine = null, menuBack
         mapId: '03_frost',
         pauseLimit: 3,
       }).catch(err => {
-        if (battleChat) battleChat.classList.toggle('hidden', !(inBattle && inOnlineMatch));
-    closeOnlineModals();
+        closeOnlineModals();
         if (onlineStatus) onlineStatus.textContent = `Lỗi: ${err.message}`;
       });
     };
