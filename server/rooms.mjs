@@ -526,6 +526,21 @@ export function createRoomManager({
           broadcastRoom(r, { t: 'restarted' });
           emitSnapshotNow(r);
         }
+      } else if (m.t === 'chat') {
+        const r = cl.room;
+        if (!r || cl.side < 0) return;
+        const text = cleanText(m.text, 120);
+        if (!text) return;
+        const now = performance.now();
+        if (cl.lastChatAt && now - cl.lastChatAt < 250) return;
+        cl.lastChatAt = now;
+        broadcastRoom(r, {
+          t: 'chat',
+          side: cl.side,
+          name: r.names[cl.side] || `Phe ${cl.side + 1}`,
+          pack: r.packs[cl.side] || 'order',
+          text,
+        });
       } else if (m.t === 'leave') {
         leave();
       }

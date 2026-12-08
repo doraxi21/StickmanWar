@@ -283,6 +283,10 @@ export function createOnlineClient({ onHudUpdate = null, onEvent = null, onMessa
     requestReturnRoom() { sendRaw({ t: 'request', kind: 'returnRoom' }); },
     requestQuickRestart() { sendRaw({ t: 'request', kind: 'quickRestart' }); },
     respondVote(accept) { sendRaw({ t: 'voteRespond', accept: !!accept }); },
+    sendChat(text) {
+      const clean = String(text ?? '').trim().slice(0, 120);
+      if (clean) sendRaw({ t: 'chat', text: clean });
+    },
     leaveRoom,
     leave: disconnect,
     disconnect,

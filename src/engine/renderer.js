@@ -629,6 +629,10 @@ export function createRenderer({ canvas, minimapCanvas, sim, packs = ['order', '
 
   window.addEventListener('keydown', e => {
     if (backdropMode) return;
+    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
+      keys.clear();
+      return;
+    }
     const k = e.key.toLowerCase();
     keys.add(k);
     const st = sim.state;

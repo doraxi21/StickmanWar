@@ -169,6 +169,40 @@ canvas#battle { width: 100%; height: 100%; display: block; image-rendering: pixe
 .m-btn:hover { border-color: #6ef2ff; }
 .m-btn[aria-pressed="true"] { background: var(--gold); color: var(--outline); border-color: #fff; }
 
+/* In-Match Online Chat (top-right under Công/Thủ) */
+.battle-chat {
+  width: 280px;
+  padding: 5px 6px;
+  display: flex; flex-direction: column; gap: 4px;
+  background: rgba(10, 18, 26, 0.72);
+}
+.battle-chat-log {
+  max-height: 112px;
+  overflow-y: auto;
+  display: flex; flex-direction: column; gap: 2px;
+  font-size: 16px; line-height: 1.18;
+  word-break: break-word;
+}
+.battle-chat-msg {
+  color: #eef5fa;
+  text-shadow: 1px 1px 0 #070b10;
+}
+.battle-chat-name { font-weight: 700; margin-right: 4px; }
+.battle-chat-bar { display: flex; gap: 4px; align-items: stretch; }
+.battle-chat-input {
+  flex: 1; min-width: 0;
+  background: rgba(8, 15, 22, 0.88); color: #f4f8fb;
+  border: 2px solid var(--line); padding: 2px 6px;
+  font-family: 'VT323', monospace; font-size: 16px; outline: none;
+}
+.battle-chat-input:focus { border-color: var(--gold); }
+.battle-chat-send {
+  width: 28px; flex-shrink: 0;
+  background: #1a303d; border: 2px solid var(--line); color: var(--gold);
+  font-size: 13px; cursor: pointer; display: grid; place-items: center;
+}
+.battle-chat-send:hover { border-color: var(--gold); background: #264557; }
+
 .radar-pod {
   position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
   padding: 4px 10px; display: flex; align-items: center; gap: 10px;

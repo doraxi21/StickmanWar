@@ -222,6 +222,40 @@ test('room manager: pause limit, shared cooldown, pauser-only resume countdown, 
   guest.close();
 });
 
+test('room manager: in-match chat broadcasts sender name, chosen pack, and trimmed text', () => {
+  const mgr = createRoomManager({ log() {} });
+  const host = createMockConn();
+  const guest = createMockConn();
+  mgr.handleConnection(host);
+  mgr.handleConnection(guest);
+
+  host.emit({ t: 'create', name: 'An', roomName: 'ChatRoom', password: '', pack: 'sylvan', mapId: '03_frost', pauseLimit: 3 });
+  const { inviteCode } = host.last('roomState').room;
+  guest.emit({ t: 'quickJoin', code: inviteCode, name: 'Binh', pack: 'inferno' });
+  guest.emit({ t: 'ready', value: true });
+  host.emit({ t: 'start' });
+
+  // Blank message ignored
+  host.emit({ t: 'chat', text: '    ' });
+  assert.equal(guest.last('chat'), null);
+
+  // Valid chat includes sender nickname & pack id for color styling
+  host.emit({ t: 'chat', text: '  chào bạn  ' });
+  const msg1 = guest.last('chat');
+  assert.equal(msg1.name, 'An');
+  assert.equal(msg1.pack, 'sylvan');
+  assert.equal(msg1.text, 'chào bạn');
+
+  guest.emit({ t: 'chat', text: 'glhf!' });
+  const msg2 = host.last('chat');
+  assert.equal(msg2.name, 'Binh');
+  assert.equal(msg2.pack, 'inferno');
+  assert.equal(msg2.text, 'glhf!');
+
+  host.close();
+  guest.close();
+});
+
 test('two online clients create room, quickJoin via inviteCode, ready, start, and sync orders', { timeout: 10000 }, async t => {
   const server = spawn(process.execPath, ['server.mjs', '--lan'], {
     env: { ...process.env, STICKFRONT_PORT: '0' }, stdio: ['ignore', 'pipe', 'inherit'],

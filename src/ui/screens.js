@@ -125,6 +125,10 @@ export function bindScreens({ sim, renderer, audio, audioEngine = null, menuBack
   const voteText = document.getElementById('voteText');
   const voteAcceptBtn = document.getElementById('voteAcceptBtn');
   const voteDeclineBtn = document.getElementById('voteDeclineBtn');
+  const battleChat = document.getElementById('battleChat');
+  const battleChatLog = document.getElementById('battleChatLog');
+  const battleChatInput = document.getElementById('battleChatInput');
+  const battleChatSend = document.getElementById('battleChatSend');
 
   function getNickname() {
     return profile ? profile.getName() : 'ChiếnBinh';
@@ -136,6 +140,7 @@ export function bindScreens({ sim, renderer, audio, audioEngine = null, menuBack
   }
 
   function openOnlineModal(el) {
+    if (battleChat) battleChat.classList.toggle('hidden', !(inBattle && inOnlineMatch));
     closeOnlineModals();
     if (!el) return;
     activeOnlineModal = el;
@@ -150,6 +155,27 @@ export function bindScreens({ sim, renderer, audio, audioEngine = null, menuBack
     if (resumeCountdownOverlay) resumeCountdownOverlay.classList.add('hidden');
   }
 
+  function clearBattleChat() {
+    if (battleChatLog) battleChatLog.innerHTML = '';
+    if (battleChatInput) battleChatInput.value = '';
+  }
+
+  function appendChatMessage({ name, pack, text }) {
+    if (!battleChatLog || !text) return;
+    const line = document.createElement('div');
+    line.className = 'battle-chat-msg';
+    const sender = document.createElement('span');
+    sender.className = 'battle-chat-name';
+    sender.style.color = (PACKS[pack] && PACKS[pack].accent) || '#81c8cb';
+    sender.textContent = `${name}:`;
+    const body = document.createElement('span');
+    body.textContent = text;
+    line.append(sender, body);
+    battleChatLog.appendChild(line);
+    while (battleChatLog.children.length > 40) battleChatLog.removeChild(battleChatLog.firstChild);
+    battleChatLog.scrollTop = battleChatLog.scrollHeight;
+  }
+
   function setScreen(next) {
     activeScreen = next;
     const inBattle = next === 'battle';
@@ -159,6 +185,7 @@ export function bindScreens({ sim, renderer, audio, audioEngine = null, menuBack
     screenPacks.classList.toggle('hidden', next !== 'packs');
     if (screenOnline) screenOnline.classList.toggle('hidden', next !== 'online');
     if (screenRoom) screenRoom.classList.toggle('hidden', next !== 'room');
+    if (battleChat) battleChat.classList.toggle('hidden', !(inBattle && inOnlineMatch));
     closeOnlineModals();
     modalPause.classList.add('hidden');
     hideCountdown();
@@ -457,7 +484,8 @@ export function bindScreens({ sim, renderer, audio, audioEngine = null, menuBack
     } else if (m.t === 'roomState') {
       currentRoom = m.room;
       currentMySide = m.mySide;
-      closeOnlineModals();
+      if (battleChat) battleChat.classList.toggle('hidden', !(inBattle && inOnlineMatch));
+    closeOnlineModals();
       if (activeScreen !== 'room' && m.room.phase === 'lobby') setScreen('room');
       else renderWaitingRoom();
     } else if (m.t === 'error') {
@@ -489,9 +517,12 @@ export function bindScreens({ sim, renderer, audio, audioEngine = null, menuBack
       if (leftTag) leftTag.textContent = `${myName} · ${PACKS[myPack].name.toUpperCase()}`;
       if (rightTag) rightTag.textContent = `${foeName} · ${PACKS[foePack].name.toUpperCase()}`;
       if (pauseRestartBtn) pauseRestartBtn.textContent = 'TRỞ LẠI PHÒNG';
+      clearBattleChat();
       renderer.resetCamera();
       setScreen('battle');
       sim.notifyHud();
+    } else if (m.t === 'chat') {
+      appendChatMessage(m);
     } else if (m.t === 'restarted') {
       resultShown = false;
       modalPause.classList.add('hidden');
@@ -634,7 +665,8 @@ export function bindScreens({ sim, renderer, audio, audioEngine = null, menuBack
         mapId: '03_frost',
         pauseLimit: 3,
       }).catch(err => {
-        closeOnlineModals();
+        if (battleChat) battleChat.classList.toggle('hidden', !(inBattle && inOnlineMatch));
+    closeOnlineModals();
         if (onlineStatus) onlineStatus.textContent = `Lỗi: ${err.message}`;
       });
     };
@@ -764,6 +796,21 @@ export function bindScreens({ sim, renderer, audio, audioEngine = null, menuBack
     voteDeclineBtn.onclick = () => { audio.playUiBlip(420); online.client.respondVote(false); };
   }
 
+  // In-Match Online Chat controls
+  if (battleChatInput && online) {
+    const submitChat = () => {
+      const text = battleChatInput.value.trim();
+      if (text) online.client.sendChat(text);
+      battleChatInput.value = '';
+      battleChatInput.blur();
+    };
+    if (battleChatSend) battleChatSend.onclick = submitChat;
+    battleChatInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); submitChat(); }
+      else if (e.key === 'Escape') { e.preventDefault(); battleChatInput.blur(); }
+    });
+  }
+
   // Stage Select controls
   document.getElementById('prevStageBtn').onclick = () => {
     audio.playUiBlip(500);
@@ -832,6 +879,11 @@ export function bindScreens({ sim, renderer, audio, audioEngine = null, menuBack
     }
     const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
     if (typing) return;
+    if (activeScreen === 'battle' && inOnlineMatch && e.key === 'Enter' && battleChatInput) {
+      e.preventDefault();
+      battleChatInput.focus();
+      return;
+    }
     if (activeScreen === 'stages') {
       if (e.key === 'ArrowLeft') { selectedStage = selectedStage <= 1 ? STAGE_COUNT : selectedStage - 1; renderStageCard(); }
       else if (e.key === 'ArrowRight') { selectedStage = selectedStage >= STAGE_COUNT ? 1 : selectedStage + 1; renderStageCard(); }
